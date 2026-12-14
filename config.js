@@ -1,0 +1,390 @@
+/* ------------------------------------------------------------------
+   ALL EDITABLE CONTENT LIVES HERE.
+
+   Change a value in this file and the whole site follows. Nothing is
+   invented: every fact below comes from Sugat's own information.
+   Items marked TODO are placeholders that he can fill in.
+------------------------------------------------------------------ */
+
+const SITE_CONFIG = {
+  meta: {
+    title: "Sugat Bhattarai — I build fast websites by hand",
+    description:
+      "Sugat Bhattarai, 16, Kathmandu. Self-taught web developer. Small, fast sites in plain HTML, CSS and JavaScript. No frameworks. Live work: weather, a 30-year climate archive, live air quality, a solar clock and a guestbook.",
+    url: "https://parrot-tries.github.io",
+    themeColor: "#0a0a0c"
+  },
+
+  person: {
+    name: "Sugat Bhattarai",
+    first: "Sugat",
+    last: "Bhattarai",
+    role: "Web developer",
+    age: 16,
+    location: "Nepal",
+    timeZone: "Asia/Kathmandu",
+    coordinates: { lat: 28.3949, lon: 84.124, label: "Nepal" },
+    places: [
+      { label: "Nepal", lat: 27.9, lon: 84.1 },
+      { label: "Kathmandu", lat: 27.7172, lon: 85.324 },
+      { label: "Dhumbarahi", lat: 27.7247, lon: 85.332 }
+    ],
+    email: "sugatbhattarai15@gmail.com",
+    intro: "I build small, fast websites by hand. No framework, no build step, no bloat.",
+    heroNote:
+      "16, Kathmandu. I learned to code through games, browser tabs and a lot of broken pages. Now I ship small sites by hand: a live weather page, a round log with a real chart, and this one. The work is the receipt.",
+    availability: {
+      open: true,
+      label: "Open to work · remote friendly"
+    },
+    pitch:
+      "Hi — I'm Sugat Bhattarai, a 16-year-old self-taught web developer in Kathmandu, Nepal. I build small, fast sites by hand with HTML, CSS and JavaScript: no frameworks, no build step. Recent work: live weather for four places in Nepal, a 30-year Kathmandu climate ledger, a live air-quality page, a solar clock, and this portfolio with a canvas globe and a Worker-backed guestbook. I'm open to freelance work, remote internships and junior front-end roles. Portfolio: https://is.gd/sugat · Email: sugatbhattarai15@gmail.com",
+    socials: [
+      { label: "GitHub", handle: "parrot-tries", url: "https://github.com/parrot-tries" },
+      { label: "Instagram", handle: "sugatbhattar.ai", url: "https://instagram.com/sugatbhattar.ai" },
+      { label: "Discord", handle: "ItzHermit_", copy: true },
+      { label: "Email", handle: "sugatbhattarai15@gmail.com", url: "mailto:sugatbhattarai15@gmail.com" }
+    ]
+  },
+
+  receipts: [
+    { value: "6", label: "projects shipped" },
+    { value: "0", label: "frameworks" },
+    { value: "29 KB", label: "weather page" },
+    { value: "16", label: "years old · Kathmandu" }
+  ],
+
+  about: {
+    lead:
+      "16. Kathmandu. Self-taught. I got into computers through games, then wanted a page that was actually mine — so I learned HTML, CSS and JavaScript one broken layout at a time.",
+    paragraphs: [
+      "No CS degree yet, no office badge. What I have is finished work: six projects that run, a live guestbook backed by a real database, and a bug list I keep for myself. I build the whole thing — the layout, the code, and the place where it lives.",
+      "Everything here is plain HTML, CSS and JavaScript. It has to open on a slow phone with two bars of signal, or it does not count.",
+      "I learn by building the thing badly first, then fixing it. I read the source of pages I like. I keep notes on what broke, so I do not break it twice. Most of what I know came from games, esports streams and a browser with the inspect panel open.",
+      "Next, I want harder problems and real users: a live map, a form that saves, a page that survives a dropped connection. When I am not at the screen I am gaming or watching esports."
+    ],
+    method: [
+      "Start with the smallest page that works.",
+      "Check it on a phone, not only on a laptop.",
+      "Measure before and after a change.",
+      "Leave the code easy for the next person to read."
+    ],
+    facts: [
+      { k: "Based in", v: "Nepal" },
+      { k: "Age", v: "16" },
+      { k: "Focus", v: "Small, fast websites" },
+      { k: "Tools", v: "HTML · CSS · JavaScript" },
+      { k: "State", v: "Self taught, still learning" }
+    ]
+  },
+
+  now: {
+    heading: "Right now",
+    items: [
+      { k: "Building", v: "This page, plus a climate ledger, an air-quality page and a solar clock for Kathmandu." },
+      { k: "Learning", v: "Canvas, page speed, and my first TypeScript." },
+      { k: "Fixing", v: "Bugs I find rereading my own code. There are always some." },
+      { k: "Reading", v: "Other people's source code, one page at a time." },
+      { k: "Open to", v: "Small sites, remote internships, anything with a deadline." }
+    ]
+  },
+
+  work: {
+    heading: "Work",
+    intro:
+      "Six builds I shipped and still look after. Each one names the problem, the hard part, and what I would change next.",
+    items: [
+      {
+        id: "weather",
+        title: "Skyline Nepal",
+        year: "2026",
+        role: "Design and code",
+        kind: "Live weather",
+        lede:
+          "The real weather in four places in Nepal, read from a free weather service. Switch the place and the whole page changes colour with the sky.",
+        problem:
+          "Weather pages for Nepal are heavy and full of ads. On a slow phone in the hills they take too long to open. I wanted one page that loads fast, shows the next seven days, and tells me which day is best for a walk.",
+        hard:
+          "The hard part was not the request. It was the empty case. When the service is down the page must say so and show no old numbers, and one broken place must not break the other three.",
+        did: [
+          "Four places, one request each, sent together with Promise.all",
+          "A failed place is named in a small note; the other places still draw",
+          "Seven day bars drawn with CSS from the real low and high",
+          "A trek planner scores each day: rain counts most, then how far the top is from 16°C",
+          "Over 28 weather codes mapped to a word and an icon",
+          "A read time under every view, so you know how fresh the numbers are"
+        ],
+        stats: [
+          { k: "Places", v: "4" },
+          { k: "Days", v: "7" },
+          { k: "Page size", v: "29 KB" },
+          { k: "Chart libraries", v: "0" }
+        ],
+        next:
+          "Save the last good reading for a few minutes, so jumping between places does not call the service again. Then replace the fixed four with a search box.",
+        tags: ["HTML", "CSS", "JavaScript", "Open-Meteo"],
+        live: "demos/weather.html",
+        repo: "",
+        preview: "weather"
+      },
+      {
+        id: "monsoon-ledger",
+        title: "Monsoon Ledger",
+        year: "2026",
+        role: "Design and code",
+        kind: "Climate archive",
+        lede:
+          "Thirty years of Kathmandu rain and heat in one month-by-month grid: 10,958 days pulled from the ERA5 archive and cut down to a 6 KB extract.",
+        problem:
+          "I wanted to see the monsoon as a shape, not a line in a forecast. One wet July can hide inside a yearly average; thirty Julys in a row make the pattern visible.",
+        hard:
+          "The data is a model grid, not a valley rain gauge, and the API returns days, not months. I had to turn 10,958 daily readings into 360 complete months, keep missing values missing, and make a 30 by 12 grid readable on a phone.",
+        did: [
+          "One archive pull: 10,958 daily readings from 1991 to 2020",
+          "Daily values summed into 360 monthly rain and heat cells",
+          "Rain and heat recolour the same grid; arrow keys walk every month",
+          "Monsoon share and records are calculated from that one file",
+          "The 6 KB monthly extract ships with the page; the source query is written into the JSON",
+          "The page says it is one model grid cell, not a rain gauge"
+        ],
+        stats: [
+          { k: "Years", v: "30" },
+          { k: "Days", v: "10,958" },
+          { k: "Monthly cells", v: "360" },
+          { k: "Libraries", v: "0" }
+        ],
+        next:
+          "Add a second grid cell from Pokhara and a switch between them, so the valley is compared with the hills instead of read alone.",
+        tags: ["HTML", "CSS", "JavaScript", "ERA5", "Open-Meteo"],
+        live: "demos/monsoon.html",
+        repo: "",
+        preview: "climate"
+      },
+      {
+        id: "air-kathmandu",
+        title: "Air Kathmandu",
+        year: "2026",
+        role: "Design and code",
+        kind: "Live air quality",
+        lede:
+          "The current PM2.5, PM10 and US AQI for the valley from the CAMS hourly model, plus 48 hours of the same feed.",
+        problem:
+          "Weather tells you what the sky looks like; it does not tell you what is in it. I wanted a small page that opens with the current fine-particle number and leaves no doubt about when it was read.",
+        hard:
+          "The feed is a model, not a street sensor. The page has to pick the right hour in Kathmandu time, draw a line across the past and next day, and leave every label empty when the source fails.",
+        did: [
+          "One CAMS request through Open-Meteo: PM2.5, PM10 and US AQI",
+          "The current hour is matched in Asia/Kathmandu, not the device timezone",
+          "A 48-hour SVG line chart with the WHO 15 µg/m³ guideline and a now marker",
+          "US AQI colour and label change with the reading",
+          "24-hour mean and peak are calculated from the same hourly arrays",
+          "When the feed fails the page says so and fills in no numbers"
+        ],
+        stats: [
+          { k: "Feed", v: "Hourly" },
+          { k: "Chart", v: "48 h" },
+          { k: "Page size", v: "25 KB" },
+          { k: "Libraries", v: "0" }
+        ],
+        next:
+          "Keep the last good reading for fifteen minutes, so a refresh does not depend on a second trip to the API. Then add a small history strip once there is a month of readings to show.",
+        tags: ["HTML", "CSS", "JavaScript", "SVG", "CAMS"],
+        live: "demos/air.html",
+        repo: "",
+        preview: "air"
+      },
+      {
+        id: "sunline",
+        title: "Sunline",
+        year: "2026",
+        role: "Design and code",
+        kind: "Solar clock",
+        lede:
+          "A live clock for the exact daylight in Kathmandu: sunrise, sunset, the sun's place in today's arc and a seven-day light ledger.",
+        problem:
+          "A phone says 17:10 and the sky says something else. I wanted one page that shows how much light is actually left, using the valley's coordinates instead of a generic sunset widget.",
+        hard:
+          "The API returns local wall-clock times without an offset. The clock has to read Kathmandu time in the browser, place the sun between sunrise and sunset, and still make sense after dark when the next light belongs to tomorrow.",
+        did: [
+          "One daily sun request for Kathmandu at 27.72°N, 85.32°E",
+          "The live clock asks the browser for Asia/Kathmandu time, not local time",
+          "The sun dot follows an elliptical arc between sunrise and sunset",
+          "After sunset the card counts down to the next sunrise",
+          "Seven days of daylight with the change against yesterday",
+          "All times and lengths come from the feed; no hand-written sunrise"
+        ],
+        stats: [
+          { k: "Days", v: "7" },
+          { k: "Timezone", v: "NPT" },
+          { k: "Page size", v: "24 KB" },
+          { k: "Libraries", v: "0" }
+        ],
+        next:
+          "Add a year strip of daylight lengths for the same coordinates, so the shortest and longest days can be seen without leaving the page.",
+        tags: ["HTML", "CSS", "JavaScript", "SVG", "Open-Meteo"],
+        live: "demos/sunline.html",
+        repo: "",
+        preview: "clock"
+      },
+      {
+        id: "game-stats",
+        title: "Round log",
+        year: "2025",
+        role: "Design and code",
+        kind: "Data page",
+        lede:
+          "A sample season of game rounds in one place. A CSS bar chart, switches for score, kills and deaths, and a table that reads the same list.",
+        problem:
+          "The game client shows each match and then forgets the pattern. A small log makes it easy to see whether aim is getting better over a month, not just whether the last round was a win. This demo uses sample rounds to show the layout.",
+        hard:
+          "Every view must agree. The chart, the totals, the weapon split and the table all read one list of rounds, and the filters change them together. One round counted twice would make the page lie.",
+        did: [
+          "One array of sample rounds is the only data in the file",
+          "Score, kills and deaths switch the chart scale",
+          "Last 5, 10 or all rounds filter the chart, table, stat cards and insights together",
+          "Win rate, weapon split and insights are worked out from the filtered rounds",
+          "Bars are pure CSS: no chart library, no image"
+        ],
+        stats: [
+          { k: "Rounds", v: "20" },
+          { k: "Metrics", v: "3" },
+          { k: "Page size", v: "28 KB" },
+          { k: "Libraries", v: "0" }
+        ],
+        next:
+          "Move the rounds into a small JSON file, so a new game does not mean editing the page. Then add a line for kills per round over time.",
+        tags: ["HTML", "CSS", "JavaScript"],
+        live: "demos/game-stats.html",
+        repo: "",
+        preview: "chart"
+      },
+      {
+        id: "portfolio",
+        title: "This site",
+        year: "2026",
+        role: "Design, code, writing",
+        kind: "Personal site",
+        lede:
+          "The page you are reading. One page, no framework, a globe you can turn, a live clock in Nepal time and a guestbook you can sign.",
+        problem:
+          "I needed one page that shows how I work, not a list of badges. It had to open fast on the phone I actually own, and it had to feel like me.",
+        hard:
+          "The globe. A canvas does not know where Nepal is. I had to turn latitude and longitude into a sphere, hide the far side, and keep it smooth while a finger drags it.",
+        did: [
+          "The main copy, work, links and clocks come from one config file",
+          "Country borders from Natural Earth, cut down to 154 KB and turned into points",
+          "A guestbook with a Worker and a small database; a note waits for my check before it shows",
+          "Keyboard focus, a skip link, and a calmer page when reduced motion is on"
+        ],
+        stats: [
+          { k: "Frameworks", v: "0" },
+          { k: "Code and text", v: "~140 KB" },
+          { k: "Fonts", v: "3" },
+          { k: "Guestbook", v: "Worker" }
+        ],
+        next:
+          "Move to a domain of my own, and write one short post for every project so the details live outside this page too.",
+        tags: ["HTML", "CSS", "JavaScript", "Canvas", "Worker"],
+        live: "",
+        repo: "",
+        preview: "page"
+      }
+    ]
+  },
+
+  hiring: {
+    kicker: "The pitch, short",
+    titleA: "Hire the kid",
+    titleB: "who ships.",
+    text:
+      "No framework, no fluff, no invoice surprise. I am 16, self-taught, and I have already shipped six builds that run in the wild. Give me a small problem with a real deadline and watch what happens.",
+    roles: ["Freelance small sites", "Remote internship", "Junior front-end", "Fixes & speed-ups"],
+    copyLabel: "Copy my pitch",
+    mailLabel: "Email me"
+  },
+
+  stack: {
+    heading: "Stack",
+    intro: "What I actually use, and what I am learning. No score bars, no invented years of experience.",
+    groups: [
+      {
+        name: "Structure",
+        state: "Use",
+        desc: "Written by hand. Real headings, real sections, and forms that still work without a mouse.",
+        items: ["HTML", "Semantic markup", "Forms", "Meta tags"]
+      },
+      {
+        name: "Style",
+        state: "Use",
+        desc: "One stylesheet with variables. Layouts with grid and flex, and motion that has a reason.",
+        items: ["CSS", "Grid and flex", "Custom properties", "Animation"]
+      },
+      {
+        name: "Behaviour",
+        state: "Use",
+        desc: "Plain JavaScript. Pages that read live data and draw on a canvas, with no library.",
+        items: ["JavaScript", "DOM", "Fetch and APIs", "Canvas"]
+      },
+      {
+        name: "Ship",
+        state: "Use",
+        desc: "Git and GitHub, static hosting, and one small Worker for the guestbook.",
+        items: ["Git", "GitHub", "Static hosting", "A Worker for the guestbook"]
+      },
+      {
+        name: "Learning",
+        state: "Learning",
+        desc: "Where I am now: faster pages, better keyboard support, and my first TypeScript.",
+        items: ["Page speed", "Accessibility", "TypeScript", "React"]
+      },
+      {
+        name: "Elsewhere",
+        state: "Interest",
+        desc: "Games, esports and design. Most of what I know came from these.",
+        items: ["Games", "Esports", "Design", "Reading source code"]
+      }
+    ]
+  },
+
+  guestbook: {
+    heading: "Guestbook",
+    intro: "Say what you are building, or a bug you found here. Every note waits for my check before it hits the wall.",
+    maxLength: 140,
+    nameMaxLength: 40,
+    empty: "The wall is empty. You could be the first."
+  },
+
+  song: {
+    label: "Now playing",
+    title: "Amazing Grace",
+    credit: "Words by John Newton, 1772. Performed by the U.S. Marine Band. Public domain.",
+    note: "An old English hymn. The words and this recording are both free to use.",
+    audio: "audio/amazing-grace.mp3",
+    lyrics: [
+      [
+        "Amazing grace, how sweet the sound,",
+        "that saved a wretch like me.",
+        "I once was lost, but now am found,",
+        "was blind, but now I see."
+      ],
+      [
+        "'Twas grace that taught my heart to fear,",
+        "and grace my fears relieved.",
+        "How precious did that grace appear",
+        "the hour I first believed."
+      ]
+    ]
+  },
+
+  contact: {
+    heading: "Say hello",
+    text:
+      "Got a page that needs building, fixing or speeding up? Tell me what you need. I will tell you straight what I can do and when.",
+    can: [
+      "A one-page site, written by hand",
+      "A page that reads live data",
+      "A fix on a page you already have"
+    ],
+    note: "I reply fast. Usually the same day."
+  }
+};
