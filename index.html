@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sugat Bhattarai — I build fast websites by hand</title>
+    <meta
+      name="description"
+      content="Sugat Bhattarai, 16, Kathmandu. Fast hand-built sites in plain HTML, CSS and JavaScript. Weather, 30 years of climate data, air quality, a solar clock."
+    />
+    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="author" content="Sugat Bhattarai" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://parrot-tries.github.io/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sugat Bhattarai" />
+    <meta property="og:title" content="Sugat Bhattarai — I build fast websites by hand" />
+    <meta
+      property="og:description"
+      content="16, Kathmandu. Six hand-built projects: live weather, 30 years of climate data, air quality, a solar clock and a guestbook. No frameworks."
+    />
+    <meta property="og:url" content="https://parrot-tries.github.io/" />
+    <meta property="og:image" content="https://parrot-tries.github.io/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1392" />
+    <meta property="og:image:height" content="752" />
+    <meta property="og:image:alt" content="Sugat Bhattarai: a dark page with a cream globe and the name in large serif type" />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sugat Bhattarai — I build fast websites by hand" />
+    <meta name="twitter:description" content="16, Kathmandu. Live weather, 30 years of climate data, air quality, a solar clock and a guestbook. No frameworks." />
+    <meta name="twitter:image" content="https://parrot-tries.github.io/og.png" />
+
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Sugat Bhattarai",
+        "jobTitle": "Web developer",
+        "url": "https://parrot-tries.github.io/",
+        "email": "sugatbhattarai15@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Kathmandu",
+          "addressCountry": "NP"
+        },
+        "knowsAbout": ["HTML", "CSS", "JavaScript", "Web performance"],
+        "sameAs": ["https://github.com/parrot-tries", "https://instagram.com/sugatbhattar.ai"]
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+
+    <script>
+      /* The loader is opt-in: no JS means no overlay, ever. */
+      (function () {
+        var root = document.documentElement;
+        root.classList.add("js");
+
+        /* Low-end devices get a lighter pass: fewer canvas paints, no
+           heavy blur or blend layers. One check, shared by every script. */
+        var lean = false;
+        try {
+          var conn = navigator.connection || {};
+          var mem = navigator.deviceMemory || 8;
+          var cores = navigator.hardwareConcurrency || 8;
+          lean = conn.saveData === true || mem <= 4 || cores <= 4;
+        } catch (err) {}
+        if (lean) root.classList.add("is-lean");
+        if (/[?&]lean=1/.test(location.search)) {
+          lean = true;
+          root.classList.add("is-lean");
+        }
+        window.__LEAN__ = lean;
+
+        var seen = false;
+        try {
+          seen = sessionStorage.getItem("intro-seen") === "1";
+        } catch (err) {}
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || seen) {
+          root.classList.add("no-loader");
+          var l = document.getElementById("loader");
+          if (l && l.parentNode) l.parentNode.removeChild(l);
+          return;
+        }
+        root.classList.add("is-loading");
+        /* If the loader script never starts, never leave the page locked.
+           Once it starts, the screen waits for the hold. */
+        setTimeout(function () {
+          if (window.__loaderReady) return;
+          root.classList.remove("is-loading");
+          var el = document.getElementById("loader");
+          if (el) el.remove();
+        }, 5000);
+      })();
+    </script>
+  </head>
+
+  <body>
+    <div class="loader" id="loader" aria-hidden="true">
+      <div class="loader-top">
+        <span>Sugat Bhattarai</span>
+        <span>Nepal · 28.39°N</span>
+      </div>
+      <div class="loader-stage">
+        <div class="loader-ring">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="ring-track" cx="100" cy="100" r="92" />
+            <circle class="ring-arc" id="loaderArc" cx="100" cy="100" r="92" pathLength="100" />
+            <circle class="ring-charge" id="loaderCharge" cx="100" cy="100" r="80" pathLength="100" />
+          </svg>
+          <span class="loader-seed" id="loaderSeed" aria-hidden="true"></span>
+          <span class="loader-dust" aria-hidden="true">
+            <i style="--a: 0deg; --t: 0s"></i><i style="--a: 36deg; --t: -0.2s"></i>
+            <i style="--a: 72deg; --t: -0.5s"></i><i style="--a: 108deg; --t: -0.1s"></i>
+            <i style="--a: 144deg; --t: -0.7s"></i><i style="--a: 180deg; --t: -0.3s"></i>
+            <i style="--a: 216deg; --t: -0.9s"></i><i style="--a: 252deg; --t: -0.4s"></i>
+            <i style="--a: 288deg; --t: -0.8s"></i><i style="--a: 324deg; --t: -0.6s"></i>
+          </span>
+          <span class="ring-orbit" aria-hidden="true"><i></i></span>
+          <span class="ring-orbit ring-orbit-b" aria-hidden="true"><i></i></span>
+          <p class="loader-count"><span id="loaderNum">00</span><i>%</i></p>
+        </div>
+        <p class="loader-word" id="loaderWord">HTML</p>
+      </div>
+
+      <div class="loader-top loader-foot">
+        <span>No framework</span>
+        <span class="loader-skip">hold left click or Space to open</span>
+      </div>
+    </div>
+
+    <a class="skip" href="#main">Skip to content</a>
+
+    <noscript>
+      <div class="noscript-bar">
+        JavaScript is off, so the live clocks, map and guestbook are paused.
+        The work and contact links below still work.
+      </div>
+    </noscript>
+
+    <div class="atmosphere" aria-hidden="true">
+      <span class="aura aura-a"></span>
+      <span class="aura aura-b"></span>
+      <canvas id="starfield" class="starfield"></canvas>
+      <span class="grid-lines"></span>
+      <span class="grain"></span>
+    </div>
+
+    <header class="bar">
+      <a class="bar-mark" href="#top" aria-label="Sugat Bhattarai, back to top">
+        <span class="mark-dot"></span>
+        <span class="mark-text">Sugat Bhattarai</span>
+      </a>
+      <nav class="bar-nav" aria-label="Sections">
+        <a href="#about">About</a>
+        <a href="#now">Now</a>
+        <a href="#work">Work</a>
+        <a href="#stack">Stack</a>
+        <a href="#map">Map</a>
+        <a href="#guestbook">Guestbook</a>
+      </nav>
+      <a class="bar-cta" href="#hire">
+        <span class="bar-cta-dot"></span>
+        <span>Hire me</span>
+      </a>
+    </header>
+
+    <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+    <nav class="pages" id="pageDots" aria-label="Pages"></nav>
+
+    <div class="sound-scrim" id="soundScrim" hidden></div>
+
+    <aside class="sound" id="sound" aria-label="Music player">
+      <div class="sound-panel" id="soundPanel">
+        <div class="sound-top">
+          <p class="sound-k" id="soundLabel">Sound</p>
+          <button class="sound-close" id="soundClose" type="button" aria-label="Collapse the player">×</button>
+        </div>
+
+        <p class="sound-title" id="soundTitle">Amazing Grace</p>
+        <p class="sound-credit" id="soundCredit"></p>
+
+        <ol class="sound-lyrics" id="soundLyrics"></ol>
+        <p class="sound-note" id="soundNote"></p>
+
+        <div class="sound-speed">
+          <div class="sound-speed-head">
+            <label for="soundSpeed">Playback speed</label>
+            <output id="soundSpeedOut" for="soundSpeed">1.00×</output>
+          </div>
+          <input id="soundSpeed" type="range" min="0.5" max="1.5" step="0.05" value="1" />
+        </div>
+      </div>
+
+      <div class="sound-dock">
+        <div class="sound-bar" aria-hidden="true"><i id="soundBar"></i></div>
+        <div class="sound-player">
+          <button class="sound-play" id="soundPlay" type="button" aria-pressed="false">
+            <span class="sound-icon" aria-hidden="true"></span>
+            <span class="sound-label" id="soundPlayLabel">Play</span>
+          </button>
+          <div class="sound-track">
+            <span class="sound-now" id="soundMiniTitle">Amazing Grace</span>
+            <span class="sound-time" id="soundTime">0:00</span>
+          </div>
+          <button
+            class="sound-expand"
+            id="soundTab"
+            type="button"
+            aria-expanded="false"
+            aria-controls="soundPanel"
+            aria-label="Open lyrics and speed"
+          >
+            <span class="sound-expand-text">Lyrics</span>
+            <span class="sound-expand-icon" aria-hidden="true">↑</span>
+          </button>
+        </div>
+      </div>
+
+      <audio id="soundAudio" preload="none" loop></audio>
+    </aside>
+
+    <main id="main">
+      <!-- 00 · hero -->
+      <section class="hero" id="top">
+        <div class="shell hero-shell">
+          <div class="hero-top">
+            <p class="tag">
+              <span class="pulse" aria-hidden="true"></span>
+              <span id="heroStatus">Open to small work</span>
+            </p>
+            <p class="tag tag-right">
+              <span id="heroTimeClock">--:--:--</span>
+              <span class="tag-sep">·</span>
+              <span>Kathmandu</span>
+            </p>
+          </div>
+
+          <h1 class="hero-name">
+            <span class="line"><span class="line-in">Sugat</span></span>
+            <span class="line"><em class="line-in">Bhattarai</em></span>
+          </h1>
+
+          <div class="hero-foot">
+            <p class="hero-lede" id="heroLede">
+              I build websites that load fast, work on a phone, and carry no framework.
+            </p>
+            <div class="hero-meta">
+              <p><span class="k">16</span> years old</p>
+              <p><span class="k">Nepal</span> · 28.39°N 84.12°E</p>
+            </div>
+          </div>
+
+          <p class="hero-note" id="heroNote"></p>
+
+          <div class="hero-cta">
+            <a class="btn btn-solid btn-hero" href="#hire">Hire me <span aria-hidden="true">→</span></a>
+            <a class="btn btn-hero" href="#work">See the work</a>
+            <button class="btn btn-ghost btn-hero-light" type="button" id="pitchCopyHero" data-copy-target="heroCopyStatus">
+              <span>Copy my pitch</span>
+            </button>
+          </div>
+          <p class="copy-status hero-status" id="heroCopyStatus" role="status" aria-live="polite"></p>
+
+          <div class="hero-links" id="heroLinks"></div>
+
+          <a class="scroll-cue" href="#about">
+            <span class="scroll-line" aria-hidden="true"></span>
+            <span>Scroll</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- marquee -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>HTML</span><i>·</i><span>CSS</span><i>·</i><span>JavaScript</span><i>·</i>
+          <span>No framework</span><i>·</i><span>Nepal</span><i>·</i><span>16</span><i>·</i>
+          <span>Open to work</span><i>·</i><span>Built to load fast</span><i>·</i>
+          <span>HTML</span><i>·</i><span>CSS</span><i>·</i><span>JavaScript</span><i>·</i>
+          <span>No framework</span><i>·</i><span>Nepal</span><i>·</i><span>16</span><i>·</i>
+          <span>Open to work</span><i>·</i><span>Built to load fast</span><i>·</i>
+        </div>
+      </div>
+
+      <!-- receipts -->
+      <div class="receipts" aria-label="Quick facts">
+        <div class="shell receipts-inner" id="receipts"></div>
+      </div>
+
+      <!-- 01 · about -->
+      <section class="section" id="about">
+        <div class="shell">
+          <div class="section-head">
+            <p class="section-num">01 <span>/ About</span></p>
+            <h2 class="section-title">A short<br /><em>story</em></h2>
+          </div>
+
+          <div class="about-grid">
+            <div class="about-text">
+              <p class="about-lead reveal" id="aboutLead"></p>
+              <div id="aboutBody">
+                <noscript>
+                  <p>I am Sugat Bhattarai, 16, from Kathmandu, Nepal. I build small sites by hand with HTML, CSS and JavaScript: this page, a live weather page, a climate ledger, an air-quality page, a solar clock and a round log.</p>
+                </noscript>
+              </div>
+            </div>
+            <dl class="facts" id="aboutFacts"></dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 · now -->
+      <section class="section" id="now">
+        <div class="shell">
+          <div class="section-head">
+            <p class="section-num">02 <span>/ Now</span></p>
+            <h2 class="section-title">Live,<br /><em>right now</em></h2>
+          </div>
+
+          <div class="now-grid">
+            <div class="clock-card reveal">
+              <p class="k">Local time</p>
+              <p class="clock" id="bigClock">--:--<span class="clock-sec" id="bigClockSec">--</span></p>
+              <p class="clock-date" id="bigDate">—</p>
+              <p class="clock-zone">Asia/Kathmandu · UTC+5:45</p>
+              <div class="clock-bar" aria-hidden="true"><i id="dayBar"></i></div>
+              <p class="clock-bar-note" id="dayBarNote">—</p>
+            </div>
+            <dl class="now-list" id="nowList"></dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 · work -->
+      <section class="section" id="work">
+        <div class="shell">
+          <div class="section-head">
+            <p class="section-num">03 <span>/ Work</span></p>
+            <h2 class="section-title">Things I<br /><em>made</em></h2>
+            <p class="section-lede" id="workIntro"></p>
+          </div>
+          <div class="work-list" id="workList">
+            <noscript>
+              <article class="work-row work-case">
+                <p class="work-index">01</p>
+                <div class="work-main">
+                  <h3>Skyline Nepal</h3>
+                  <p class="work-kind">Live weather · Design and code</p>
+                  <p class="work-lede">Live weather for four places in Nepal, with a seven day forecast and a trek planner.</p>
+                  <p><a class="work-link" href="demos/weather.html">Open</a></p>
+                </div>
+              </article>
+              <article class="work-row work-case">
+                <p class="work-index">02</p>
+                <div class="work-main">
+                  <h3>Round log</h3>
+                  <p class="work-kind">Data page · Design and code</p>
+                  <p class="work-lede">A sample season of game rounds, with a CSS chart, filters and a table.</p>
+                  <p><a class="work-link" href="demos/game-stats.html">Open</a></p>
+                </div>
+              </article>
+            </noscript>
+          </div>
+        </div>
+      </section>
+
+      <!-- hire band -->
+      <section class="hire" id="hire" aria-labelledby="hireTitle">
+        <div class="shell hire-inner">
+          <div class="hire-copy">
+            <p class="hire-k" id="hireKicker">The pitch, short</p>
+            <h2 class="hire-title" id="hireTitle">
+              <span id="hireTitleA">Hire the kid</span><br />
+              <em id="hireTitleB">who ships.</em>
+            </h2>
+            <p class="hire-text" id="hireText"></p>
+            <div class="hire-actions">
+              <a class="btn btn-solid" id="hireMail" href="mailto:sugatbhattarai15@gmail.com">Email me</a>
+              <button class="btn btn-pitch" id="pitchCopy" type="button" data-copy-target="pitchStatus">
+                <span id="pitchCopyLabel">Copy my pitch</span>
+              </button>
+            </div>
+            <p class="copy-status hire-status" id="pitchStatus" role="status" aria-live="polite"></p>
+          </div>
+          <ul class="hire-roles" id="hireRoles"></ul>
+        </div>
+      </section>
+
+      <!-- 04 · stack -->
+      <section class="section" id="stack">
+        <div class="shell">
+          <div class="section-head">
+            <p class="section-num">04 <span>/ Stack</span></p>
+            <h2 class="section-title">Tools,<br /><em>honestly</em></h2>
+            <p class="section-lede" id="stackIntro"></p>
+          </div>
+          <div class="stack-grid" id="stackGrid"></div>
+        </div>
+      </section>
+
+      <!-- 05 · map -->
+      <section class="section section-map" id="map">
+        <div class="shell">
+          <div class="section-head">
+            <p class="section-num">05 <span>/ Map</span></p>
+            <h2 class="section-title">Where<br /><em>I am</em></h2>
+            <p class="section-lede">Drag the earth. Then let it fall to my street.</p>
+          </div>
+
+          <div class="map-grid">
+            <div class="globe-wrap">
+              <canvas id="globe" width="720" height="720" aria-label="A globe of the real countries, zoomed in on Nepal, Kathmandu and Dhumbarahi"></canvas>
+              <div class="globe-pins" id="globePins" aria-hidden="true"></div>
+              <button class="globe-zoom" id="globeZoom" type="button">Zoom to Nepal</button>
+              <p class="globe-hint" id="globeHint">drag to turn</p>
+            </div>
+            <div class="map-side">
+              <dl class="map-facts">
+                <div><dt>Country</dt><dd>Nepal</dd></div>
+                <div><dt>City</dt><dd>Kathmandu</dd></div>
+                <div><dt>Area</dt><dd>Dhumbarahi</dd></div>
+                <div><dt>Latitude</dt><dd>27.7172° N</dd></div>
+                <div><dt>Longitude</dt><dd>85.3240° E</dd></div>
+                <div><dt>Time zone</dt><dd>UTC+5:45</dd></div>
+                <div><dt>Local time</dt><dd id="mapClock">--:--</dd></div>
+              </dl>
+              <p class="map-note">
+                Nepal sits between India and China, under the highest mountains on earth.
+                Dhumbarahi is an area in the north of Kathmandu.
+                The clock above is the real time there, from your device's clock.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 · guestbook -->
+      <section class="section" id="guestbook">
+        <div class="shell">
+          <div class="section-head">
+            <p class="section-num">06 <span>/ Guestbook</span></p>
+            <h2 class="section-title">Sign the<br /><em>wall</em></h2>
+            <p class="section-lede" id="guestbookIntro"></p>
+          </div>
+
+          <div class="guest-grid">
+            <form class="note-form" id="noteForm" novalidate>
+              <div class="field">
+                <label for="noteName">Name <span>(optional)</span></label>
+                <input id="noteName" name="name" type="text" autocomplete="name" maxlength="40" placeholder="Your name" />
+              </div>
+              <div class="field">
+                <label for="noteMessage">Note</label>
+                <textarea id="noteMessage" name="message" rows="3" maxlength="140" required placeholder="What are you building?"></textarea>
+                <p class="counter"><span id="noteCount">0</span> / 140</p>
+              </div>
+              <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+              <div class="note-actions">
+                <button class="btn btn-solid" type="submit" id="noteSubmit">Leave a note</button>
+                <p class="form-status" id="noteStatus" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+
+            <div class="wall">
+              <div class="wall-head">
+                <p class="k">On the wall</p>
+                <button class="link-btn" type="button" id="noteRefresh">Refresh</button>
+              </div>
+              <div class="wall-list" id="wallList" aria-live="polite">
+                <p class="wall-empty">Loading notes…</p>
+                <noscript><p class="wall-empty">The wall needs JavaScript. You can email me instead.</p></noscript>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 · contact -->
+      <section class="section section-contact" id="contact">
+        <div class="shell">
+          <div class="section-head">
+            <p class="section-num">07 <span>/ Contact</span></p>
+            <h2 class="section-title">Say<br /><em>hello</em></h2>
+          </div>
+
+          <div class="contact-grid">
+            <div>
+              <p class="contact-text" id="contactText"></p>
+              <ul class="contact-can" id="contactCan"></ul>
+              <div class="mail-row">
+                <a class="mail" id="mailLink" href="mailto:sugatbhattarai15@gmail.com">
+                  sugatbhattarai15@gmail.com
+                </a>
+                <button class="btn btn-ghost" type="button" id="copyMail" data-copy="sugatbhattarai15@gmail.com">
+                  Copy
+                </button>
+              </div>
+              <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
+            </div>
+            <ul class="contact-links" id="contactLinks"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="shell footer-inner">
+        <p class="footer-sign">Built in Nepal, one file at a time.</p>
+        <p class="footer-meta">
+          <span id="footerYear">2026</span> · Sugat Bhattarai ·
+          <a href="#top" class="back-top">Back to top ↑</a>
+        </p>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="https://github.com/parrot-tries" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://instagram.com/sugatbhattar.ai" target="_blank" rel="noopener">Instagram</a>
+          <button class="footer-copy" type="button" data-copy="ItzHermit_" title="Copy my Discord name">Discord</button>
+          <a href="mailto:sugatbhattarai15@gmail.com">Email</a>
+        </nav>
+      </div>
+    </footer>
+
+    <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-dot"></span></div>
+
+    <script src="loader.js"></script>
+    <script src="config.js"></script>
+    <script src="stars.js"></script>
+    <script src="globe.js"></script>
+    <script src="guestbook.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
