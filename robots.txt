@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /moderate.html
+
+Sitemap: https://parrot-tries.github.io/sitemap.xml
