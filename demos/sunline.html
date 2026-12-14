@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sunline — the exact daylight in Kathmandu</title>
+    <meta
+      name="description"
+      content="A live solar clock for Kathmandu: sunrise, sunset, daylight length and a seven-day light ledger, calculated from Open-Meteo's daily sun data."
+    />
+    <meta name="theme-color" content="#090b0f" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Sunline — the exact daylight in Kathmandu" />
+    <meta property="og:description" content="Sunrise, sunset and daylight length for Kathmandu, updated live. A small solar clock by Sugat Bhattarai." />
+    <meta property="og:image" content="https://parrot-tries.github.io/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #090b0f;
+        --panel: #0e1218;
+        --line: rgba(239, 233, 220, 0.14);
+        --line-soft: rgba(239, 233, 220, 0.075);
+        --paper: #f2ede3;
+        --muted: #9a9ca4;
+        --sun: #f7c873;
+        --sun-deep: #b56b2a;
+        --sky: #9fc6ff;
+        --serif: "Instrument Serif", Georgia, serif;
+        --sans: "Inter", system-ui, sans-serif;
+        --mono: "JetBrains Mono", ui-monospace, monospace;
+      }
+      * { box-sizing: border-box; }
+      html { background: var(--ink); scroll-behavior: smooth; }
+      body {
+        margin: 0; color: var(--paper); font-family: var(--sans);
+        font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+        background:
+          radial-gradient(760px 390px at 50% -10%, rgba(247, 200, 115, 0.10), transparent 68%),
+          var(--ink);
+      }
+      a { color: inherit; }
+      .wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
+      .skip {
+        position: absolute; left: 12px; top: -80px; z-index: 50;
+        background: var(--paper); color: var(--ink); padding: 10px 14px;
+        border-radius: 4px; text-decoration: none; font-weight: 600;
+      }
+      .skip:focus { top: 12px; }
+
+      .top { position: sticky; top: 0; z-index: 20; background: rgba(9, 11, 15, 0.84); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
+      .top-in {
+        display: flex; justify-content: space-between; align-items: center; gap: 16px;
+        padding: 15px 0; font-family: var(--mono); font-size: 11px;
+        letter-spacing: 0.14em; text-transform: uppercase;
+      }
+      .back { color: var(--muted); text-decoration: none; }
+      .back:hover { color: var(--paper); }
+      .top-mark { color: var(--sun); }
+
+      .hero { padding: clamp(46px, 8vw, 90px) 0 38px; border-bottom: 1px solid var(--line); }
+      .hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr); gap: clamp(30px, 7vw, 92px); align-items: end; }
+      .kicker, .eyebrow { margin: 0 0 13px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sun); }
+      h1 {
+        margin: 0; font-family: var(--serif); font-weight: 400;
+        font-size: clamp(60px, 14vw, 170px); line-height: 0.78;
+        letter-spacing: -0.05em;
+      }
+      h1 em { color: var(--sun); }
+      .sub { margin: 26px 0 0; max-width: 48ch; color: var(--muted); }
+      .sub b { color: var(--paper); font-weight: 500; }
+      .clock-card { border-left: 1px solid var(--line); padding-left: clamp(20px, 4vw, 38px); }
+      .clock-label { margin: 0 0 8px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+      .clock { margin: 0; font-family: var(--mono); font-size: clamp(30px, 4.7vw, 47px); line-height: 1; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+      .clock span { color: var(--sun); }
+      .clock-note { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+      .clock-note b { color: var(--paper); font-weight: 500; }
+
+      section { padding: clamp(40px, 6vw, 68px) 0; border-bottom: 1px solid var(--line); }
+      .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 26px; }
+      h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 4.6vw, 50px); line-height: 1; letter-spacing: -0.025em; }
+      .head p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+
+      .solar {
+        position: relative; border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgba(159, 198, 255, 0.04), rgba(247, 200, 115, 0.035) 58%, rgba(9, 11, 15, 0.1));
+        overflow: hidden;
+      }
+      .solar svg { display: block; width: 100%; height: auto; }
+      .solar-labels {
+        display: flex; justify-content: space-between; gap: 20px;
+        padding: 0 clamp(20px, 4vw, 42px) 24px; margin-top: -8px;
+        font-family: var(--mono); font-size: 10px; color: var(--muted);
+      }
+      .solar-labels b { color: var(--paper); font-weight: 500; font-size: 12px; }
+      .solar-labels div:last-child { text-align: right; }
+      .sun-state { color: var(--sun); }
+
+      .readout {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+        background: var(--line); border: 1px solid var(--line); border-top: 0;
+      }
+      .readout div { background: var(--ink); padding: 18px 17px; }
+      .readout span { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted); }
+      .readout b { display: block; margin-top: 8px; font-family: var(--mono); font-size: 22px; line-height: 1; font-weight: 500; font-variant-numeric: tabular-nums; }
+      .readout em { display: block; margin-top: 7px; color: var(--muted); font-family: var(--mono); font-size: 9px; font-style: normal; }
+
+      .week { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+      .week-row {
+        display: grid; grid-template-columns: minmax(110px, 0.7fr) minmax(88px, 0.55fr) minmax(88px, 0.55fr) minmax(120px, 1.2fr) 74px;
+        gap: 18px; align-items: center; background: var(--ink); padding: 15px 16px;
+      }
+      .week-row.is-today { background: var(--panel); }
+      .day-name { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+      .day-name span { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; letter-spacing: 0.04em; }
+      .time { font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .time b { color: var(--paper); font-weight: 500; }
+      .light-bar { height: 7px; background: rgba(239, 233, 220, 0.08); position: relative; overflow: hidden; }
+      .light-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--sky), var(--sun)); }
+      .delta { font-family: var(--mono); font-size: 9px; text-align: right; color: var(--muted); }
+      .delta b { display: block; color: var(--paper); font-weight: 500; font-size: 11px; }
+
+      .notes-grid { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); gap: clamp(28px, 6vw, 80px); }
+      .notes p { margin: 0 0 14px; color: var(--muted); font-size: 14px; max-width: 66ch; }
+      .notes strong { color: var(--paper); font-weight: 500; }
+      .notes a { color: var(--sun); text-underline-offset: 3px; }
+      .backlink {
+        display: inline-flex; margin-top: 14px; padding: 10px 14px; border: 1px solid var(--line);
+        color: var(--paper); text-decoration: none; font-family: var(--mono);
+        font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+      }
+      .backlink:hover { background: var(--panel); }
+      .fail { padding: 18px; border: 1px solid rgba(247, 200, 115, 0.35); background: rgba(247, 200, 115, 0.05); color: var(--paper); font-size: 14px; }
+      footer { padding: 28px 0 40px; color: var(--muted); font-family: var(--mono); font-size: 10px; letter-spacing: 0.05em; }
+
+      @media (max-width: 820px) {
+        .hero-grid, .notes-grid { grid-template-columns: 1fr; }
+        .clock-card { border-left: 0; border-top: 1px solid var(--line); padding: 22px 0 0; }
+        .readout { grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 620px) {
+        .week-row { grid-template-columns: minmax(92px, 0.8fr) minmax(72px, 0.6fr) minmax(72px, 0.6fr) 60px; gap: 10px; padding: 13px 12px; }
+        .week-row .delta { display: none; }
+        .week-row .light-bar { grid-column: 1 / -1; margin-top: -3px; }
+      }
+      @media (max-width: 430px) {
+        .wrap { width: min(1120px, 100% - 28px); }
+        .readout b { font-size: 19px; }
+        .solar-labels { font-size: 9px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the solar clock</a>
+    <header class="top">
+      <div class="wrap top-in">
+        <a class="back" href="../">← Sugat Bhattarai</a>
+        <span class="top-mark">Sun ledger / 03</span>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <p class="kicker">Kathmandu · 27.72°N, 85.32°E</p>
+            <h1>Sun<em>line.</em></h1>
+            <p class="sub">
+              The exact light over the valley, to the minute. Sunrise, sunset and the length of the day,
+              calculated for Kathmandu and shown on a <b>live solar clock</b>.
+            </p>
+          </div>
+          <div class="clock-card">
+            <p class="clock-label">Kathmandu time · NPT</p>
+            <p class="clock"><span id="clock">—:—:—</span></p>
+            <p class="clock-note" id="clockNote">Reading the sun…</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <div class="head">
+            <div>
+              <p class="eyebrow">01 / today’s arc</p>
+              <h2>The path over the valley</h2>
+              <p>The dot is the sun’s place between sunrise and sunset, not a photograph.</p>
+            </div>
+          </div>
+          <div class="solar">
+            <svg viewBox="0 0 1000 380" role="img" aria-label="The sun's arc over Kathmandu today">
+              <defs>
+                <linearGradient id="sky" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0" stop-color="#1a1a24" />
+                  <stop offset=".52" stop-color="#2a2e42" />
+                  <stop offset="1" stop-color="#18304f" />
+                </linearGradient>
+                <linearGradient id="arc" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#50617a" />
+                  <stop offset=".5" stop-color="#f7c873" />
+                  <stop offset="1" stop-color="#50617a" />
+                </linearGradient>
+                <radialGradient id="glow">
+                  <stop offset="0" stop-color="#f7c873" stop-opacity=".55" />
+                  <stop offset=".45" stop-color="#f7c873" stop-opacity=".16" />
+                  <stop offset="1" stop-color="#f7c873" stop-opacity="0" />
+                </radialGradient>
+                <filter id="soft">
+                  <feGaussianBlur stdDeviation="5" />
+                </filter>
+              </defs>
+              <rect width="1000" height="380" fill="url(#sky)" />
+              <g opacity=".24" stroke="#f2ede3" stroke-width="1">
+                <line x1="0" y1="90" x2="1000" y2="90" />
+                <line x1="0" y1="160" x2="1000" y2="160" />
+                <line x1="0" y1="230" x2="1000" y2="230" />
+                <line x1="160" y1="0" x2="160" y2="380" />
+                <line x1="500" y1="0" x2="500" y2="380" />
+                <line x1="840" y1="0" x2="840" y2="380" />
+              </g>
+              <path d="M 80 300 A 420 230 0 0 1 920 300" fill="none" stroke="url(#arc)" stroke-width="1.5" stroke-dasharray="2 7" />
+              <line x1="50" y1="300" x2="950" y2="300" stroke="rgba(242,237,227,.34)" stroke-width="1" />
+              <circle id="sunGlow" cx="500" cy="70" r="42" fill="url(#glow)" />
+              <circle id="sunDot" cx="500" cy="70" r="6" fill="#f7c873" />
+              <line id="nowLine" x1="500" y1="300" x2="500" y2="84" stroke="rgba(242,237,227,.38)" stroke-width="1" stroke-dasharray="2 6" />
+              <text x="80" y="326" text-anchor="middle" fill="#9a9ca4" font-family="JetBrains Mono, monospace" font-size="10">SUNRISE</text>
+              <text x="920" y="326" text-anchor="middle" fill="#9a9ca4" font-family="JetBrains Mono, monospace" font-size="10">SUNSET</text>
+              <text id="sunriseArc" x="80" y="344" text-anchor="middle" fill="#f2ede3" font-family="JetBrains Mono, monospace" font-size="11">—</text>
+              <text id="sunsetArc" x="920" y="344" text-anchor="middle" fill="#f2ede3" font-family="JetBrains Mono, monospace" font-size="11">—</text>
+              <path d="M 0 380 L 0 330 Q 110 286 200 322 Q 280 270 360 310 Q 430 286 500 322 Q 590 274 676 316 Q 760 284 836 322 Q 902 292 1000 330 L 1000 380 Z" fill="#080a0d" opacity=".97" />
+              <path d="M 0 380 L 0 350 Q 120 318 240 344 Q 350 312 470 348 Q 570 320 680 346 Q 790 316 900 348 Q 952 332 1000 350 L 1000 380 Z" fill="#050607" />
+              <g fill="#050607">
+                <path d="M 218 332 L 226 312 L 234 332 Z" />
+                <path d="M 238 332 L 244 318 L 250 332 Z" />
+                <path d="M 752 329 L 760 308 L 768 329 Z" />
+                <path d="M 770 329 L 775 316 L 780 329 Z" />
+              </g>
+            </svg>
+            <div class="solar-labels">
+              <div>Next light <b id="nextLight">—</b><br /><span class="sun-state" id="sunState">reading…</span></div>
+              <div>Daylight today<br /><b id="daylight">—</b></div>
+            </div>
+          </div>
+          <div class="readout">
+            <div><span>Sunrise</span><b id="sunrise">—</b><em>NPT</em></div>
+            <div><span>Sunset</span><b id="sunset">—</b><em>NPT</em></div>
+            <div><span>Midday</span><b id="midday">—</b><em>halfway between</em></div>
+            <div><span>Change</span><b id="change">—</b><em>vs yesterday</em></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <div class="head">
+            <div>
+              <p class="eyebrow">02 / the light ledger</p>
+              <h2>Seven days of daylight</h2>
+              <p>Each bar is the length of that day. The first row is today.</p>
+            </div>
+          </div>
+          <div class="week" id="week" aria-live="polite">
+            <p class="fail">Loading the daily sun record…</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="notes">
+        <div class="wrap notes-grid">
+          <div>
+            <p class="eyebrow">03 / read the label</p>
+            <h2>Calculated, not guessed.</h2>
+          </div>
+          <div>
+            <p>
+              Times come from <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo’s daily sun calculation</a>
+              for the grid point at 27.72°N, 85.32°E, displayed in <strong>Asia/Kathmandu (UTC+05:45)</strong>.
+              Daylight is sunset minus sunrise. The arc is an illustration of today’s interval; it is not a sky photo.
+            </p>
+            <p>
+              The page makes one request for seven days. The clock on the right uses your device’s clock but asks
+              the browser for Kathmandu time, so it stays on NPT wherever you open it.
+            </p>
+            <a class="backlink" href="../#work">Back to the work list</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">Built by Sugat Bhattarai · plain HTML, CSS and JavaScript · one API call</div>
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+        var API =
+          "https://api.open-meteo.com/v1/forecast?latitude=27.7172&longitude=85.324" +
+          "&daily=sunrise,sunset,daylight_duration&timezone=Asia%2FKathmandu&past_days=1&forecast_days=7";
+        var daily = null;
+        var today = 0;
+        var clockTimer = null;
+
+        function $(id) { return document.getElementById(id); }
+
+        function partsInNpt(date) {
+          var parts = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Kathmandu", year: "numeric", month: "2-digit", day: "2-digit",
+            hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+          }).formatToParts(date || new Date());
+          var out = {};
+          parts.forEach(function (p) { if (p.type !== "literal") out[p.type] = p.value; });
+          return out;
+        }
+
+        function dateKey(date) {
+          var p = partsInNpt(date);
+          return p.year + "-" + p.month + "-" + p.day;
+        }
+
+        function minutesOf(t) {
+          return Number(t.slice(11, 13)) * 60 + Number(t.slice(14, 16));
+        }
+
+        function timeOf(t) {
+          return t.slice(11, 16);
+        }
+
+        function formatClock(seconds) {
+          var h = Math.floor(seconds / 3600);
+          var m = Math.floor((seconds % 3600) / 60);
+          var s = Math.floor(seconds % 60);
+          return h + "h " + String(m).padStart(2, "0") + "m " + String(s).padStart(2, "0") + "s";
+        }
+
+        function formatShort(seconds) {
+          var h = Math.floor(seconds / 3600);
+          var m = Math.round((seconds % 3600) / 60);
+          return h + "h " + String(m).padStart(2, "0") + "m";
+        }
+
+        function formatDelta(seconds) {
+          if (!seconds || Math.abs(seconds) < 1) return "same";
+          var sign = seconds > 0 ? "+" : "−";
+          var abs = Math.abs(Math.round(seconds));
+          var m = Math.floor(abs / 60);
+          var s = abs % 60;
+          return sign + (m ? m + "m " : "") + s + "s";
+        }
+
+        function formatDuration(seconds) {
+          var h = Math.floor(seconds / 3600);
+          var m = Math.floor((seconds % 3600) / 60);
+          return h + "h " + String(m).padStart(2, "0") + "m";
+        }
+
+        function dayLabel(key) {
+          var parts = key.split("-");
+          var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          return new Intl.DateTimeFormat("en-GB", { weekday: "short" }).format(d);
+        }
+
+        function shortDate(key) {
+          var parts = key.split("-");
+          var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short" }).format(d);
+        }
+
+        function setArc(frac, isUp) {
+          var dot = $("sunDot");
+          var glow = $("sunGlow");
+          var angle = Math.PI * (1 - frac);
+          var x = 500 - 420 * Math.cos(angle);
+          var y = 300 - 230 * Math.sin(angle);
+          dot.setAttribute("cx", x.toFixed(1));
+          dot.setAttribute("cy", y.toFixed(1));
+          glow.setAttribute("cx", x.toFixed(1));
+          glow.setAttribute("cy", y.toFixed(1));
+          dot.style.opacity = isUp ? "1" : "0.25";
+          glow.style.opacity = isUp ? "1" : "0.12";
+          var line = $("nowLine");
+          line.setAttribute("x1", x.toFixed(1));
+          line.setAttribute("x2", x.toFixed(1));
+          line.style.opacity = isUp ? "1" : "0";
+        }
+
+        function tick() {
+          if (!daily) return;
+          var now = partsInNpt();
+          $("clock").textContent = now.hour + ":" + now.minute + ":" + now.second;
+          var key = now.year + "-" + now.month + "-" + now.day;
+          var idx = daily.time.indexOf(key);
+          if (idx < 0) idx = 0;
+          var rise = minutesOf(daily.sunrise[idx]);
+          var set = minutesOf(daily.sunset[idx]);
+          var mins = Number(now.hour) * 60 + Number(now.minute) + Number(now.second) / 60;
+          var isUp = mins >= rise && mins <= set;
+          var frac = Math.max(0, Math.min(1, (mins - rise) / Math.max(1, set - rise)));
+          setArc(frac, isUp);
+
+          var nextKey = idx + 1 < daily.time.length ? daily.time[idx + 1] : null;
+          if (!isUp) {
+            var target = mins < rise ? rise : (nextKey ? 1440 + minutesOf(daily.sunrise[idx + 1]) : null);
+            if (target != null) {
+              var left = (target - mins) * 60;
+              $("nextLight").textContent = formatClock(Math.max(0, left));
+              $("sunState").textContent = "Sun is below the horizon";
+            } else {
+              $("nextLight").textContent = "—";
+              $("sunState").textContent = "Night";
+            }
+          } else {
+            $("nextLight").textContent = formatClock((set - mins) * 60);
+            $("sunState").textContent = "Until sunset";
+          }
+          $("clockNote").innerHTML = isUp ? "The sun is up. <b>" + formatClock((set - mins) * 60) + "</b> left in the day." : "The sun is down. Next light in <b>" + $("nextLight").textContent + "</b>.";
+        }
+
+        function render(json) {
+          daily = json.daily;
+          if (!daily || !daily.time || !daily.time.length) throw new Error("no sun data");
+          var key = dateKey(new Date());
+          today = daily.time.indexOf(key);
+          if (today < 0) today = daily.time.length - 1;
+
+          $("sunrise").textContent = timeOf(daily.sunrise[today]);
+          $("sunset").textContent = timeOf(daily.sunset[today]);
+          $("sunriseArc").textContent = timeOf(daily.sunrise[today]);
+          $("sunsetArc").textContent = timeOf(daily.sunset[today]);
+          $("daylight").textContent = formatShort(daily.daylight_duration[today]);
+          var midday = Math.round((minutesOf(daily.sunrise[today]) + minutesOf(daily.sunset[today])) / 2);
+          $("midday").textContent = String(Math.floor(midday / 60)).padStart(2, "0") + ":" + String(midday % 60).padStart(2, "0");
+          var yesterday = today > 0 ? daily.daylight_duration[today - 1] : null;
+          $("change").textContent = yesterday == null ? "—" : formatDelta(daily.daylight_duration[today] - yesterday);
+
+          var week = $("week");
+          week.innerHTML = "";
+          for (var i = today; i < Math.min(today + 7, daily.time.length); i += 1) {
+            var row = document.createElement("div");
+            row.className = "week-row" + (i === today ? " is-today" : "");
+            var delta = i > 0 ? daily.daylight_duration[i] - daily.daylight_duration[i - 1] : null;
+            row.innerHTML =
+              '<div class="day-name">' + (i === today ? "Today" : dayLabel(daily.time[i])) +
+              "<span>" + shortDate(daily.time[i]) + "</span></div>" +
+              '<div class="time">Rise <b>' + timeOf(daily.sunrise[i]) + "</b></div>" +
+              '<div class="time">Set <b>' + timeOf(daily.sunset[i]) + "</b></div>" +
+              '<div class="light-bar"><i style="width:' + Math.max(2, (daily.daylight_duration[i] / 86400) * 100).toFixed(1) + '%"></i></div>' +
+              '<div class="delta"><b>' + formatDuration(daily.daylight_duration[i]) + "</b>" + (delta == null ? "" : formatDelta(delta)) + "</div>";
+            week.appendChild(row);
+          }
+          tick();
+          if (clockTimer) clearInterval(clockTimer);
+          clockTimer = setInterval(tick, 1000);
+        }
+
+        function load() {
+          fetch(API, { cache: "no-store" })
+            .then(function (r) {
+              if (!r.ok) throw new Error("status " + r.status);
+              return r.json();
+            })
+            .then(render)
+            .catch(function () {
+              $("clockNote").textContent = "The sun record could not be reached.";
+              $("week").innerHTML = '<p class="fail">The daily sun feed is offline. No times are guessed in its place.</p>';
+            });
+        }
+
+        load();
+      })();
+    </script>
+  </body>
+</html>
