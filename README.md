@@ -1,0 +1,163 @@
+# Sugat Bhattarai — portfolio
+
+One page, dark and editorial. No framework, no build step. Plain HTML, CSS and
+JavaScript, plus one Worker for the guestbook and one for the map data.
+
+Live: https://parrot-tries.github.io/
+Short link: https://is.gd/sugat
+
+GitHub Pages serves the files. The guestbook API still runs on the Freebuff
+Worker and the Pages client calls it cross-origin, so `worker.js` allows
+`https://parrot-tries.github.io` and answers `OPTIONS`. `is.gd/sugat` points at
+the old Freebuff address, which now answers with a 301 to the Pages URL.
+
+## Files
+
+```
+index.html            the one page (sections 00 to 07, plus receipts and hire band)
+config.js             main copy, work, stack, song, contact, guestbook and pitch text
+styles.css            the design system
+app.js                reads config.js, draws sections, runs clocks and sound
+loader.js             short intro; waits for a held primary click, skipped on repeat visits and reduced motion
+stars.js              canvas star field, 30fps, paused when the tab is hidden
+globe.js              country globe; data loads only when the map is visible
+globe-worker.js       builds the globe typed arrays off the main thread
+guestbook.js          guestbook form and wall
+worker.js             serves files, runs /api/guestbook, adds headers
+moderate.html         private page to approve, hide or delete notes
+data/countries.json   country borders, cut from Natural Earth (public domain)
+data/kathmandu-climate.json  30-year monthly rain and heat extract, 1991-2020
+audio/                the song in the mini player
+demos/weather.html    live weather demo (Open-Meteo)
+demos/monsoon.html    30-year Kathmandu climate ledger
+demos/air.html        live CAMS air-quality page
+demos/sunline.html    live Kathmandu solar clock
+demos/game-stats.html sample round log demo
+favicon.svg
+apple-touch-icon.png
+og.png                share card
+```
+
+There is no `public/` folder and no `site-manifest.json`. Run the site from this
+folder.
+
+## Change the content
+
+Open `config.js`. The hero intro, about, now, work, stack, song, guestbook and
+contact copy live there. Nav labels, section headings and the loader words are in
+`index.html` and `styles.css`; change those in place.
+
+The recruiter pass lives in `config.js` too: `receipts` holds the four-number
+strip under the hero, `hiring` holds the hire band copy and role list, and
+`person.pitch` is the paragraph the Copy my pitch buttons place on the clipboard.
+
+## Run it
+
+Any static server works. Node and Python are not required if you already have a
+server; from this folder:
+
+```
+python -m http.server 8000
+```
+
+Open http://localhost:8000. The guestbook shows a demo note because there is no
+Worker in that mode. The demo pages open from `demos/`.
+
+With Wrangler, `wrangler pages dev .` serves the Worker and assets together.
+
+## Guestbook and database
+
+Notes live in a D1 database (binding `DB`). A new note is saved with
+`approved = 0`, so it stays hidden until you approve it.
+
+1. Add `MODERATE_KEY` as a secret (a long random value).
+2. Add `IP_SALT` as a secret (any long random value). IP hashes are salted with it.
+3. Open `/moderate`, paste the key, and load the notes.
+4. Approve, Remove (hide, with Undo) or Delete (confirmed, permanent).
+
+Limits in the Worker: name up to 40 characters, note up to 140, five notes per
+IP per hour, a hidden field for bots, moderation calls capped at 30 per IP per
+hour, and all text is cleaned before storage and escaped again before display.
+
+## Headers
+
+`worker.js` adds CSP, HSTS, `X-Content-Type-Options`, `X-Frame-Options`,
+`Referrer-Policy` and `Permissions-Policy` to every response. The CSP allows the
+Google Fonts stylesheet and the three Open-Meteo hosts used by the weather,
+archive and air-quality demos.
+
+## The page
+
+On a wide screen the sections flow as one long page. There is no scroll snap and
+no inner scrolling. On a phone the layout stacks.
+
+The intro loader runs once per tab. The count fills, then the screen waits:
+holding the primary pointer (or Space / Enter) charges the ring and bursts it.
+A quick click cancels. It is removed entirely when JS is off or reduced motion
+is requested, and the page content is visible without JavaScript (`<noscript>`
+fallbacks for about, work and guestbook).
+
+Section links use the View Transitions API: the current section title travels
+to the next section while the page dissolves. Browsers without it, and lean
+mode, get a plain smooth jump.
+
+The globe loads `data/countries.json` only when the map scrolls into view,
+builds its typed arrays in `globe-worker.js` so the parse never blocks the main
+thread, and stops drawing when it leaves the viewport. If the data cannot load,
+the plain sphere stays and the hint says the map data is offline.
+
+## Low-end mode
+
+One inline check in the head reads `navigator.deviceMemory`,
+`navigator.hardwareConcurrency` and `navigator.connection.saveData`. When the
+device is small, slow or asking to save data, `<html>` gets `.is-lean` and
+`window.__LEAN__` is set. The layout, type and palette stay the same; the
+expensive layers go:
+
+- no animated blur aura, grain, marquee or reveal transitions
+- no backdrop blur on the sticky bar
+- stars drop to 120, DPR 1, about 24fps, without halos or the shooting star
+- the globe draws at DPR 1, about 30fps, with lighter graticule and no air glow
+- the globe still spins on normal devices; in lean mode it redraws only while
+  zooming or dragging, then stops
+- the loader burst drops to 60 sparks and 0.85s
+- guestbook requests wait until the section is near the viewport
+
+Append `?lean=1` to the URL to test the lean path on any device.
+
+## Song
+
+The bottom-right mini player plays "Amazing Grace". The Lyrics button extends
+it into the full panel, where the lyrics and a 0.50× to 1.50× playback-speed
+slider live. Words by John Newton (1772), public domain. Recording by the United
+States Marine Band, public domain:
+https://commons.wikimedia.org/wiki/File:Amazing_Grace_US_Marine_Band.ogg
+
+Audio is served as MP3 (2.8 MB) with `preload="none"`.
+
+## Demo pages
+
+`demos/weather.html` reads live Open-Meteo data. When a place fails it is cleared
+and named; when every place fails the cards are emptied, not left stale.
+`today` is computed in `Asia/Kathmandu`.
+
+`demos/monsoon.html` reads `data/kathmandu-climate.json`, a 6 KB monthly extract
+generated from 10,958 daily ERA5 values for one model grid cell near Kathmandu,
+1991-2020. It is labelled as a reanalysis cell, not a rain gauge, and the source
+query is stored inside the JSON.
+
+`demos/air.html` reads CAMS PM2.5, PM10 and US AQI from Open-Meteo's
+air-quality host. Every value is left blank if the feed fails.
+
+`demos/sunline.html` reads sunrise and sunset for Kathmandu, converts the
+browser clock to `Asia/Kathmandu`, and counts down to the next sunrise after
+dark.
+
+`demos/game-stats.html` is a design demo with sample rounds and sample weapons.
+The chart, table, stat cards, insights and weapon split all read the same list,
+so the 5/10/all filters change all of them together.
+
+## Old links
+
+`/about`, `/projects`, `/contact` and `/project` redirect to the matching part of
+the one page.
