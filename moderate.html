@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Guestbook moderation</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .mod { padding: 90px 0 60px; }
+      .mod h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 6vw, 3.4rem); margin: 0 0 10px; }
+      .mod p.lead { color: var(--muted); margin: 0 0 26px; max-width: 52ch; }
+      .mod-key { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+      .mod-key input { padding: 11px 13px; background: transparent; border: 1px solid var(--line); color: var(--paper); font: inherit; min-width: 260px; }
+      .mod-status { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); min-height: 1.2em; }
+      .mod-list { display: grid; gap: 12px; margin-top: 26px; }
+      .mod-card { border: 1px solid var(--line); padding: 16px; display: grid; gap: 10px; }
+      .mod-card header { display: flex; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+      .mod-card p { margin: 0; color: #ddd7cc; }
+      .mod-card .row { display: flex; gap: 8px; }
+      .mod-card time { color: var(--muted); }
+      h2.mod-sub { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin: 40px 0 0; }
+      .mod-toast {
+        position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+        z-index: 200; display: flex; align-items: center; gap: 14px;
+        padding: 12px 16px; background: #16130f; border: 1px solid var(--line-strong);
+        color: var(--paper); font-family: var(--mono); font-size: 0.75rem;
+      }
+      .mod-toast[hidden] { display: none; }
+      .mod-toast button {
+        background: transparent; border: 1px solid var(--line-strong); color: var(--paper);
+        font: inherit; padding: 6px 10px; cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="mod">
+      <div class="shell">
+        <p class="section-num">Guestbook · private</p>
+        <h1>Moderation</h1>
+        <p class="lead">
+          Notes stay hidden until you approve them. Paste your moderation key below. The key is
+          saved in this tab only and is sent to the Worker as a header, never in the page.
+        </p>
+
+        <div class="mod-key">
+          <label class="hp" for="key">Key</label>
+          <input id="key" type="password" placeholder="MODERATE_KEY" autocomplete="off" />
+          <button class="btn btn-solid" id="load">Load notes</button>
+          <a class="btn" href="/">Back to site</a>
+        </div>
+        <p class="mod-status" id="status" role="status" aria-live="polite"></p>
+
+        <h2 class="mod-sub">Waiting for approval</h2>
+        <div class="mod-list" id="pending"></div>
+
+        <h2 class="mod-sub">On the wall</h2>
+        <div class="mod-list" id="approved"></div>
+      </div>
+    </main>
+
+    <div class="mod-toast" id="toast" role="status" aria-live="polite" hidden>
+      <span id="toastText">Removed from the wall.</span>
+      <button type="button" id="undo">Undo</button>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var keyEl = document.getElementById("key");
+        var statusEl = document.getElementById("status");
+        var pendingEl = document.getElementById("pending");
+        var approvedEl = document.getElementById("approved");
+
+        keyEl.value = sessionStorage.getItem("modkey") || "";
+
+        function say(text, bad) {
+          statusEl.textContent = text || "";
+          statusEl.style.color = bad ? "var(--paper)" : "var(--muted)";
+        }
+
+        function esc(v) {
+          return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+
+        function card(n, isPending) {
+          var when = new Date(n.created_at);
+          return (
+            '<article class="mod-card" data-id="' + Number(n.id) + '">' +
+            "<header><span>" + esc(n.name || "Anonymous") + "</span><time>" +
+            esc(isNaN(when) ? n.created_at : when.toLocaleString("en-GB")) + "</time></header>" +
+            "<p>" + esc(n.message) + "</p>" +
+            '<div class="row">' +
+            (isPending
+              ? '<button class="btn btn-solid" data-act="approve">Approve</button>' +
+                '<button class="btn" data-act="delete">Delete</button>'
+              : '<button class="btn" data-act="hide">Remove</button>') +
+            "</div></article>"
+          );
+        }
+
+        var API = /(^|\.)github\.io$/i.test(location.hostname)
+          ? "https://sugat-portfolio-mxyr2f.freebuff.site"
+          : "";
+
+        function call(payload) {
+          return fetch(API + "/api/guestbook/moderate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-key": keyEl.value.trim() },
+            body: JSON.stringify(payload)
+          }).then(function (res) {
+            return res.json().then(function (body) {
+              return { ok: res.ok, body: body || {} };
+            });
+          });
+        }
+
+        function load() {
+          if (!keyEl.value.trim()) {
+            say("Enter the key first.", true);
+            return;
+          }
+          sessionStorage.setItem("modkey", keyEl.value.trim());
+          say("Loading…");
+          call({ action: "list" })
+            .then(function (out) {
+              if (!out.ok) {
+                say(out.body.error || "Could not load.", true);
+                return;
+              }
+              var p = out.body.pending || [];
+              var a = out.body.approved || [];
+              pendingEl.innerHTML = p.length ? p.map(function (n) { return card(n, true); }).join("") : '<p class="wall-empty">Nothing waiting.</p>';
+              approvedEl.innerHTML = a.length ? a.map(function (n) { return card(n, false); }).join("") : '<p class="wall-empty">The wall is empty.</p>';
+              say(p.length + " waiting · " + a.length + " on the wall");
+            })
+            .catch(function () {
+              say("The Worker did not answer.", true);
+            });
+        }
+
+        document.getElementById("load").addEventListener("click", load);
+        keyEl.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") load();
+        });
+
+        var toast = document.getElementById("toast");
+        var toastText = document.getElementById("toastText");
+        var undoBtn = document.getElementById("undo");
+        var lastHidden = null;
+
+        function clearToast() {
+          if (toast) toast.hidden = true;
+          lastHidden = null;
+        }
+
+        if (undoBtn) {
+          undoBtn.addEventListener("click", function () {
+            if (lastHidden == null) return;
+            var id = lastHidden;
+            undoBtn.disabled = true;
+            call({ action: "approve", id: id })
+              .then(function (out) {
+                undoBtn.disabled = false;
+                clearToast();
+                if (!out.ok) say(out.body.error || "Could not undo.", true);
+                load();
+              })
+              .catch(function () {
+                undoBtn.disabled = false;
+                say("The Worker did not answer.", true);
+              });
+          });
+        }
+
+        document.addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-act]");
+          if (!btn) return;
+          var wrap = btn.closest(".mod-card");
+          var id = Number(wrap.getAttribute("data-id"));
+          var act = btn.getAttribute("data-act");
+
+          if (act === "delete") {
+            var ok = window.confirm("Delete this note for good? This cannot be undone.");
+            if (!ok) return;
+          }
+
+          btn.disabled = true;
+          call({ action: act, id: id })
+            .then(function (out) {
+              if (!out.ok) {
+                say(out.body.error || "That did not work.", true);
+                btn.disabled = false;
+                return;
+              }
+              if (act === "hide") {
+                lastHidden = id;
+                if (toastText) toastText.textContent = "Removed from the wall.";
+                if (toast) toast.hidden = false;
+              } else {
+                clearToast();
+              }
+              load();
+            })
+            .catch(function () {
+              say("The Worker did not answer.", true);
+              btn.disabled = false;
+            });
+        });
+      })();
+    </script>
+  </body>
+</html>
