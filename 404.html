@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Not here — Sugat Bhattarai</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #0a0a0c;
+        --cream: #f2efe8;
+        --muted: #8d887e;
+        --line: rgba(242, 239, 232, 0.11);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px;
+        background: radial-gradient(120% 80% at 50% 0%, #17130f 0%, var(--ink) 60%);
+        color: var(--cream);
+        font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        width: 100%;
+        max-width: 34rem;
+      }
+      p.code {
+        margin: 0 0 20px;
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      h1 {
+        margin: 0 0 16px;
+        font-family: "Instrument Serif", Georgia, serif;
+        font-weight: 400;
+        font-size: clamp(2.6rem, 9vw, 4.4rem);
+        line-height: 0.98;
+        letter-spacing: -0.02em;
+      }
+      h1 em {
+        font-style: italic;
+        color: var(--muted);
+      }
+      p.lead {
+        margin: 0 0 32px;
+        max-width: 30rem;
+        font-size: 1rem;
+        line-height: 1.65;
+        color: var(--muted);
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      a {
+        display: inline-block;
+        padding: 11px 18px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--cream);
+        font-size: 0.82rem;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+        transition: border-color 0.2s ease, background 0.2s ease;
+      }
+      a:hover,
+      a:focus-visible {
+        border-color: rgba(242, 239, 232, 0.4);
+        background: rgba(242, 239, 232, 0.05);
+        outline: none;
+      }
+      a.primary {
+        background: var(--cream);
+        color: var(--ink);
+        border-color: var(--cream);
+      }
+      a.primary:hover,
+      a.primary:focus-visible {
+        background: #fff;
+      }
+      hr {
+        margin: 40px 0 20px;
+        border: 0;
+        border-top: 1px solid var(--line);
+      }
+      footer {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="code">Error 404</p>
+      <h1>This page <em>isn't</em> here.</h1>
+      <p class="lead">
+        The link may be old, or typed slightly wrong. The work, the weather demos and the guestbook all live on the home page.
+      </p>
+      <nav>
+        <a class="primary" href="/">Home</a>
+        <a href="/#work">Work</a>
+        <a href="/demos/weather.html">Weather</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <hr />
+      <footer>Sugat Bhattarai · Kathmandu</footer>
+    </main>
+    <script>
+      (function () {
+        var map = {
+          "/about": "/#about",
+          "/about.html": "/#about",
+          "/projects": "/#work",
+          "/projects.html": "/#work",
+          "/project": "/#work",
+          "/project.html": "/#work",
+          "/contact": "/#contact",
+          "/contact.html": "/#contact",
+          "/work": "/#work",
+          "/index.html": "/"
+        };
+        var target = map[location.pathname.replace(/\/+$/, "")] || map[location.pathname];
+        if (target) location.replace(target + location.search);
+      })();
+    </script>
+  </body>
+</html>
