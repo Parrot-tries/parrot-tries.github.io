@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Game stats — a small demo by Sugat Bhattarai</title>
+    <meta
+      name="description"
+      content="A game stats page built with plain HTML, CSS and JavaScript. Rounds, scores, a CSS bar chart, filters and a round table."
+    />
+    <meta name="theme-color" content="#07070a" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Round log — a small demo by Sugat Bhattarai" />
+    <meta property="og:description" content="A sample season of game rounds with a CSS bar chart, filters and a table. Plain HTML, CSS and JavaScript." />
+    <meta property="og:image" content="https://parrot-tries.github.io/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #07070a;
+        --panel: #0f0f15;
+        --panel-2: #12121a;
+        --line: #22222c;
+        --line-soft: #1a1a22;
+        --text: #f2efe9;
+        --muted: #8e8b86;
+        --dim: #8e8b86;
+        --accent: #f2efe8;
+        --accent-2: #b9b2a6;
+        --win: #f2efe8;
+        --loss: #8d887e;
+        --radius: 6px;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Inter", system-ui, sans-serif;
+        font-size: 15px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: inherit; }
+      .wrap { width: min(1080px, 100% - 40px); margin: 0 auto; }
+
+      /* ---------- top bar ---------- */
+      .top {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line);
+      }
+      .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+      .brand-dot { width: 9px; height: 9px; background: var(--accent); border-radius: 50%; }
+      .brand b { font-family: "Archivo", sans-serif; font-size: 15px; letter-spacing: 0.01em; }
+      .top-right { display: flex; align-items: center; gap: 18px; }
+      .tagline {
+        color: var(--muted); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
+      }
+      .top-link { color: var(--muted); font-size: 13px; text-decoration: none; }
+      .top-link:hover { color: var(--accent); }
+
+      /* ---------- head ---------- */
+      .head { padding: 54px 0 34px; display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 36px; align-items: end; }
+      .kicker {
+        color: var(--accent); font-size: 11.5px; letter-spacing: 0.2em;
+        text-transform: uppercase; margin: 0 0 14px;
+      }
+      h1 {
+        font-family: "Archivo", sans-serif; font-weight: 900;
+        font-size: clamp(2.5rem, 7vw, 4.4rem); line-height: 0.94;
+        letter-spacing: -0.035em; margin: 0;
+      }
+      .head p.lede { color: var(--muted); max-width: 48ch; margin: 16px 0 0; }
+
+      .player {
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 18px;
+      }
+      .player-top { display: flex; align-items: center; gap: 14px; }
+      .avatar {
+        width: 46px; height: 46px; display: grid; place-items: center;
+        border-radius: 4px; background: linear-gradient(140deg, var(--accent), #2b2824);
+        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 17px; color: #0a0a0c;
+      }
+      .player-name { font-family: "Archivo", sans-serif; font-weight: 700; font-size: 15px; margin: 0; }
+      .player-sub { color: var(--muted); font-size: 12px; margin: 2px 0 0; }      .rank { margin-top: 16px; }
+      .rank-row {
+        display: flex; justify-content: space-between; align-items: baseline;
+        font-size: 12px; color: var(--muted); margin-bottom: 7px;
+      }
+      .rank-row b { color: var(--text); font-weight: 600; }
+      .track { height: 5px; background: #1c1c25; border-radius: 999px; overflow: hidden; }
+      .track i {
+        display: block; height: 100%; border-radius: 999px;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      }
+      .player-foot {
+        display: flex; justify-content: space-between; gap: 10px;
+        margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-soft);
+        font-size: 12px; color: var(--dim);
+      }
+
+      /* ---------- stat cards ---------- */
+      .stats {
+        display: grid; grid-template-columns: repeat(4, 1fr);
+        gap: 1px; background: var(--line); border: 1px solid var(--line);
+        border-radius: var(--radius); overflow: hidden;
+      }
+      .stat { background: var(--panel); padding: 18px; }
+      .stat b {
+        display: block; font-family: "Archivo", sans-serif;
+        font-size: clamp(1.45rem, 4.6vw, 2rem); font-weight: 800; letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
+      .stat b em { color: var(--accent); font-style: normal; font-size: 0.8em; }
+      .stat span { color: var(--muted); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+      .stat small { display: block; color: var(--dim); font-size: 12px; margin-top: 6px; }
+      .stat small.up { color: var(--win); }
+      .stat small.down { color: var(--loss); }
+
+      /* ---------- sections ---------- */
+      section { padding: 44px 0; border-top: 1px solid var(--line); }
+      .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; margin-bottom: 20px; }
+      .sec-head h2 {
+        font-family: "Archivo", sans-serif; font-size: 1.05rem; font-weight: 700;
+        letter-spacing: 0.01em; margin: 0; text-transform: uppercase; letter-spacing: 0.08em;
+      }
+      .sec-head p { color: var(--muted); font-size: 12.5px; margin: 0; }
+      .panel {
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 22px;
+      }
+
+      /* controls */
+      .controls { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; }
+      .seg {
+        display: inline-flex; background: #0b0b10; border: 1px solid var(--line);
+        border-radius: 999px; padding: 3px; gap: 2px;
+      }
+      .seg button {
+        border: 0; background: transparent; color: var(--muted); cursor: pointer;
+        font: inherit; font-size: 12.5px; padding: 6px 13px; border-radius: 999px;
+        transition: background 0.2s, color 0.2s;
+      }
+      .seg button:hover { color: var(--text); }
+      .seg button[aria-pressed="true"] { background: #24242e; color: var(--text); }
+      .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .seg-label { color: var(--dim); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; margin-right: 6px; }
+      .control-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+      /* chart */
+      .chart-wrap { margin-top: 22px; border-top: 1px solid var(--line-soft); padding-top: 20px; }
+      .chart {
+        display: flex; align-items: stretch; gap: 8px; height: 210px;
+      }
+      .bar {
+        flex: 1; display: flex; flex-direction: column; align-items: center;
+        gap: 6px; min-width: 0;
+      }
+      .bar .val {
+        font-family: "JetBrains Mono", monospace; font-size: 12px;
+        color: var(--muted); font-variant-numeric: tabular-nums;
+      }
+      .bar .col { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+      .bar i {
+        display: block; width: 100%; border-radius: 3px 3px 0 0;
+        background: linear-gradient(180deg, var(--accent), #6e250a);
+        transition: height 0.4s ease, filter 0.2s;
+      }
+      .bar.loss i { background: linear-gradient(180deg, #3a3a46, #22222c); }
+      .bar:hover i { filter: brightness(1.3); }
+      .bar .lab {
+        font-size: 12px; color: var(--dim); letter-spacing: 0.04em; white-space: nowrap;
+      }
+      .bar .lab .month { display: inline; }
+      .chart-foot {
+        display: flex; flex-wrap: wrap; gap: 8px 22px;
+        margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-soft);
+        font-size: 12px; color: var(--muted);
+      }
+      .chart-foot b { color: var(--text); font-weight: 600; }
+      .key { display: inline-flex; align-items: center; gap: 6px; }
+      .key span { width: 9px; height: 9px; border-radius: 2px; background: var(--accent); display: inline-block; }
+      .key.loss span { background: #3a3a46; }
+
+      /* table */
+      .table-scroll { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; min-width: 620px; }
+      th {
+        text-align: left; color: var(--muted); font-weight: 500;
+        font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+        padding: 0 10px 12px 0; border-bottom: 1px solid var(--line);
+      }
+      th:last-child, td:last-child { text-align: right; padding-right: 0; }
+      td {
+        padding: 12px 10px 12px 0; border-bottom: 1px solid var(--line-soft);
+        font-size: 13px;
+      }
+      tr:last-child td { border-bottom: 0; }
+      tbody tr:hover td { background: rgba(255, 255, 255, 0.015); }
+      td.date { color: var(--muted); white-space: nowrap; }
+      td.num { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+      td.kda { font-family: "JetBrains Mono", monospace; font-size: 12.5px; color: var(--muted); }
+      td.kda b { color: var(--text); font-weight: 500; }
+      .res {
+        display: inline-block; padding: 2px 9px; border-radius: 999px;
+        font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+      }
+      .res.w { background: rgba(242, 239, 232, 0.12); color: var(--win); }
+      .res.l { background: rgba(242, 239, 232, 0.05); color: var(--loss); }
+
+      /* two columns */
+      .split { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; align-items: start; }
+      .side-stack { display: grid; gap: 18px; }
+
+      /* bars list */
+      .weapon { margin-top: 14px; }
+      .weapon:first-of-type { margin-top: 0; }
+      .weapon-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+      .weapon-top span { color: var(--muted); font-family: "JetBrains Mono", monospace; font-size: 12px; }
+      .weapon .track i { background: linear-gradient(90deg, #f2efe8, #8d8b86); }
+
+      /* insights */
+      .insight { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); font-size: 13.5px; }
+      .insight:last-child { border-bottom: 0; padding-bottom: 0; }
+      .insight span { color: var(--muted); }
+      .insight b { font-weight: 600; text-align: right; }
+      .insight b em { color: var(--accent); font-style: normal; }
+
+      /* notes */
+      .note {
+        color: var(--muted); font-size: 13px; margin: 16px 0 0;
+        padding-left: 14px; border-left: 2px solid var(--accent);
+      }
+      .note code {
+        font-family: "JetBrains Mono", monospace; font-size: 12px;
+        background: #16161e; padding: 1px 6px; border-radius: 3px; color: var(--accent-2);
+      }
+      footer {
+        border-top: 1px solid var(--line); padding: 26px 0 46px;
+        display: flex; flex-wrap: wrap; gap: 12px;
+        justify-content: space-between; color: var(--muted); font-size: 13px;
+      }
+      footer a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--accent); }
+      footer a:hover { color: var(--accent); }
+
+      @media (max-width: 860px) {
+        .head { grid-template-columns: 1fr; gap: 24px; padding: 38px 0 28px; }
+        .split { grid-template-columns: 1fr; }
+        .stats { grid-template-columns: repeat(2, 1fr); }
+        .player { max-width: 420px; }
+      }
+      @media (max-width: 620px) {
+        .wrap { width: min(1080px, 100% - 30px); }
+        .tagline { display: none; }
+        .panel { padding: 15px; }
+        .chart { height: 160px; gap: 4px; }
+        .bar .lab { font-size: 12px; }
+        .bar .lab .month { display: none; }
+        .bar .val { font-size: 12px; }
+        .controls { gap: 10px; }
+        .seg button { padding: 5px 10px; font-size: 12px; }
+        .stat { padding: 14px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .bar i { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="wrap top">
+      <a class="brand" href="../index.html#work">
+        <span class="brand-dot"></span><b>Sugat Bhattarai</b>
+      </a>
+      <div class="top-right">
+        <span class="tagline">Demo project · sample data</span>
+        <a class="top-link" href="../index.html#work">About this build →</a>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="head">
+        <div>
+          <p class="kicker">Season 12 · sample data</p>
+          <h1>Round<br />log.</h1>
+          <p class="lede">
+            A sample season of rounds, in one place. The chart, the table and the
+            numbers below all come from one list in the file. Add a round, and
+            everything updates.
+          </p>
+        </div>
+        <aside class="player">
+          <div class="player-top">
+            <div class="avatar">SB</div>
+            <div>
+              <p class="player-name">Sugat#NEP</p>
+              <p class="player-sub">Diamond II · level 148</p>
+            </div>
+          </div>
+          <div class="rank">
+            <div class="rank-row"><span>To Diamond III</span><b id="rankPts">68 / 100</b></div>
+            <div class="track"><i style="width: 68%"></i></div>
+          </div>
+          <div class="player-foot">
+            <span>Sample season · 20 rounds</span>
+            <span>Made 12 Dec</span>
+          </div>
+        </aside>
+      </div>
+
+      <div class="stats" id="statCards"></div>
+
+      <section>
+        <div class="sec-head">
+          <h2>Form</h2>
+          <p>Each bar is one round.</p>
+        </div>
+        <div class="panel">
+          <div class="controls">
+            <div class="control-group">
+              <span class="seg-label">Show</span>
+              <div class="seg" id="metricSeg" role="group" aria-label="Chart value">
+                <button type="button" data-metric="score" aria-pressed="true">Score</button>
+                <button type="button" data-metric="kills" aria-pressed="false">Kills</button>
+                <button type="button" data-metric="deaths" aria-pressed="false">Deaths</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <span class="seg-label">Range</span>
+              <div class="seg" id="rangeSeg" role="group" aria-label="Number of rounds">
+                <button type="button" data-range="5" aria-pressed="false">5</button>
+                <button type="button" data-range="10" aria-pressed="true">10</button>
+                <button type="button" data-range="20" aria-pressed="false">All</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <div class="chart" id="chart" role="img" aria-label="Bar chart of my rounds"></div>
+            <div class="chart-foot" id="chartFoot"></div>
+          </div>
+        </div>
+        <p class="note">
+          The bars are plain <code>div</code> elements. Each height is a percent of the
+          best round in the range. There is no chart library on this page.
+        </p>
+      </section>
+
+      <section>
+        <div class="split">
+          <div class="table-scroll panel">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th><th>Agent</th><th>Map</th><th>K / D / A</th><th>Score</th><th>Result</th>
+                </tr>
+              </thead>
+              <tbody id="roundRows"></tbody>
+            </table>
+          </div>
+          <div class="side-stack">
+            <div class="panel">
+              <h2 class="sec-head" style="margin: 0 0 16px"><span style="font-size: 1rem; letter-spacing: 0.08em; text-transform: uppercase; font-family: 'Archivo', sans-serif">Weapons</span></h2>
+              <div id="weaponList"></div>
+            </div>
+            <div class="panel" id="insights"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <span>A demo page by Sugat Bhattarai. Rounds and weapons are sample data.</span>
+      <a href="../index.html#work">Read about this project →</a>
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---- The only data on this page. Add a round at the top. ---- */
+        var ROUNDS = [
+          { date: "12 Dec", map: "Haven", agent: "Raze", weapon: "Vandal", kills: 21, deaths: 14, assists: 5, score: 31, win: true },
+          { date: "12 Dec", map: "Split", agent: "Omen", weapon: "Phantom", kills: 13, deaths: 16, assists: 7, score: 21, win: false },
+          { date: "11 Dec", map: "Ascent", agent: "Raze", weapon: "Vandal", kills: 24, deaths: 15, assists: 4, score: 35, win: true },
+          { date: "11 Dec", map: "Lotus", agent: "Killjoy", weapon: "Sheriff", kills: 19, deaths: 17, assists: 6, score: 27, win: true },
+          { date: "09 Dec", map: "Haven", agent: "Raze", weapon: "Vandal", kills: 28, deaths: 12, assists: 3, score: 42, win: true },
+          { date: "08 Dec", map: "Bind", agent: "Cypher", weapon: "Phantom", kills: 18, deaths: 15, assists: 8, score: 28, win: true },
+          { date: "07 Dec", map: "Lotus", agent: "Omen", weapon: "Sheriff", kills: 11, deaths: 19, assists: 5, score: 18, win: false },
+          { date: "06 Dec", map: "Split", agent: "Raze", weapon: "Vandal", kills: 22, deaths: 13, assists: 4, score: 33, win: true },
+          { date: "05 Dec", map: "Ascent", agent: "Killjoy", weapon: "Phantom", kills: 15, deaths: 16, assists: 6, score: 24, win: false },
+          { date: "04 Dec", map: "Icebox", agent: "Viper", weapon: "Vandal", kills: 20, deaths: 14, assists: 9, score: 30, win: true },
+          { date: "03 Dec", map: "Haven", agent: "Raze", weapon: "Sheriff", kills: 17, deaths: 18, assists: 2, score: 22, win: false },
+          { date: "02 Dec", map: "Bind", agent: "Raze", weapon: "Vandal", kills: 26, deaths: 15, assists: 5, score: 38, win: true },
+          { date: "01 Dec", map: "Split", agent: "Omen", weapon: "Phantom", kills: 14, deaths: 17, assists: 11, score: 26, win: true },
+          { date: "29 Nov", map: "Ascent", agent: "Killjoy", weapon: "Sheriff", kills: 12, deaths: 18, assists: 4, score: 19, win: false },
+          { date: "28 Nov", map: "Sunset", agent: "Raze", weapon: "Vandal", kills: 23, deaths: 14, assists: 6, score: 36, win: true },
+          { date: "27 Nov", map: "Lotus", agent: "Fade", weapon: "Phantom", kills: 16, deaths: 15, assists: 10, score: 29, win: true },
+          { date: "26 Nov", map: "Haven", agent: "Raze", weapon: "Vandal", kills: 19, deaths: 16, assists: 3, score: 25, win: false },
+          { date: "25 Nov", map: "Bind", agent: "Cypher", weapon: "Sheriff", kills: 21, deaths: 13, assists: 7, score: 34, win: true },
+          { date: "24 Nov", map: "Icebox", agent: "Viper", weapon: "Phantom", kills: 15, deaths: 17, assists: 8, score: 23, win: false },
+          { date: "23 Nov", map: "Split", agent: "Raze", weapon: "Vandal", kills: 27, deaths: 14, assists: 4, score: 40, win: true }
+        ];
+
+        var metric = "score";
+        var range = 10;
+
+        var $ = function (id) { return document.getElementById(id); };
+        var sum = function (list, key) {
+          return list.reduce(function (a, r) { return a + r[key]; }, 0);
+        };
+        var avg = function (list, key) { return list.length ? sum(list, key) / list.length : 0; };
+
+        /* ---- numbers at the top, for the selected range ---- */
+        function renderStats(rows) {
+          var games = rows.length;
+          var wins = rows.filter(function (r) { return r.win; }).length;
+          var rate = games ? Math.round((wins / games) * 100) : 0;
+          var deaths = sum(rows, "deaths");
+          var kd = deaths ? sum(rows, "kills") / deaths : 0;
+          var best = rows.reduce(function (m, r) { return r.score > m.score ? r : m; }, rows[0]);
+          var recent = rows.slice(0, 5);
+          var older = rows.slice(5, 10);
+          var diff = older.length ? avg(recent, "score") - avg(older, "score") : null;
+
+          $("statCards").innerHTML =
+            '<div class="stat"><b>' + rate + '<em>%</em></b><span>Win rate</span>' +
+              '<small>' + wins + ' wins in ' + games + ' rounds</small></div>' +
+            '<div class="stat"><b>' + kd.toFixed(2) + '</b><span>K / D</span>' +
+              '<small>' + sum(rows, "kills") + ' kills · ' + deaths + ' deaths</small></div>' +
+            '<div class="stat"><b>' + best.score + '</b><span>Best round</span>' +
+              '<small>' + best.map + ' · ' + best.date + '</small></div>' +
+            '<div class="stat"><b>' + Math.round(avg(rows, "score")) + '</b><span>Avg score</span>' +
+              '<small class="' + (diff === null || diff >= 0 ? "up" : "down") + '">' +
+              (diff === null
+                ? "in this range"
+                : (diff >= 0 ? "▲ " : "▼ ") + Math.abs(diff).toFixed(1) + " vs the 5 before") +
+              '</small></div>';
+        }
+
+        /* ---- chart ---- */
+        function renderChart() {
+          var rows = ROUNDS.slice(0, range);
+          var top = Math.max.apply(null, rows.map(function (r) { return r[metric]; })) || 1;
+          var chart = $("chart");
+
+          /* oldest on the left, newest on the right */
+          chart.innerHTML = rows
+            .slice()
+            .reverse()
+            .map(function (r) {
+              var pct = Math.max(4, Math.round((r[metric] / top) * 100));
+              return (
+                '<div class="bar' + (r.win ? "" : " loss") + '" title="' +
+                r.date + " · " + r.map + " · " + r.kills + "/" + r.deaths + "/" + r.assists +
+                ' · score ' + r.score + '">' +
+                '<span class="val">' + r[metric] + "</span>" +
+                '<span class="col"><i style="height:' + pct + '%"></i></span>' +
+                '<span class="lab">' + r.date.split(" ")[0] +
+                '<span class="month"> ' + r.date.split(" ")[1] + "</span></span>" +
+                "</div>"
+              );
+            })
+            .join("");
+
+          chart.setAttribute(
+            "aria-label",
+            "Bar chart of " + metric + " for my last " + rows.length + " rounds. " +
+              "Lowest " + Math.min.apply(null, rows.map(function (r) { return r[metric]; })) +
+              ", highest " + top + "."
+          );
+
+          var lossCount = rows.filter(function (r) { return !r.win; }).length;
+          $("chartFoot").innerHTML =
+            '<span class="key"><span></span>Win</span>' +
+            '<span class="key loss"><span></span>Loss</span>' +
+            "<span>Best in range <b>" + Math.max.apply(null, rows.map(function (r) { return r[metric]; })) + "</b></span>" +
+            "<span>Average <b>" + avg(rows, metric).toFixed(1) + "</b></span>" +
+            "<span><b>" + lossCount + "</b> " + (lossCount === 1 ? "loss" : "losses") + " in the range</span>";
+        }
+
+        /* ---- table ---- */
+        function renderTable() {
+          $("roundRows").innerHTML = ROUNDS.slice(0, range)
+            .map(function (r) {
+              return (
+                "<tr>" +
+                '<td class="date">' + r.date + "</td>" +
+                "<td>" + r.agent + "</td>" +
+                "<td>" + r.map + "</td>" +
+                '<td class="kda"><b>' + r.kills + "</b> / " + r.deaths + " / " + r.assists + "</td>" +
+                '<td class="num">' + r.score + "</td>" +
+                '<td><span class="res ' + (r.win ? "w" : "l") + '">' + (r.win ? "Win" : "Loss") + "</span></td>" +
+                "</tr>"
+              );
+            })
+            .join("");
+        }
+
+        /* ---- side facts, worked out from the selected range ---- */
+        function renderInsights(rows) {
+          var byMap = {};
+          rows.forEach(function (r) {
+            byMap[r.map] = byMap[r.map] || { score: 0, n: 0, win: 0 };
+            byMap[r.map].score += r.score;
+            byMap[r.map].n += 1;
+            byMap[r.map].win += r.win ? 1 : 0;
+          });
+          var bestMap = null;
+          Object.keys(byMap).forEach(function (m) {
+            var row = byMap[m];
+            row.avg = row.score / row.n;
+            if (row.n < 2) return;
+            if (!bestMap || row.avg > bestMap.avg || (row.avg === bestMap.avg && row.n > bestMap.n)) {
+              bestMap = { name: m, avg: row.avg, n: row.n };
+            }
+          });
+          if (!bestMap) bestMap = { name: "—", avg: 0, n: 0 };
+
+          var agentCount = {};
+          rows.forEach(function (r) {
+            agentCount[r.agent] = (agentCount[r.agent] || 0) + 1;
+          });
+          var topAgent = Object.keys(agentCount).sort(function (a, b) {
+            return agentCount[b] - agentCount[a];
+          })[0] || "—";
+
+          var streak = 0, best = 0;
+          rows.slice().reverse().forEach(function (r) {
+            streak = r.win ? streak + 1 : 0;
+            best = Math.max(best, streak);
+          });
+
+          $("insights").innerHTML =
+            '<p class="eyebrow" style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px">Found in the range</p>' +
+            '<div class="insight"><span>Best map</span><b>' + bestMap.name + ' <em>' + bestMap.avg.toFixed(0) + "</em></b></div>" +
+            '<div class="insight"><span>Most played agent</span><b>' + topAgent + " <em>" + (agentCount[topAgent] || 0) + "</em></b></div>" +
+            '<div class="insight"><span>Longest win streak</span><b>' + best + " rounds</b></div>" +
+            '<div class="insight"><span>Best round</span><b>' + Math.max.apply(null, rows.map(function (r) { return r.score; })) + " points</b></div>" +
+            '<div class="insight"><span>Rounds in range</span><b>' + rows.length + "</b></div>";
+        }
+
+        /* ---- weapon split from the same list ---- */
+        function renderWeapons(rows) {
+          var by = {};
+          rows.forEach(function (r) {
+            by[r.weapon] = (by[r.weapon] || 0) + r.kills;
+          });
+          var total = sum(rows, "kills") || 1;
+          var names = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; });
+          $("weaponList").innerHTML = names.map(function (name) {
+            var pct = Math.round((by[name] / total) * 100);
+            return (
+              '<div class="weapon">' +
+                '<div class="weapon-top"><span>' + name + "</span><span>" +
+                pct + "% · " + by[name] + " kills</span></div>" +
+                '<div class="track"><i style="width:' + pct + '%"></i></div>' +
+              "</div>"
+            );
+          }).join("");
+        }
+
+        /* ---- buttons ---- */
+        function paint() {
+          var rows = ROUNDS.slice(0, range);
+          document.querySelectorAll("#metricSeg button").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b.getAttribute("data-metric") === metric));
+          });
+          document.querySelectorAll("#rangeSeg button").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-range")) === range));
+          });
+          renderStats(rows);
+          renderInsights(rows);
+          renderWeapons(rows);
+          renderChart();
+          renderTable();
+        }
+
+        $("metricSeg").addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-metric]");
+          if (!btn) return;
+          metric = btn.getAttribute("data-metric");
+          paint();
+        });
+
+        $("rangeSeg").addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-range]");
+          if (!btn) return;
+          range = Number(btn.getAttribute("data-range"));
+          paint();
+        });
+
+        paint();
+      })();
+    </script>
+  </body>
+</html>
