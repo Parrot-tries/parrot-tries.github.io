@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Sugat Bhattarai — I build fast websites by hand</title>
+    <title>Sugat Bhattarai</title>
     <meta
       name="description"
       content="Sugat Bhattarai, 16, Kathmandu. Fast hand-built sites in plain HTML, CSS and JavaScript. Weather, 30 years of climate data, air quality, a solar clock."
@@ -12,26 +12,26 @@
     <meta name="color-scheme" content="dark" />
     <meta name="author" content="Sugat Bhattarai" />
     <meta name="robots" content="index,follow" />
-    <link rel="canonical" href="https://parrot-tries.github.io/" />
+    <link rel="canonical" href="https://sugat.me/" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Sugat Bhattarai" />
-    <meta property="og:title" content="Sugat Bhattarai — I build fast websites by hand" />
+    <meta property="og:title" content="Sugat Bhattarai" />
     <meta
       property="og:description"
       content="16, Kathmandu. Six hand-built projects: live weather, 30 years of climate data, air quality, a solar clock and a guestbook. No frameworks."
     />
-    <meta property="og:url" content="https://parrot-tries.github.io/" />
-    <meta property="og:image" content="https://parrot-tries.github.io/og.png" />
+    <meta property="og:url" content="https://sugat.me/" />
+    <meta property="og:image" content="https://sugat.me/og.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1392" />
     <meta property="og:image:height" content="752" />
     <meta property="og:image:alt" content="Sugat Bhattarai: a dark page with a cream globe and the name in large serif type" />
     <meta property="og:locale" content="en_GB" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Sugat Bhattarai — I build fast websites by hand" />
+    <meta name="twitter:title" content="Sugat Bhattarai" />
     <meta name="twitter:description" content="16, Kathmandu. Live weather, 30 years of climate data, air quality, a solar clock and a guestbook. No frameworks." />
-    <meta name="twitter:image" content="https://parrot-tries.github.io/og.png" />
+    <meta name="twitter:image" content="https://sugat.me/og.png" />
 
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
@@ -42,7 +42,7 @@
         "@type": "Person",
         "name": "Sugat Bhattarai",
         "jobTitle": "Web developer",
-        "url": "https://parrot-tries.github.io/",
+        "url": "https://sugat.me/",
         "email": "sugatbhattarai15@gmail.com",
         "address": {
           "@type": "PostalAddress",
@@ -54,13 +54,14 @@
       }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="fonts/instrument-serif-normal-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=2026-12-15h" />
+    <link rel="stylesheet" href="styles.css?v=2026-12-15p" />
 
     <script>
       /* The loader is opt-in: no JS means no overlay, ever. */
@@ -247,6 +248,17 @@
     <main id="main">
       <!-- 00 · hero -->
       <section class="hero" id="top">
+        <figure class="hero-art" aria-hidden="true">
+          <div class="hero-reel" id="heroReel">
+            <img class="is-on" src="images/weather.jpg" alt="Skyline Nepal" width="1280" height="800" fetchpriority="high" decoding="async" />
+            <img src="images/monsoon.jpg" alt="Monsoon Ledger" width="1280" height="800" loading="lazy" decoding="async" />
+            <img src="images/air.jpg" alt="Air Kathmandu" width="1280" height="800" loading="lazy" decoding="async" />
+            <img src="images/sunline.jpg" alt="Sunline" width="1280" height="800" loading="lazy" decoding="async" />
+            <img src="images/game-stats.jpg" alt="Round log" width="1280" height="800" loading="lazy" decoding="async" />
+            <img src="images/portfolio.jpg" alt="This site" width="1280" height="800" loading="lazy" decoding="async" />
+          </div>
+          <figcaption class="hero-art-tag"><i aria-hidden="true"></i><span id="heroReelTag">Skyline Nepal</span></figcaption>
+        </figure>
         <div class="shell hero-shell">
           <div class="hero-top">
             <p class="tag">
@@ -310,6 +322,21 @@
       <!-- receipts -->
       <div class="receipts" aria-label="Quick facts">
         <div class="shell receipts-inner" id="receipts"></div>
+        <div class="shell ledger-wrap">
+          <details class="ledger">
+            <summary>
+              <span>The full ledger</span>
+              <i>every file, measured in your browser</i>
+            </summary>
+            <table>
+              <thead>
+                <tr><th scope="col">File</th><th scope="col">Kind</th><th scope="col">Transferred</th></tr>
+              </thead>
+              <tbody id="ledgerBody"></tbody>
+            </table>
+            <p class="ledger-note" id="ledgerNote"></p>
+          </details>
+        </div>
       </div>
 
       <!-- 01 · about -->
@@ -357,34 +384,48 @@
       </section>
 
       <!-- 03 · work -->
-      <section class="section" id="work">
-        <div class="shell">
-          <div class="section-head">
-            <p class="section-num">03 <span>/ Work</span></p>
-            <h2 class="section-title">Things I<br /><em>made</em></h2>
-            <p class="section-lede" id="workIntro"></p>
+      <section class="section work-section" id="work">
+        <div class="work-stage">
+          <div class="shell work-head-wrap">
+            <div class="section-head">
+              <p class="section-num">03 <span>/ Work</span></p>
+              <h2 class="section-title">Things I<br /><em>made</em></h2>
+              <p class="section-lede" id="workIntro"></p>
+            </div>
           </div>
-          <div class="work-list" id="workList">
-            <noscript>
-              <article class="work-row work-case">
-                <p class="work-index">01</p>
-                <div class="work-main">
-                  <h3>Skyline Nepal</h3>
-                  <p class="work-kind">Live weather · Design and code</p>
-                  <p class="work-lede">Live weather for four places in Nepal, with a seven day forecast and a trek planner.</p>
-                  <p><a class="work-link" href="demos/weather.html">Open</a></p>
-                </div>
-              </article>
-              <article class="work-row work-case">
-                <p class="work-index">02</p>
-                <div class="work-main">
-                  <h3>Round log</h3>
-                  <p class="work-kind">Data page · Design and code</p>
-                  <p class="work-lede">A sample season of game rounds, with a CSS chart, filters and a table.</p>
-                  <p><a class="work-link" href="demos/game-stats.html">Open</a></p>
-                </div>
-              </article>
-            </noscript>
+          <div class="work-viewport">
+            <div class="work-list" id="workList">
+              <noscript>
+                <article class="work-row work-case">
+                  <p class="work-index">01</p>
+                  <div class="work-main">
+                    <h3>Skyline Nepal</h3>
+                    <p class="work-kind">Live weather · Design and code</p>
+                    <p class="work-lede">Live weather for four places in Nepal, with a seven day forecast and a trek planner.</p>
+                    <p><a class="work-link" href="demos/weather.html">Open</a></p>
+                  </div>
+                </article>
+                <article class="work-row work-case">
+                  <p class="work-index">02</p>
+                  <div class="work-main">
+                    <h3>Round log</h3>
+                    <p class="work-kind">Data page · Design and code</p>
+                    <p class="work-lede">A sample season of game rounds, with a CSS chart, filters and a table.</p>
+                    <p><a class="work-link" href="demos/game-stats.html">Open</a></p>
+                  </div>
+                </article>
+              </noscript>
+            </div>
+          </div>
+          <div class="work-deck-ui shell" id="workDeckUI">
+            <p class="deck-count"><b id="workDeckNum">01</b><span>/ <span id="workDeckTotal">06</span></span></p>
+            <p class="deck-now" id="workDeckName"></p>
+            <span class="deck-sr" id="workDeckSr" role="status" aria-live="polite"></span>
+            <div class="deck-ticks" id="workDeckTicks" role="group" aria-label="Jump to a project"></div>
+            <div class="deck-arrows">
+              <button type="button" class="deck-arrow" id="workDeckPrev" aria-label="Previous project">←</button>
+              <button type="button" class="deck-arrow" id="workDeckNext" aria-label="Next project">→</button>
+            </div>
           </div>
         </div>
       </section>
@@ -553,13 +594,13 @@
 
     <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-dot"></span></div>
 
-    <script src="loader.js?v=2026-12-15h"></script>
-    <script src="config.js?v=2026-12-15h"></script>
-    <script src="stars.js?v=2026-12-15h"></script>
-    <script src="globe.js?v=2026-12-15h"></script>
-    <script src="guestbook.js?v=2026-12-15h"></script>
-    <script src="app.js?v=2026-12-15h"></script>
-<script src="grain.js?v=2026-12-15h"></script>
-<script src="deck.js?v=2026-12-15h"></script>
+    <script src="loader.js?v=2026-12-15p"></script>
+    <script src="config.js?v=2026-12-15p"></script>
+    <script src="stars.js?v=2026-12-15p"></script>
+    <script src="globe.js?v=2026-12-15p"></script>
+    <script src="guestbook.js?v=2026-12-15p"></script>
+    <script src="app.js?v=2026-12-15p"></script>
+<script src="grain.js?v=2026-12-15p"></script>
+<script src="deck.js?v=2026-12-15p"></script>
 
 </html>
