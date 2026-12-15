@@ -356,22 +356,20 @@ const SITE_CONFIG = {
 
   song: {
     label: "Now playing",
-    title: "Amazing Grace",
-    credit: "Words by John Newton, 1772. Performed by the U.S. Marine Band. Public domain.",
-    note: "An old English hymn. The words and this recording are both free to use.",
-    audio: "audio/amazing-grace.mp3",
+    title: "Side Street",
+    credit: "Built for this page: guitars, bass and drums synthesised note by note. No samples, no borrowed recording.",
+    note: "An original rock instrumental in E minor: palm-muted verse, two choruses, half-time bridge. 168 BPM, fifty-nine seconds.",
+    audio: "audio/side-street.mp3",
     lyrics: [
       [
-        "Amazing grace, how sweet the sound,",
-        "that saved a wretch like me.",
-        "I once was lost, but now am found,",
-        "was blind, but now I see."
+        "No words on this one.",
+        "Just guitars, a bass walking behind them,",
+        "and a drum kit that never quite sits still."
       ],
       [
-        "'Twas grace that taught my heart to fear,",
-        "and grace my fears relieved.",
-        "How precious did that grace appear",
-        "the hour I first believed."
+        "Verse, then a chorus you can shout over,",
+        "a bridge that drops out,",
+        "and a last chord left ringing."
       ]
     ]
   },
