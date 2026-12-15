@@ -891,11 +891,6 @@ textarea {
 
 /* each page slides in when it becomes the page you are on */
 
-.hero.is-active > .shell,
-.section.is-active > .shell {
-  animation: page-in 0.72s var(--ease) both;
-}
-
 @keyframes page-in {
   from {
     opacity: 0;
@@ -2939,7 +2934,7 @@ textarea {
 
 /* ---------- full screen pages ---------- */
 
-@media (min-width: 900px) {
+@media (min-width: 720px) {
   html {
     scroll-snap-type: y proximity;
   }
@@ -2978,7 +2973,7 @@ textarea {
   }
 }
 
-@media (min-width: 900px) and (prefers-reduced-motion: reduce) {
+@media (min-width: 720px) and (prefers-reduced-motion: reduce) {
   html {
     scroll-snap-type: none;
   }
@@ -3128,7 +3123,7 @@ textarea {
 
 /* ---------- keep long sections flowing ---------- */
 
-@media (min-width: 900px) {
+@media (min-width: 720px) {
   html {
     scroll-snap-type: none;
   }
@@ -3602,7 +3597,7 @@ textarea {
 
 /* ---------- deck: sections as slides ---------- */
 
-@media (min-width: 900px) {
+@media (min-width: 720px) {
   html.is-deck {
     scroll-snap-type: y proximity;
     scroll-padding-top: 84px;
@@ -3695,5 +3690,56 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   html.is-deck {
     scroll-snap-type: none;
+  }
+}
+/* ---------- deck: each slide arrives with its content ---------- */
+
+@keyframes deck-in-down {
+  from {
+    opacity: 0;
+    transform: translateY(64px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes deck-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(-48px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (min-width: 720px) {
+  html.is-deck.is-deck-ready .hero.is-slide > .shell,
+  html.is-deck.is-deck-ready .section.is-slide > .shell,
+  html.is-deck.is-deck-ready .hire.is-slide > .shell {
+    animation: deck-in-down 0.82s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html.is-deck.is-deck-ready[data-deck-dir="up"] .hero.is-slide > .shell,
+  html.is-deck.is-deck-ready[data-deck-dir="up"] .section.is-slide > .shell,
+  html.is-deck.is-deck-ready[data-deck-dir="up"] .hire.is-slide > .shell {
+    animation-name: deck-in-up;
+  }
+}
+
+@media (min-width: 720px) and (max-width: 899px) {
+  .deck-name {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.is-deck .hero.is-slide > .shell,
+  html.is-deck .section.is-slide > .shell,
+  html.is-deck .hire.is-slide > .shell {
+    animation: none;
   }
 }
