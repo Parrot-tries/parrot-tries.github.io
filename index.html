@@ -60,7 +60,7 @@
       href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=2026-12-15e" />
+    <link rel="stylesheet" href="styles.css?v=2026-12-15f" />
 
     <script>
       /* The loader is opt-in: no JS means no overlay, ever. */
@@ -206,7 +206,18 @@
       </div>
 
       <div class="sound-dock">
-        <div class="sound-bar" aria-hidden="true"><i id="soundBar"></i></div>
+        <div class="sound-topline">
+          <span
+            class="sound-grip"
+            id="soundGrip"
+            role="button"
+            tabindex="0"
+            aria-label="Move the player: arrow keys move it, Enter puts it back"
+            title="Drag to move. Double-click to reset."
+            >⠿</span
+          >
+          <div class="sound-bar" aria-hidden="true"><i id="soundBar"></i></div>
+        </div>
         <div class="sound-player">
           <button class="sound-play" id="soundPlay" type="button" aria-pressed="false">
             <span class="sound-icon" aria-hidden="true"></span>
@@ -539,13 +550,13 @@
 
     <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-dot"></span></div>
 
-    <script src="loader.js?v=2026-12-15e"></script>
-    <script src="config.js?v=2026-12-15e"></script>
-    <script src="stars.js?v=2026-12-15e"></script>
-    <script src="globe.js?v=2026-12-15e"></script>
-    <script src="guestbook.js?v=2026-12-15e"></script>
-    <script src="app.js?v=2026-12-15e"></script>
-<script src="grain.js?v=2026-12-15e"></script>
-<script src="deck.js?v=2026-12-15e"></script>
+    <script src="loader.js?v=2026-12-15f"></script>
+    <script src="config.js?v=2026-12-15f"></script>
+    <script src="stars.js?v=2026-12-15f"></script>
+    <script src="globe.js?v=2026-12-15f"></script>
+    <script src="guestbook.js?v=2026-12-15f"></script>
+    <script src="app.js?v=2026-12-15f"></script>
+<script src="grain.js?v=2026-12-15f"></script>
+<script src="deck.js?v=2026-12-15f"></script>
 
 </html>
