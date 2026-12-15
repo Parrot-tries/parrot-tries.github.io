@@ -500,6 +500,66 @@
     });
   }
 
+  /* ---------- slides: the section in view gets the entry animation ---------- */
+
+  function slideSetup() {
+    var root = document.documentElement;
+    var slides = Array.prototype.slice.call(document.querySelectorAll(".hero, .section, .hire"));
+    if (!slides.length) return;
+
+    var last = -1;
+
+    function show(index) {
+      if (index < 0 || index === last) return;
+      root.setAttribute("data-deck-dir", index > last ? "down" : "up");
+      last = index;
+      slides.forEach(function (el, i) {
+        el.classList.toggle("is-slide", i === index);
+      });
+    }
+
+    function indexAt(y) {
+      var band = (window.innerHeight || 0) * 0.42;
+      var best = 0;
+      for (var i = 0; i < slides.length; i += 1) {
+        if (slides[i].offsetTop <= y + band) best = i;
+      }
+      return best;
+    }
+
+    /* The first slide is marked before paint so it never blinks in. */
+    show(indexAt(window.scrollY));
+    root.classList.add("is-deck-ready");
+
+    /* A deck jump is a cut: mark the arriving slide before the browser
+       paints it, so its content animation starts on the first frame. */
+    window.addEventListener("deck:navigate", function (e) {
+      var id = e.detail && e.detail.id;
+      if (!id) return;
+      for (var i = 0; i < slides.length; i += 1) {
+        if (slides[i].id === id) {
+          show(i);
+          return;
+        }
+      }
+    });
+
+    if (!("IntersectionObserver" in window)) return;
+
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) show(slides.indexOf(en.target));
+        });
+      },
+      { rootMargin: "-40% 0px -48% 0px", threshold: 0 }
+    );
+
+    slides.forEach(function (el) {
+      io.observe(el);
+    });
+  }
+
   /* ---------- pages: the section in view gets marked ---------- */
 
   function morphNavigate(target) {
@@ -524,11 +584,19 @@
       var html = document.documentElement;
       var prev = html.style.scrollBehavior;
       html.style.scrollBehavior = "auto";
+      /* Force the style to resolve before the scroll, or the restored
+         smooth rule can still catch this jump. */
+      void html.offsetHeight;
       window.scrollTo(0, top);
       html.style.scrollBehavior = prev;
     }
 
+    /* The deck cuts to the next slide; its own content animation is the
+       transition. The cross-document morph is for the plain page. */
+    var deck = document.documentElement.classList.contains("is-deck");
+
     if (
+      deck ||
       reduce ||
       window.__LEAN__ === true ||
       !document.startViewTransition ||
@@ -536,7 +604,10 @@
       !newHead ||
       oldHead === newHead
     ) {
-      jump(reduce ? "auto" : "smooth");
+      if (deck) {
+        window.dispatchEvent(new CustomEvent("deck:navigate", { detail: { id: id } }));
+      }
+      jump(deck || reduce ? "auto" : "smooth");
       updateHash();
       return;
     }
@@ -856,6 +927,7 @@
       var html = document.documentElement;
       var prev = html.style.scrollBehavior;
       html.style.scrollBehavior = "auto";
+      void html.offsetHeight;
       window.scrollTo(0, Math.max(0, target.offsetTop - barH - 12));
       html.style.scrollBehavior = prev;
     });
@@ -885,6 +957,7 @@
   revealSetup();
   pointerSetup();
   copySetup();
+  slideSetup();
   pagesSetup();
   morphSetup();
   soundSetup();
