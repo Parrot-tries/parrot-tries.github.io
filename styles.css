@@ -3541,3 +3541,61 @@ textarea {
     opacity: 0.3;
   }
 }
+/* ---------- globe altitude ---------- */
+
+.globe-alt {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 3;
+  margin: 0;
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+}
+
+.globe-alt-label {
+  display: block;
+  margin-bottom: 6px;
+  opacity: 0.8;
+}
+
+.globe-alt-val {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 4.2vw, 2.2rem);
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--paper);
+}
+
+.globe-alt-val b {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  min-width: 4.6ch;
+}
+
+.globe-alt-val i {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@media (max-width: 620px) {
+  .globe-alt {
+    left: 6px;
+    top: 6px;
+  }
+  .globe-alt-val {
+    font-size: 1.45rem;
+  }
+}
