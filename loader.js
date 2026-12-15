@@ -66,6 +66,14 @@
   var chargeStart = 0;
   var HOLD_MS = 760;
 
+  /* The player listens for these three beats: hold to prime the track
+     inaudible, cancel to rewind a released hold, burst to bring it in. */
+  function announce(name) {
+    try {
+      window.dispatchEvent(new CustomEvent(name));
+    } catch (err) {}
+  }
+
   function paint(v) {
     if (num) num.textContent = v < 10 ? "0" + v : String(v);
     if (arc) arc.style.strokeDashoffset = String(100 - v);
@@ -226,6 +234,7 @@
     burst();
     unlock();
     lockBackground(false);
+    announce("intro:burst");
     try {
       sessionStorage.setItem("intro-seen", "1");
     } catch (err) {}
@@ -249,6 +258,7 @@
     chargeStart = performance.now();
     el.classList.add("is-charging");
     if (word) word.textContent = "OPEN";
+    announce("intro:hold");
 
     function step(now) {
       if (!charging) return;
@@ -270,6 +280,7 @@
     el.classList.remove("is-charging");
     if (chargeRing) chargeRing.style.strokeDashoffset = "100";
     if (word) word.textContent = "HOLD";
+    announce("intro:cancel");
   }
 
   el.addEventListener("pointerdown", function (e) {
