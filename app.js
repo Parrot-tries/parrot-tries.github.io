@@ -826,6 +826,125 @@
       applyRate();
     }
 
+    /* ---------- drag the player anywhere ---------- */
+
+    var dock = panel.querySelector(".sound-dock");
+    var grip = $("soundGrip");
+    var POS_KEY = "sound-pos-v1";
+    var drag = null;
+
+    function clampPlace(x, y) {
+      var w = panel.offsetWidth;
+      var h = (dock && dock.offsetHeight) || 0;
+      var pad = 8;
+      return {
+        x: Math.min(Math.max(pad, x), Math.max(pad, window.innerWidth - w - pad)),
+        y: Math.min(Math.max(pad, y), Math.max(pad, window.innerHeight - h - pad))
+      };
+    }
+
+    function updateFlip() {
+      if (!inner || !dock) return;
+      var top = dock.getBoundingClientRect().top;
+      var need = Math.min(inner.offsetHeight + 26, window.innerHeight * 0.7);
+      panel.classList.toggle("is-low", top < need);
+    }
+
+    function place(x, y, save) {
+      if (!dock) return;
+      var p = clampPlace(x, y);
+      panel.classList.add("is-placed");
+      panel.style.left = p.x + "px";
+      panel.style.top = p.y + "px";
+      updateFlip();
+      if (save) {
+        try {
+          localStorage.setItem(POS_KEY, JSON.stringify(p));
+        } catch (err) {}
+      }
+    }
+
+    function resetPlace() {
+      panel.classList.remove("is-placed", "is-low", "is-dragging");
+      panel.style.left = "";
+      panel.style.top = "";
+      try {
+        localStorage.removeItem(POS_KEY);
+      } catch (err) {}
+    }
+
+    if (dock) {
+      dock.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        if (e.target.closest && e.target.closest("button, input, a, label")) return;
+        var r = dock.getBoundingClientRect();
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: r.left, top: r.top, moved: false };
+        panel.classList.add("is-dragging");
+        try {
+          dock.setPointerCapture(e.pointerId);
+        } catch (err) {}
+        e.preventDefault();
+      });
+
+      dock.addEventListener("pointermove", function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var dx = e.clientX - drag.x;
+        var dy = e.clientY - drag.y;
+        if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+        drag.moved = true;
+        place(drag.left + dx, drag.top + dy, false);
+      });
+
+      function endDrag(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        drag = null;
+        panel.classList.remove("is-dragging");
+        if (panel.classList.contains("is-placed")) {
+          var r = dock.getBoundingClientRect();
+          place(r.left, r.top, true);
+        }
+      }
+
+      dock.addEventListener("pointerup", endDrag);
+      dock.addEventListener("pointercancel", endDrag);
+
+      dock.addEventListener("dblclick", function (e) {
+        if (e.target.closest && e.target.closest("button, input, a, label")) return;
+        resetPlace();
+      });
+
+      if (grip) {
+        grip.addEventListener("keydown", function (e) {
+          var step = e.shiftKey ? 48 : 18;
+          var r = dock.getBoundingClientRect();
+          if (e.key === "ArrowLeft") place(r.left - step, r.top, true);
+          else if (e.key === "ArrowRight") place(r.left + step, r.top, true);
+          else if (e.key === "ArrowUp") place(r.left, r.top - step, true);
+          else if (e.key === "ArrowDown") place(r.left, r.top + step, true);
+          else if (e.key === "Enter" || e.key === " ") resetPlace();
+          else return;
+          e.preventDefault();
+        });
+      }
+
+      window.addEventListener("resize", function () {
+        if (!panel.classList.contains("is-placed")) {
+          updateFlip();
+          return;
+        }
+        var r = dock.getBoundingClientRect();
+        place(r.left, r.top, true);
+      });
+
+      requestAnimationFrame(function () {
+        try {
+          var saved = JSON.parse(localStorage.getItem(POS_KEY) || "null");
+          if (saved && isFinite(saved.x) && isFinite(saved.y)) place(saved.x, saved.y, false);
+        } catch (err) {}
+        updateFlip();
+      });
+    }
+
     if (play) {
       play.addEventListener("click", function () {
         if (audio.paused) {
@@ -856,6 +975,7 @@
     function setOpen(on) {
       panel.classList.toggle("is-open", on);
       syncPanel();
+      updateFlip();
       if (on) {
         if (close) close.focus();
       } else if (tab && inner && inner.contains(document.activeElement)) {
