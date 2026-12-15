@@ -17,9 +17,9 @@
   var root = document.documentElement;
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce) return;
-  /* The deck is a desktop reading mode; the phone keeps the plain
+  /* The deck is a wide-screen reading mode; a phone keeps the plain
      scroll and the small dot list on the left. */
-  if (window.innerWidth < 900) return;
+  if (window.innerWidth < 720) return;
 
   var bar = document.querySelector(".bar");
   var sections = Array.prototype.filter.call(
@@ -148,8 +148,65 @@
     }
   }
 
+  /* ---------- wheel: one gesture, one slide ---------- */
+
+  var armed = true;
+  var armTimer = 0;
+  var wheelSum = 0;
+
+  function rearm(delay) {
+    window.clearTimeout(armTimer);
+    armTimer = window.setTimeout(function () {
+      armed = true;
+      wheelSum = 0;
+    }, delay);
+  }
+
+  function onWheel(e) {
+    if (e.ctrlKey || e.metaKey || !e.deltaY) return;
+    var el = e.target;
+    if (el && el.closest && (el.closest("#sound") || el.closest(".deck-rail") || el.closest("input, textarea, select"))) return;
+
+    var vh = window.innerHeight || 0;
+    var dy = e.deltaY;
+    if (e.deltaMode === 1) dy *= 16;
+    else if (e.deltaMode === 2) dy *= vh;
+
+    var idx = indexAt(window.scrollY);
+    var edge = sections[idx];
+    var top = edge.offsetTop - line();
+    var bottom = edge.offsetTop + edge.offsetHeight;
+    var tall = edge.offsetHeight > vh * 1.04;
+
+    /* A section taller than the screen is read normally. The wheel
+       only pages when the reader is already at one of its edges. */
+    if (tall) {
+      var atTop = window.scrollY <= top + 16;
+      var atBottom = window.scrollY + vh >= bottom - 16;
+      if (dy > 0 && !atBottom) return;
+      if (dy < 0 && !atTop) return;
+    }
+
+    e.preventDefault();
+
+    if (!armed) {
+      rearm(220);
+      return;
+    }
+
+    wheelSum += dy;
+    if (Math.abs(wheelSum) < 36) return;
+
+    var dir = wheelSum > 0 ? 1 : -1;
+    wheelSum = 0;
+    armed = false;
+    rearm(520);
+    go(dir);
+  }
+
   window.addEventListener("scroll", mark, { passive: true });
   window.addEventListener("keydown", onKey);
+  window.addEventListener("wheel", onWheel, { passive: false });
   window.addEventListener("resize", mark);
   mark();
 })();
