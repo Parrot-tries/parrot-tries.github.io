@@ -3,4 +3,4 @@ Allow: /
 Disallow: /api/
 Disallow: /moderate.html
 
-Sitemap: https://parrot-tries.github.io/sitemap.xml
+Sitemap: https://sugat.me/sitemap.xml
