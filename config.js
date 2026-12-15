@@ -8,10 +8,10 @@
 
 const SITE_CONFIG = {
   meta: {
-    title: "Sugat Bhattarai — I build fast websites by hand",
+    title: "Sugat Bhattarai",
     description:
       "Sugat Bhattarai, 16, Kathmandu. Self-taught web developer. Small, fast sites in plain HTML, CSS and JavaScript. No frameworks. Live work: weather, a 30-year climate archive, live air quality, a solar clock and a guestbook.",
-    url: "https://parrot-tries.github.io",
+    url: "https://sugat.me",
     themeColor: "#0a0a0c"
   },
 
@@ -100,6 +100,7 @@ const SITE_CONFIG = {
         year: "2026",
         role: "Design and code",
         kind: "Live weather",
+        outcome: "29 KB · 4 places · 7 days · 0 chart libraries",
         lede:
           "The real weather in four places in Nepal, read from a free weather service. Switch the place and the whole page changes colour with the sky.",
         problem:
@@ -133,6 +134,7 @@ const SITE_CONFIG = {
         year: "2026",
         role: "Design and code",
         kind: "Climate archive",
+        outcome: "10,958 days · 360 months · 6 KB extract · 0 libraries",
         lede:
           "Thirty years of Kathmandu rain and heat in one month-by-month grid: 10,958 days pulled from the ERA5 archive and cut down to a 6 KB extract.",
         problem:
@@ -166,6 +168,7 @@ const SITE_CONFIG = {
         year: "2026",
         role: "Design and code",
         kind: "Live air quality",
+        outcome: "25 KB · 48-hour chart · 0 libraries",
         lede:
           "The current PM2.5, PM10 and US AQI for the valley from the CAMS hourly model, plus 48 hours of the same feed.",
         problem:
@@ -199,6 +202,7 @@ const SITE_CONFIG = {
         year: "2026",
         role: "Design and code",
         kind: "Solar clock",
+        outcome: "24 KB · 7 days of light · 0 libraries",
         lede:
           "A live clock for the exact daylight in Kathmandu: sunrise, sunset, the sun's place in today's arc and a seven-day light ledger.",
         problem:
@@ -232,6 +236,7 @@ const SITE_CONFIG = {
         year: "2025",
         role: "Design and code",
         kind: "Data page",
+        outcome: "28 KB · 20 rounds · 3 metrics · 0 chart libraries",
         lede:
           "A sample season of game rounds in one place. A CSS bar chart, switches for score, kills and deaths, and a table that reads the same list.",
         problem:
@@ -264,6 +269,7 @@ const SITE_CONFIG = {
         year: "2026",
         role: "Design, code, writing",
         kind: "Personal site",
+        outcome: "0 frameworks · 1 config file · 1 page",
         lede:
           "The page you are reading. One page, no framework, a globe you can turn, a live clock in Nepal time and a guestbook you can sign.",
         problem:
