@@ -505,6 +505,48 @@ textarea {
   -webkit-backdrop-filter: blur(16px) saturate(120%);
   backdrop-filter: blur(16px) saturate(120%);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  touch-action: none;
+  cursor: grab;
+}
+
+/* the player can be dragged by its dock; buttons keep their own cursor */
+.sound-dock button,
+.sound-dock input,
+.sound-dock a {
+  cursor: pointer;
+}
+
+.sound.is-dragging,
+.sound.is-dragging .sound-dock {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.sound.is-placed {
+  right: auto;
+  bottom: auto;
+}
+
+.sound-topline {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 9px;
+}
+
+.sound-grip {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1;
+  letter-spacing: 0;
+  cursor: grab;
+  outline-offset: 3px;
+}
+
+.sound.is-dragging .sound-grip {
+  cursor: grabbing;
 }
 
 .sound-panel {
@@ -536,6 +578,19 @@ textarea {
   visibility: visible;
   transform: none;
   transition: opacity 0.3s ease, transform 0.38s var(--ease), visibility 0s;
+}
+
+/* when the player sits near the top of the screen the panel opens
+   downward, so it never runs off the top edge */
+.sound.is-placed.is-low .sound-panel {
+  bottom: auto;
+  top: calc(100% + 10px);
+  transform-origin: top right;
+  transform: translateY(-16px) scale(0.97);
+}
+
+.sound.is-placed.is-low.is-open .sound-panel {
+  transform: none;
 }
 
 .sound-top {
@@ -706,8 +761,9 @@ textarea {
 }
 
 .sound-bar {
+  flex: 1;
   height: 2px;
-  margin-bottom: 9px;
+  margin-bottom: 0;
   background: var(--line);
 }
 
