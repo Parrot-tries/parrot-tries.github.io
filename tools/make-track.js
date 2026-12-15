@@ -1,24 +1,50 @@
-/* Synthesise an original rock instrumental: drums, bass, rhythm guitar,
-   lead. No samples, no dependencies. Writes a stereo 16-bit WAV. */
+/* Build an original rock instrumental for the page.
+
+   Instruments: electric guitar (rhythm, clean arpeggios, lead), bass,
+   drum kit and piano. Everything is synthesised from scratch: no samples,
+   no loops, no borrowed recordings.
+
+   Key E, 148 BPM, 56 bars. I-V-vi-IV through the verses and choruses,
+   half-time bridge, last chord left ringing.
+
+   Usage: node make-track.js out.wav
+*/
+
 const fs = require("node:fs");
 
 const SR = 44100;
-const BPM = 168;
+const BPM = 148;
 const BEAT = 60 / BPM;
 const BAR = BEAT * 4;
-const STEP = BAR / 16;
+const EIGHTH = BEAT / 2;
+const SIXTEENTH = BEAT / 4;
 
-const bars = 40;
-const total = bars * BAR + 1.6;
-const N = Math.ceil(total * SR);
+const BARS = 56;
+const TAIL = 2.2;
+const TOTAL = BARS * BAR + TAIL;
+const N = Math.ceil(TOTAL * SR);
 
 const L = new Float32Array(N);
 const R = new Float32Array(N);
+const SEND = new Float32Array(N);   /* reverb bus */
 
-/* ---------- helpers ---------- */
+/* ------------------------------------------------------------------ */
+/* helpers                                                             */
+/* ------------------------------------------------------------------ */
 
 const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const barT = (bar) => bar * BAR;
+
+let seed = 0x9e3779b9;
+function noise() {
+  seed = (seed * 1664525 + 1013904223) >>> 0;
+  return (seed / 4294967296) * 2 - 1;
+}
+
+function clearNoise() {
+  seed = 0x9e3779b9;
+}
 
 function polyBlep(t, dt) {
   if (t < dt) {
@@ -32,143 +58,318 @@ function polyBlep(t, dt) {
   return 0;
 }
 
-/* one-pole low pass */
-function lp(buf, cut) {
-  const a = 1 - Math.exp((-2 * Math.PI * cut) / SR);
-  let y = 0;
+/* RBJ biquad, in place */
+function biquad(buf, type, freq, q, gainDb) {
+  const w0 = (2 * Math.PI * clamp(freq, 20, SR * 0.45)) / SR;
+  const cos = Math.cos(w0);
+  const sin = Math.sin(w0);
+  const alpha = sin / (2 * Math.max(0.0001, q));
+  let b0, b1, b2, a0, a1, a2;
+
+  if (type === "lp") {
+    b0 = (1 - cos) / 2;
+    b1 = 1 - cos;
+    b2 = (1 - cos) / 2;
+    a0 = 1 + alpha;
+    a1 = -2 * cos;
+    a2 = 1 - alpha;
+  } else if (type === "hp") {
+    b0 = (1 + cos) / 2;
+    b1 = -(1 + cos);
+    b2 = (1 + cos) / 2;
+    a0 = 1 + alpha;
+    a1 = -2 * cos;
+    a2 = 1 - alpha;
+  } else if (type === "bp") {
+    b0 = alpha;
+    b1 = 0;
+    b2 = -alpha;
+    a0 = 1 + alpha;
+    a1 = -2 * cos;
+    a2 = 1 - alpha;
+  } else {
+    const A = Math.pow(10, (gainDb || 0) / 40);
+    b0 = 1 + alpha * A;
+    b1 = -2 * cos;
+    b2 = 1 - alpha * A;
+    a0 = 1 + alpha / A;
+    a1 = -2 * cos;
+    a2 = 1 - alpha / A;
+  }
+
+  const nb0 = b0 / a0;
+  const nb1 = b1 / a0;
+  const nb2 = b2 / a0;
+  const na1 = a1 / a0;
+  const na2 = a2 / a0;
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+
   for (let i = 0; i < buf.length; i += 1) {
-    y += a * (buf[i] - y);
+    const x = buf[i];
+    const y = nb0 * x + nb1 * x1 + nb2 * x2 - na1 * y1 - na2 * y2;
+    x2 = x1;
+    x1 = x;
+    y2 = y1;
+    y1 = y;
     buf[i] = y;
   }
 }
 
-function hp(buf, cut) {
-  const a = 1 - Math.exp((-2 * Math.PI * cut) / SR);
-  let y = 0;
+function add(buf, start, gainL, gainR, destL, destR) {
+  const s = Math.round(start * SR);
+  const gL = gainL;
+  const gR = gainR;
   for (let i = 0; i < buf.length; i += 1) {
-    y += a * (buf[i] - y);
-    buf[i] -= y;
+    const j = s + i;
+    if (j < 0 || j >= N) continue;
+    const v = buf[i];
+    destL[j] += v * gL;
+    destR[j] += v * gR;
   }
 }
 
-/* ---------- guitar ---------- */
+/* ------------------------------------------------------------------ */
+/* chords                                                              */
+/* ------------------------------------------------------------------ */
 
-let seed = 12345;
-function noise() {
-  seed = (seed * 1664525 + 1013904223) >>> 0;
-  return (seed / 4294967296) * 2 - 1;
+const CHORDS = {
+  E: { gtr: 40, bass: 28, piano: [52, 56, 59, 64], lead: 64 },
+  B: { gtr: 47, bass: 35, piano: [51, 54, 59, 63], lead: 63 },
+  Cm: { gtr: 49, bass: 37, piano: [49, 52, 56, 61], lead: 61 },
+  A: { gtr: 45, bass: 33, piano: [45, 48, 52, 57], lead: 57 }
+};
+
+const PROG = ["E", "B", "Cm", "A"];
+
+/* ------------------------------------------------------------------ */
+/* electric guitar                                                     */
+/* ------------------------------------------------------------------ */
+
+function sawVoice(buf, startIdx, freq, len, amp) {
+  let ph = Math.random();
+  const dt = freq / SR;
+  for (let i = 0; i < len; i += 1) {
+    ph += dt;
+    if (ph >= 1) ph -= 1;
+    buf[startIdx + i] += (2 * ph - 1 - polyBlep(ph, dt)) * amp;
+  }
 }
 
-function guitarNote(buf, start, dur, midiNote, gain, palm) {
-  const f = midi(midiNote);
-  const len = Math.floor(dur * SR);
-  const detune = [0.994, 1, 1.006];
-  const phases = [0, 0.33, 0.66];
-  const attack = palm ? 0.002 : 0.012;
-  const decay = palm ? 0.07 : 0.55;
-  const aSamp = Math.max(1, Math.floor(attack * SR));
-  const dSamp = Math.max(1, Math.floor(decay * SR));
-  const startIdx = Math.floor(start * SR);
+function guitarChord(start, dur, root, gain, palm, bright) {
+  const len = Math.min(Math.floor((dur + 0.45) * SR), Math.floor((TOTAL - start) * SR));
+  if (len <= 0) return;
+  const bufL = new Float32Array(len);
+  const bufR = new Float32Array(len);
+  const notes = [root, root + 7, root + 12];
+  let phL = [Math.random(), Math.random(), Math.random()];
+  let phR = [Math.random(), Math.random(), Math.random()];
+  const detune = [0.996, 1, 1.004];
 
   for (let i = 0; i < len; i += 1) {
-    const idx = startIdx + i;
-    if (idx < 0 || idx >= buf.length) continue;
     const t = i / SR;
-    let v = 0;
-    for (let k = 0; k < 3; k += 1) {
-      const dt = (f * detune[k]) / SR;
-      phases[k] += dt;
-      if (phases[k] >= 1) phases[k] -= 1;
-      v += 2 * phases[k] - 1 - polyBlep(phases[k], dt);
+    let vL = 0;
+    let vR = 0;
+    for (let n = 0; n < notes.length; n += 1) {
+      const f = midi(notes[n]);
+      for (let k = 0; k < 3; k += 1) {
+        const dt = (f * detune[k]) / SR;
+        phL[n] += dt;
+        phR[n] += dt;
+        if (phL[n] >= 1) phL[n] -= 1;
+        if (phR[n] >= 1) phR[n] -= 1;
+        vL += 2 * phL[n] - 1 - polyBlep(phL[n], dt);
+        vR += 2 * phR[n] - 1 - polyBlep(phR[n], dt);
+      }
     }
-    v /= 3;
-    /* soft clip, then a slow body roll-off */
-    v = Math.tanh(v * 4.2);
+    vL = Math.tanh((vL / 9) * 6.4);
+    vR = Math.tanh((vR / 9) * 6.4);
+
     let env;
-    if (palm) env = Math.exp(-t / 0.055) * 0.9 + Math.exp(-t / 0.22) * 0.1;
-    else env = Math.min(1, t / attack) * (0.55 + 0.45 * Math.exp(-t / decay));
-    if (i > aSamp) env *= 0.9 + 0.1 * Math.exp(-(i - aSamp) / dSamp);
-    buf[idx] += v * env * gain;
+    if (palm) {
+      env = Math.min(1, t / 0.004) * (0.86 * Math.exp(-t / 0.085) + 0.14 * Math.exp(-t / 0.32));
+    } else {
+      env = Math.min(1, t / 0.012) * (0.62 + 0.38 * Math.exp(-t / 0.9));
+      if (t > dur) env *= Math.max(0, 1 - (t - dur) / 0.12);
+    }
+    bufL[i] = vL * env;
+    bufR[i] = vR * env;
   }
+
+  biquad(bufL, "hp", 85, 0.7);
+  biquad(bufR, "hp", 85, 0.7);
+  biquad(bufL, "lp", bright ? 4200 : 3200, 0.9);
+  biquad(bufR, "lp", bright ? 4000 : 3100, 0.9);
+
+  add(bufL, start, gain * 1.02, gain * 0.82, L, R);
+  add(bufR, start + 0.009, gain * 0.82, gain * 1.02, L, R);
 }
 
-/* ---------- bass ---------- */
-
-function bassNote(start, dur, midiNote, gain) {
-  const buf = new Float32Array(Math.floor(dur * SR));
-  const f = midi(midiNote);
-  let ph = 0;
-  let ph2 = 0.25;
-  for (let i = 0; i < buf.length; i += 1) {
+function cleanArp(start, dur, note, gain, pan) {
+  const len = Math.min(Math.floor((dur + 0.9) * SR), Math.floor((TOTAL - start) * SR));
+  if (len <= 0) return;
+  const buf = new Float32Array(len);
+  const f = midi(note);
+  let ph = Math.random();
+  let ph2 = Math.random();
+  for (let i = 0; i < len; i += 1) {
     const t = i / SR;
     const dt = f / SR;
     ph += dt;
+    ph2 += dt * 1.002;
     if (ph >= 1) ph -= 1;
+    if (ph2 >= 1) ph2 -= 1;
+    let v = (2 * ph - 1 - polyBlep(ph, dt)) * 0.55;
+    v += (2 * ph2 - 1 - polyBlep(ph2, dt)) * 0.35;
+    v = Math.tanh(v * 1.5);
+    const env = Math.min(1, t / 0.009) * (0.5 * Math.exp(-t / 0.5) + 0.5 * Math.exp(-t / 1.1));
+    buf[i] = v * env;
+  }
+  biquad(buf, "hp", 160, 0.7);
+  biquad(buf, "lp", 1900, 1.0);
+  add(buf, start, gain * (1 - pan), gain * (1 + pan), L, R);
+}
+
+function leadNote(start, dur, note, gain, vibrato) {
+  const len = Math.min(Math.floor((dur + 0.55) * SR), Math.floor((TOTAL - start) * SR));
+  if (len <= 0) return;
+  const buf = new Float32Array(len);
+  const f0 = midi(note);
+  let ph = Math.random();
+  let ph2 = Math.random();
+  for (let i = 0; i < len; i += 1) {
+    const t = i / SR;
+    const vib = 1 + (vibrato ? Math.sin(2 * Math.PI * 5.1 * t) * 0.0032 * Math.min(1, t / 0.28) : 0);
+    const dt = (f0 * vib) / SR;
+    ph += dt;
+    ph2 += dt * 1.004;
+    if (ph >= 1) ph -= 1;
+    if (ph2 >= 1) ph2 -= 1;
+    let v = (2 * ph - 1 - polyBlep(ph, dt)) * 0.62;
+    v += (2 * ph2 - 1 - polyBlep(ph2, dt)) * 0.3;
+    v += Math.sin(2 * Math.PI * f0 * t) * 0.16;
+    v = Math.tanh(v * 2.2);
+    let env = Math.min(1, t / 0.014) * (0.68 + 0.32 * Math.exp(-t / 0.7));
+    if (t > dur) env *= Math.max(0, 1 - (t - dur) / 0.13);
+    buf[i] = v * env;
+  }
+  biquad(buf, "hp", 180, 0.7);
+  biquad(buf, "lp", 3600, 0.9);
+  biquad(buf, "peak", 1400, 1.2, 2);
+
+  add(buf, start, gain * 0.92, gain * 0.8, L, R);
+  add(buf, start + 0.012, gain * 0.8, gain * 0.92, L, R);
+
+  /* a short echo, the way a lead sits in a room */
+  const echo = Math.floor(0.26 * SR);
+  for (let i = 0; i < buf.length; i += 1) {
+    const j = Math.round(start * SR) + i + echo;
+    if (j >= N) break;
+    L[j] += buf[i] * gain * 0.16;
+    R[j] += buf[i] * gain * 0.2;
+  }
+  for (let i = 0; i < len; i += 1) {
+    const j = Math.round(start * SR) + i;
+    if (j < N) SEND[j] += buf[i] * gain * 0.35;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* piano                                                               */
+/* ------------------------------------------------------------------ */
+
+function pianoNote(start, dur, note, gain, pan) {
+  const ring = 2.6 * Math.pow(0.5, (note - 45) / 18);
+  const len = Math.min(Math.floor((dur + ring) * SR), Math.floor((TOTAL - start) * SR));
+  if (len <= 0) return;
+  const buf = new Float32Array(len);
+  const f = midi(note);
+  const bright = clamp(gain * 1.6, 0.15, 1);
+  const partials = [1, 2, 3, 4, 5, 6, 7, 8, 10];
+  const amps = [1, 0.52, 0.31, 0.19, 0.12, 0.085, 0.06, 0.04, 0.022];
+  const stretch = 1 + 0.00035 * (note - 48) * 0.4;
+
+  for (let p = 0; p < partials.length; p += 1) {
+    const pf = f * partials[p] * (1 + 0.00028 * partials[p] * partials[p]);
+    if (pf > SR * 0.42) continue;
+    const amp = amps[p] * bright;
+    const tau = (1.9 / (1 + p * 0.55)) * (1 + Math.max(0, 60 - note) / 30);
+    const ph0 = Math.random() * Math.PI * 2;
+    const ph1 = Math.random() * Math.PI * 2;
+    const beat = 1 + Math.random() * 0.0009;
+    for (let i = 0; i < len; i += 1) {
+      const t = i / SR;
+      const env = Math.min(1, t / 0.0035) * Math.exp(-t / tau);
+      const s = Math.sin(ph0 + 2 * Math.PI * pf * t) + Math.sin(ph1 + 2 * Math.PI * pf * beat * t);
+      buf[i] += s * 0.5 * amp * env;
+    }
+  }
+
+  /* hammer and key noise, very short */
+  const hammer = Math.floor(0.012 * SR);
+  for (let i = 0; i < hammer && i < len; i += 1) {
+    const t = i / SR;
+    buf[i] += noise() * 0.05 * Math.exp(-t / 0.0035) * bright;
+  }
+
+  biquad(buf, "hp", 42, 0.7);
+  biquad(buf, "lp", 6800, 0.75);
+  if (dur < ring) {
+    const rel = Math.floor(dur * SR);
+    const fade = Math.floor(0.09 * SR);
+    for (let i = rel; i < len; i += 1) {
+      const k = Math.max(0, 1 - (i - rel) / fade);
+      buf[i] *= k;
+    }
+  }
+
+  add(buf, start, gain * (1 - pan), gain * (1 + pan), L, R);
+  add(buf, start, gain * 0.13, gain * 0.13, SEND, SEND);
+  biquad(buf, "lp", 6000, 0.7);
+}
+
+/* ------------------------------------------------------------------ */
+/* bass                                                                */
+/* ------------------------------------------------------------------ */
+
+function bassNote(start, dur, note, gain) {
+  const len = Math.min(Math.floor((dur + 0.06) * SR), Math.floor((TOTAL - start) * SR));
+  if (len <= 0) return;
+  const buf = new Float32Array(len);
+  const f = midi(note);
+  let ph = 0;
+  let ph2 = 0.25;
+  for (let i = 0; i < len; i += 1) {
+    const t = i / SR;
+    const dt = f / SR;
+    ph += dt;
     ph2 += dt * 0.5;
+    if (ph >= 1) ph -= 1;
     if (ph2 >= 1) ph2 -= 1;
     const saw = 2 * ph - 1 - polyBlep(ph, dt);
     const sub = Math.sin(2 * Math.PI * ph2);
-    const env = Math.min(1, t / 0.008) * Math.exp(-t / 0.42);
-    buf[i] = (saw * 0.55 + sub * 0.75) * env * gain;
+    const env = Math.min(1, t / 0.006) * (0.72 + 0.28 * Math.exp(-t / 0.25));
+    const rel = t > dur ? Math.max(0, 1 - (t - dur) / 0.05) : 1;
+    buf[i] = (saw * 0.45 + sub * 0.75) * env * rel;
   }
-  lp(buf, 520);
-  hp(buf, 45);
-  const startIdx = Math.floor(start * SR);
-  for (let i = 0; i < buf.length; i += 1) {
-    if (startIdx + i < N) L[startIdx + i] += buf[i];
-  }
+  biquad(buf, "lp", 720, 0.9);
+  biquad(buf, "hp", 38, 0.7);
+  add(buf, start, gain * 0.96, gain * 0.96, L, R);
 }
 
-/* ---------- lead ---------- */
-
-function leadNote(start, dur, midiNote, gain) {
-  const buf = new Float32Array(Math.floor(dur * SR));
-  let ph = 0;
-  let ph2 = 0.5;
-  const f0 = midi(midiNote);
-  for (let i = 0; i < buf.length; i += 1) {
-    const t = i / SR;
-    const vib = 1 + Math.sin(2 * Math.PI * 5.2 * t) * 0.004 * Math.min(1, t / 0.25);
-    const f = f0 * vib;
-    const dt = f / SR;
-    ph += dt;
-    if (ph >= 1) ph -= 1;
-    ph2 += dt * 1.005;
-    if (ph2 >= 1) ph2 -= 1;
-    let v = 2 * ph - 1 - polyBlep(ph, dt);
-    v += (2 * ph2 - 1 - polyBlep(ph2, dt)) * 0.45;
-    v = Math.tanh(v * 2.6);
-    const env = Math.min(1, t / 0.02) * Math.exp(-t / 0.5) * (t > dur - 0.06 ? Math.max(0, (dur - t) / 0.06) : 1);
-    buf[i] = v * env * gain;
-  }
-  lp(buf, 4600);
-  hp(buf, 180);
-  const startIdx = Math.floor(start * SR);
-  const echo = Math.floor(0.19 * SR);
-  for (let i = 0; i < buf.length; i += 1) {
-    if (startIdx + i < N) {
-      L[startIdx + i] += buf[i] * 0.7;
-      R[startIdx + i] += buf[i] * 0.5;
-      if (startIdx + i + echo < N) {
-        L[startIdx + i + echo] += buf[i] * 0.22;
-        R[startIdx + i + echo] += buf[i] * 0.26;
-      }
-    }
-  }
-}
-
-/* ---------- drums ---------- */
+/* ------------------------------------------------------------------ */
+/* drums                                                               */
+/* ------------------------------------------------------------------ */
 
 function kick(start, gain) {
-  const len = Math.floor(0.32 * SR);
-  const s = Math.floor(start * SR);
+  const len = Math.floor(0.34 * SR);
+  const s = Math.round(start * SR);
   let ph = 0;
   for (let i = 0; i < len; i += 1) {
     const t = i / SR;
-    const f = 44 + 118 * Math.exp(-t / 0.035);
+    const f = 46 + 108 * Math.exp(-t / 0.032);
     ph += (2 * Math.PI * f) / SR;
-    const env = Math.exp(-t / 0.16);
-    const click = Math.exp(-t / 0.004) * 0.4;
+    const env = Math.exp(-t / 0.15);
+    const click = Math.exp(-t / 0.0035) * 0.28;
     const v = (Math.sin(ph) * env + noise() * click) * gain;
     if (s + i < N) {
       L[s + i] += v;
@@ -178,242 +379,459 @@ function kick(start, gain) {
 }
 
 function snare(start, gain) {
-  const len = Math.floor(0.26 * SR);
-  const s = Math.floor(start * SR);
-  const body = new Float32Array(len);
+  const len = Math.floor(0.3 * SR);
+  const s = Math.round(start * SR);
+  const buf = new Float32Array(len);
   let ph = 0;
   for (let i = 0; i < len; i += 1) {
     const t = i / SR;
-    ph += (2 * Math.PI * 186) / SR;
-    body[i] = Math.sin(ph) * Math.exp(-t / 0.06) * 0.5 + noise() * Math.exp(-t / 0.085);
+    ph += (2 * Math.PI * 188) / SR;
+    buf[i] = Math.sin(ph) * Math.exp(-t / 0.055) * 0.42 + noise() * Math.exp(-t / 0.075);
   }
-  hp(body, 320);
-  lp(body, 8200);
+  biquad(buf, "hp", 260, 0.8);
+  biquad(buf, "lp", 9000, 0.7);
   for (let i = 0; i < len; i += 1) {
-    const v = body[i] * gain;
+    const v = buf[i] * gain;
     if (s + i < N) {
       L[s + i] += v * 0.95;
       R[s + i] += v;
+      SEND[s + i] += v * 0.22;
     }
   }
 }
 
 function hat(start, gain, open) {
-  const len = Math.floor((open ? 0.18 : 0.05) * SR);
-  const s = Math.floor(start * SR);
+  const len = Math.floor((open ? 0.2 : 0.055) * SR);
+  const s = Math.round(start * SR);
   const buf = new Float32Array(len);
   for (let i = 0; i < len; i += 1) {
     const t = i / SR;
-    buf[i] = noise() * Math.exp(-t / (open ? 0.07 : 0.016));
+    buf[i] = noise() * Math.exp(-t / (open ? 0.075 : 0.014));
   }
-  hp(buf, 7200);
+  biquad(buf, "hp", 7400, 0.8);
   for (let i = 0; i < len; i += 1) {
     const v = buf[i] * gain;
     if (s + i < N) {
-      L[s + i] += v * 0.8;
+      L[s + i] += v * 0.82;
       R[s + i] += v;
     }
   }
 }
 
 function crash(start, gain) {
-  const len = Math.floor(0.9 * SR);
-  const s = Math.floor(start * SR);
+  const len = Math.floor(1.0 * SR);
+  const s = Math.round(start * SR);
   const buf = new Float32Array(len);
   for (let i = 0; i < len; i += 1) {
     const t = i / SR;
-    buf[i] = noise() * Math.exp(-t / 0.4);
+    buf[i] = noise() * Math.exp(-t / 0.42);
   }
-  hp(buf, 4200);
+  biquad(buf, "hp", 4300, 0.7);
   for (let i = 0; i < len; i += 1) {
     const v = buf[i] * gain;
     if (s + i < N) {
       L[s + i] += v * 0.85;
       R[s + i] += v;
+      SEND[s + i] += v * 0.12;
     }
   }
 }
 
-/* ---------- arrangement ---------- */
-
-const E2 = 40;
-const G2 = 43;
-const A2 = 45;
-const B2 = 47;
-const C3 = 48;
-const D3 = 50;
-
-function barStart(bar) {
-  return bar * BAR;
-}
-
-/* palm-muted rhythm, 8ths across a given root */
-function chug(bar, root, vel) {
-  for (let s = 0; s < 8; s += 1) {
-    const t = barStart(bar) + s * (STEP * 2);
-    guitarNote(L, t, STEP * 1.7, root, vel, true);
-    guitarNote(R, t + 0.011, STEP * 1.7, root, vel * 0.85, true);
+function tom(start, gain, pitch) {
+  const len = Math.floor(0.24 * SR);
+  const s = Math.round(start * SR);
+  let ph = 0;
+  for (let i = 0; i < len; i += 1) {
+    const t = i / SR;
+    const f = pitch * (1 + 0.4 * Math.exp(-t / 0.05));
+    ph += (2 * Math.PI * f) / SR;
+    const v = Math.sin(ph) * Math.exp(-t / 0.12) * gain;
+    if (s + i < N) {
+      L[s + i] += v * 0.9;
+      R[s + i] += v;
+      SEND[s + i] += v * 0.15;
+    }
   }
 }
 
-function openChord(bar, root, vel) {
-  guitarNote(L, barStart(bar), BAR * 0.92, root, vel, false);
-  guitarNote(R, barStart(bar) + 0.012, BAR * 0.92, root, vel * 0.9, false);
-  guitarNote(L, barStart(bar) + 0.004, BAR * 0.92, root + 7, vel * 0.55, false);
-  guitarNote(R, barStart(bar) + 0.016, BAR * 0.92, root + 12, vel * 0.35, false);
+/* ------------------------------------------------------------------ */
+/* parts                                                               */
+/* ------------------------------------------------------------------ */
+
+function barDrums(bar, style, fill) {
+  const t0 = barT(bar);
+  const hats = [0.85, 0.42, 0.66, 0.42, 0.8, 0.44, 0.68, 0.46];
+
+  if (style === "verse") {
+    kick(t0, 0.72);
+    kick(t0 + BEAT * 2, 0.6);
+    if (bar % 2) kick(t0 + BEAT * 3.5, 0.42);
+    snare(t0 + BEAT, 0.58);
+    snare(t0 + BEAT * 3, 0.63);
+    for (let i = 0; i < 8; i += 1) hat(t0 + i * EIGHTH, hats[i] * 0.18, false);
+  } else if (style === "chorus") {
+    crash(t0, bar % 4 === 0 ? 0.26 : 0.07);
+    kick(t0, 0.86);
+    kick(t0 + BEAT * 2, 0.72);
+    kick(t0 + BEAT * 2.75, 0.46);
+    snare(t0 + BEAT, 0.72);
+    snare(t0 + BEAT * 3, 0.76);
+    for (let i = 0; i < 8; i += 1) hat(t0 + i * EIGHTH, hats[i] * 0.2, false);
+    if (bar % 4 === 3) hat(t0 + BEAT * 3.5, 0.11, true);
+  } else if (style === "bridge") {
+    kick(t0, 0.66);
+    snare(t0 + BEAT * 2, 0.52);
+    for (let i = 0; i < 4; i += 1) hat(t0 + i * BEAT, 0.13, false);
+    if (bar % 2 === 1) crash(t0, 0.08);
+  } else if (style === "intro") {
+    kick(t0, 0.42);
+    if (bar % 2) snare(t0 + BEAT * 2, 0.2);
+    for (let i = 0; i < 8; i += 1) hat(t0 + i * EIGHTH, hats[i] * 0.1, false);
+  }
+
+  if (fill) {
+    const p = t0 + BEAT * 3;
+    for (let i = 0; i < 4; i += 1) {
+      const t = p + i * SIXTEENTH;
+      if (i === 3) snare(t, 0.5);
+      else tom(t, 0.3 + i * 0.03, i % 2 ? 118 : 92);
+    }
+  }
 }
 
-/* ---- intro 0-1 ---- */
-for (let b = 0; b < 2; b += 1) {
-  kick(barStart(b), 0.5);
-  for (let s = 0; s < 8; s += 1) hat(barStart(b) + s * STEP * 2, s % 2 ? 0.1 : 0.16, false);
-  chug(b, E2, 0.1);
-}
-snare(barStart(1) + BEAT * 3, 0.3);
-
-/* ---- verse 2-9 ---- */
-for (let b = 2; b < 10; b += 1) {
-  const t0 = barStart(b);
-  kick(t0, 0.72);
-  kick(t0 + BEAT * 2, 0.66);
-  if (b % 2) kick(t0 + BEAT * 3.5, 0.5);
-  snare(t0 + BEAT * 1, 0.62);
-  snare(t0 + BEAT * 3, 0.68);
-  for (let s = 0; s < 8; s += 1) hat(t0 + s * STEP * 2, s % 2 ? 0.11 : 0.2, false);
-  hat(t0 + BEAT * 3.5, 0.14, true);
-
-  if (b % 4 === 3) {
-    chug(b, E2, 0.12);
-    chug(b, G2, 0.0);
-    for (let k = 0; k < 4; k += 1) {
-      guitarNote(L, t0 + BEAT * 3 + k * (BEAT / 4), 0.09, k === 3 ? B2 : E2, 0.1, true);
-      guitarNote(R, t0 + BEAT * 3 + k * (BEAT / 4) + 0.008, 0.09, k === 3 ? B2 : E2, 0.09, true);
+function strumBar(bar, chord, palm, gain, bright) {
+  const c = CHORDS[chord];
+  if (palm) {
+    for (let i = 0; i < 8; i += 1) {
+      const t = barT(bar) + i * EIGHTH;
+      guitarChord(t, EIGHTH * 0.82, c.gtr, gain, true, bright);
     }
   } else {
-    chug(b, E2, 0.13);
+    guitarChord(barT(bar), BAR * 0.86, c.gtr, gain, false, bright);
+    guitarChord(barT(bar) + BEAT * 2.5, BEAT * 1.2, c.gtr, gain * 0.85, false, bright);
   }
-  bassNote(t0, BEAT * 1.6, E2 - 12, 0.5);
-  bassNote(t0 + BEAT * 2, BEAT * 1.6, E2 - 12, 0.45);
-  bassNote(t0 + BEAT * 3.5, BEAT * 0.5, G2 - 12, 0.4);
 }
 
-/* ---- chorus 10-17 ---- */
-const chorusRoots = [E2, C3, G2, D3];
-for (let b = 10; b < 18; b += 1) {
-  const t0 = barStart(b);
-  const root = chorusRoots[(b - 10) % 4];
-  crash(t0, b === 10 ? 0.34 : 0.12);
-  kick(t0, 0.8);
-  kick(t0 + BEAT * 2, 0.7);
-  kick(t0 + BEAT * 2.75, 0.5);
-  snare(t0 + BEAT * 1, 0.7);
-  snare(t0 + BEAT * 3, 0.74);
-  for (let s = 0; s < 8; s += 1) hat(t0 + s * STEP * 2, s % 2 ? 0.12 : 0.22, false);
+function pianoBar(bar, chord, style) {
+  const c = CHORDS[chord];
+  const t0 = barT(bar);
+  const notes = c.piano;
 
-  openChord(b, root, 0.1);
-  chug(b, root + 12, 0.05);
+  if (style === "intro") {
+    const pattern = [0, 2, 1, 3, 2, 1, 3, 2];
+    for (let i = 0; i < 8; i += 1) {
+      pianoNote(t0 + i * EIGHTH, EIGHTH * 1.1, notes[pattern[i]], 0.24, (i % 2 ? 0.12 : -0.1));
+    }
+  } else if (style === "verse") {
+    pianoNote(t0, BEAT * 0.9, notes[0], 0.27, -0.08);
+    pianoNote(t0, BEAT * 0.9, notes[2], 0.23, 0.06);
+    pianoNote(t0 + BEAT * 2, BEAT * 0.9, notes[1], 0.25, -0.04);
+    pianoNote(t0 + BEAT * 2, BEAT * 0.9, notes[3], 0.21, 0.1);
+    pianoNote(t0 + BEAT * 3.5, BEAT * 0.5, notes[2], 0.16, 0);
+  } else if (style === "chorus") {
+    for (const n of [notes[0], notes[1], notes[2], notes[3]]) {
+      pianoNote(t0, BAR * 0.92, n, 0.23, (n - 58) / 60);
+      pianoNote(t0, BAR * 0.9, n + 12, 0.13, (n - 58) / 50);
+    }
+    pianoNote(t0 + BEAT * 2, BEAT * 0.8, notes[3], 0.21, 0.08);
+    pianoNote(t0 + BEAT * 3, BEAT * 0.6, notes[2], 0.17, -0.06);
+  } else if (style === "bridge") {
+    const pattern = [0, 1, 2, 3, 2, 1, 2, 3];
+    for (let i = 0; i < 8; i += 1) {
+      pianoNote(t0 + i * EIGHTH, EIGHTH * 1.4, notes[pattern[i]], 0.23, (i % 2 ? 0.14 : -0.12));
+    }
+  } else if (style === "outro") {
+    for (const n of notes) pianoNote(t0, BAR * 1.1, n, 0.22, (n - 58) / 70);
+  }
+}
 
-  bassNote(t0, BEAT * 1.9, root - 12, 0.55);
-  bassNote(t0 + BEAT * 2, BEAT * 1.4, root - 12, 0.5);
-  bassNote(t0 + BEAT * 3.5, BEAT * 0.5, root - 5, 0.42);
+function bassBar(bar, chord, style) {
+  const c = CHORDS[chord];
+  const t0 = barT(bar);
+  if (style === "intro") {
+    bassNote(t0, BAR * 0.95, c.bass, 0.3);
+    return;
+  }
+  for (let i = 0; i < 8; i += 1) {
+    const off = i === 7 ? 7 : 0;
+    bassNote(t0 + i * EIGHTH, EIGHTH * 0.8, c.bass + off, 0.38 + (i % 2 ? 0 : 0.05));
+  }
+  if (style === "chorus" && bar % 2 === 1) {
+    bassNote(t0 + BEAT * 3.5, BEAT * 0.45, c.bass + 12, 0.3);
+  }
+}
 
-  /* hook */
-  const hook = [
-    [E2 + 24, 0, 1],
-    [G2 + 24, 1, 1],
-    [A2 + 24, 2, 1],
-    [B2 + 24, 3, 1]
+function leadBar(bar, notes, gain) {
+  const t0 = barT(bar);
+  for (const [beat, len, note] of notes) {
+    leadNote(t0 + beat * BEAT, len * BEAT, note, gain, len > 0.75);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* reverb                                                              */
+/* ------------------------------------------------------------------ */
+
+function reverb(input, wetL, wetR) {
+  const combs = [
+    { d: 1487, g: 0.78 },
+    { d: 1663, g: 0.76 },
+    { d: 1811, g: 0.74 },
+    { d: 1933, g: 0.72 }
   ];
-  if (b % 4 === 0) {
-    hook.forEach(([n, beat, dur]) => leadNote(t0 + beat * BEAT, dur * BEAT * 0.9, n, 0.2));
-  } else if (b % 4 === 1) {
-    leadNote(t0 + 0.5 * BEAT, BEAT, A2 + 24, 0.2);
-    leadNote(t0 + 1.5 * BEAT, BEAT, G2 + 24, 0.2);
-    leadNote(t0 + 2.5 * BEAT, BEAT * 1.2, E2 + 24, 0.2);
-  } else if (b % 4 === 2) {
-    leadNote(t0 + 0 * BEAT, BEAT, D3 + 24, 0.2);
-    leadNote(t0 + 1 * BEAT, BEAT, E2 + 24, 0.2);
-    leadNote(t0 + 2 * BEAT, BEAT * 1.6, G2 + 24, 0.2);
+  const outL = new Float32Array(N);
+  const outR = new Float32Array(N);
+
+  for (let c = 0; c < combs.length; c += 1) {
+    const d = combs[c].d;
+    const g = combs[c].g;
+    const buf = new Float32Array(d);
+    let idx = 0;
+    let damp = 0;
+    for (let i = 0; i < N; i += 1) {
+      const y = buf[idx];
+      damp = y * 0.72 + damp * 0.28;
+      buf[idx] = input[i] * 0.22 + damp * g;
+      idx += 1;
+      if (idx >= d) idx = 0;
+      outL[i] += y * (c % 2 ? 0.9 : 1);
+      outR[i] += y * (c % 2 ? 1 : 0.9);
+    }
+  }
+
+  /* two allpass stages to blur the comb pattern */
+  for (const a of [{ d: 241, g: 0.5 }, { d: 97, g: 0.5 }]) {
+    const d = a.d;
+    const g = a.g;
+    const bl = new Float32Array(d);
+    const br = new Float32Array(d);
+    let il = 0;
+    let ir = 0;
+    for (let i = 0; i < N; i += 1) {
+      const yl = bl[il];
+      const yr = br[ir];
+      bl[il] = outL[i] + yl * g;
+      br[ir] = outR[i] + yr * g;
+      il += 1;
+      ir += 1;
+      if (il >= d) il = 0;
+      if (ir >= d) ir = 0;
+      outL[i] = yl - outL[i] * g;
+      outR[i] = yr - outR[i] * g;
+    }
+  }
+
+  for (let i = 0; i < N; i += 1) {
+    L[i] += outL[i] * wetL;
+    R[i] += outR[i] * wetR;
   }
 }
 
-/* ---- bridge 18-21: half time ---- */
-for (let b = 18; b < 22; b += 1) {
-  const t0 = barStart(b);
-  const root = b % 2 ? C3 : D3;
-  kick(t0, 0.7);
-  snare(t0 + BEAT * 2, 0.62);
-  for (let s = 0; s < 8; s += 1) hat(t0 + s * STEP * 2, s % 2 ? 0.08 : 0.14, false);
-  openChord(b, root, 0.09);
-  bassNote(t0, BAR * 0.95, root - 12, 0.5);
-  leadNote(t0 + BEAT * 1, BEAT * 1.4, root + 12, 0.16);
-  leadNote(t0 + BEAT * 2.5, BEAT * 1.2, root + 19, 0.14);
-}
+/* ------------------------------------------------------------------ */
+/* arrangement                                                         */
+/* ------------------------------------------------------------------ */
 
-/* ---- final chorus 22-33 ---- */
-for (let b = 22; b < 34; b += 1) {
-  const t0 = barStart(b);
-  const root = chorusRoots[(b - 22) % 4];
-  crash(t0, b === 22 ? 0.36 : 0.1);
-  kick(t0, 0.82);
-  kick(t0 + BEAT * 2, 0.72);
-  kick(t0 + BEAT * 2.75, 0.52);
-  snare(t0 + BEAT * 1, 0.72);
-  snare(t0 + BEAT * 3, 0.76);
-  for (let s = 0; s < 8; s += 1) hat(t0 + s * STEP * 2, s % 2 ? 0.12 : 0.22, false);
-  openChord(b, root, 0.11);
-  chug(b, root + 12, 0.06);
-  bassNote(t0, BEAT * 1.9, root - 12, 0.58);
-  bassNote(t0 + BEAT * 2, BEAT * 1.4, root - 12, 0.52);
-  bassNote(t0 + BEAT * 3.5, BEAT * 0.5, root - 5, 0.44);
-  if (b % 2 === 0) {
-    leadNote(t0 + 0.0 * BEAT, BEAT * 0.9, E2 + 24, 0.22);
-    leadNote(t0 + 1.0 * BEAT, BEAT * 0.9, G2 + 24, 0.22);
-    leadNote(t0 + 2.0 * BEAT, BEAT * 0.9, B2 + 24, 0.22);
-    leadNote(t0 + 3.0 * BEAT, BEAT * 0.9, D3 + 24, 0.22);
+/* intro: 0-3 */
+for (let b = 0; b < 4; b += 1) {
+  const chord = PROG[b % 4];
+  pianoBar(b, chord, "intro");
+  bassBar(b, chord, "intro");
+  if (b < 2) {
+    for (let i = 0; i < 4; i += 1) {
+      cleanArp(barT(b) + i * BEAT, BEAT * 0.9, CHORDS[chord].piano[i % 4] + 12, 0.13, i % 2 ? 0.16 : -0.16);
+    }
   } else {
-    leadNote(t0 + 0.5 * BEAT, BEAT * 1.4, A2 + 24, 0.22);
-    leadNote(t0 + 2.0 * BEAT, BEAT * 1.4, G2 + 24, 0.2);
+    strumBar(b, chord, false, 0.15, true);
+  }
+  barDrums(b, b < 2 ? "intro" : "intro", false);
+}
+
+/* the piano states the theme before the band comes in */
+const introTheme = [
+  [[0, 1.8, 76], [2, 1, 71], [3, 0.9, 68]],
+  [[0, 1.8, 75], [2, 1, 71], [3, 0.9, 66]],
+  [[0, 1.8, 73], [2, 1, 68], [3, 0.9, 64]],
+  [[0, 2.8, 69], [3, 1, 73]]
+];
+for (let b = 0; b < 4; b += 1) {
+  const t0 = barT(b);
+  for (const [beat, len, note] of introTheme[b]) {
+    pianoNote(t0 + beat * BEAT, len * BEAT, note, 0.2, 0.04);
   }
 }
 
-/* ---- outro 34-39 ---- */
-for (let b = 34; b < 39; b += 1) {
-  const t0 = barStart(b);
-  kick(t0, 0.68);
-  snare(t0 + BEAT * 2, 0.6);
-  for (let s = 0; s < 8; s += 1) hat(t0 + s * STEP * 2, s % 2 ? 0.1 : 0.17, false);
-  chug(b, E2, 0.11 - (b - 34) * 0.015);
-  bassNote(t0, BAR * 0.9, E2 - 12, 0.42 - (b - 34) * 0.06);
+/* verse 1: 4-11 */
+for (let b = 4; b < 12; b += 1) {
+  const chord = PROG[(b - 4) % 4];
+  bassBar(b, chord, "verse");
+  strumBar(b, chord, true, 0.2, false);
+  pianoBar(b, chord, "verse");
+  barDrums(b, "verse", b === 11);
+  if (b === 4) crash(barT(b), 0.1);
 }
-crash(barStart(39), 0.4);
-openChord(39, E2, 0.1);
-bassNote(barStart(39), BAR * 1.2, E2 - 12, 0.4);
 
-/* ---------- master ---------- */
+/* verse lead touches */
+leadBar(6, [[0, 1.4, 61], [2.5, 1.0, 68]], 0.1);
+leadBar(10, [[0, 1.2, 61], [2, 0.9, 68]], 0.1);
 
+/* pre-chorus: 12-15 */
+for (let b = 12; b < 16; b += 1) {
+  const chord = b < 14 ? "Cm" : b === 14 ? "A" : "B";
+  bassBar(b, chord, "chorus");
+  if (b < 14) {
+    strumBar(b, chord, true, 0.24, false);
+    pianoBar(b, chord, "verse");
+  } else {
+    strumBar(b, chord, false, 0.22, true);
+    pianoBar(b, chord, "chorus");
+  }
+  barDrums(b, "verse", b === 15);
+  if (b === 14) crash(barT(b), 0.14);
+}
+
+/* chorus 1: 16-23 */
+/* melody written against each chord, not transposed from E */
+const chorusHookA = [
+  [[0, 1.5, 76], [1.5, 0.5, 71], [2, 1, 68], [3, 0.8, 71]],
+  [[0, 1.5, 75], [1.5, 0.5, 71], [2, 1, 66], [3, 0.9, 71]],
+  [[0, 1, 73], [1, 1, 76], [2, 0.5, 73], [2.5, 0.5, 71], [3, 1, 68]],
+  [[0, 2, 69], [2, 0.5, 73], [2.5, 0.5, 76], [3, 1, 73]]
+];
+const chorusHookB = [
+  [[0, 1.5, 76], [1.5, 0.5, 71], [2, 1, 68], [3, 0.75, 73]],
+  [[0, 1.5, 75], [1.5, 0.5, 71], [2, 1, 66], [3, 0.9, 71]],
+  [[0, 1, 73], [1, 1, 76], [2, 0.5, 68], [2.5, 0.5, 71], [3, 1, 73]],
+  [[0, 1.8, 69], [2, 1, 73], [3, 1, 76]]
+];
+
+for (let b = 16; b < 24; b += 1) {
+  const chord = PROG[(b - 16) % 4];
+  bassBar(b, chord, "chorus");
+  strumBar(b, chord, false, 0.24, true);
+  pianoBar(b, chord, "chorus");
+  barDrums(b, "chorus", b === 23);
+  const hook = (b - 16) % 8 < 4 ? chorusHookA[(b - 16) % 4] : chorusHookB[(b - 16) % 4];
+  leadBar(b, hook, 0.16);
+}
+
+/* verse 2: 24-31 */
+for (let b = 24; b < 32; b += 1) {
+  const chord = PROG[(b - 24) % 4];
+  bassBar(b, chord, "verse");
+  strumBar(b, chord, true, 0.21, false);
+  pianoBar(b, chord, "verse");
+  barDrums(b, "verse", b === 31);
+  if (b === 24) crash(barT(b), 0.09);
+}
+leadBar(26, [[0, 1.2, 61], [2, 1, 64]], 0.1);
+leadBar(30, [[0, 1.5, 68], [2, 0.8, 64]], 0.1);
+
+/* chorus 2: 32-39 */
+for (let b = 32; b < 40; b += 1) {
+  const chord = PROG[(b - 32) % 4];
+  bassBar(b, chord, "chorus");
+  strumBar(b, chord, false, 0.25, true);
+  pianoBar(b, chord, "chorus");
+  barDrums(b, "chorus", b === 39);
+  const hook = (b - 32) % 4;
+  leadBar(b, hook < 2 ? chorusHookB[hook] : chorusHookA[hook], 0.16);
+}
+
+/* bridge: 40-43 */
+const bridgeProg = ["Cm", "A", "E", "B"];
+for (let b = 40; b < 44; b += 1) {
+  const chord = bridgeProg[b - 40];
+  pianoBar(b, chord, "bridge");
+  bassBar(b, chord, "intro");
+  barDrums(b, "bridge", false);
+  guitarChord(barT(b), BAR * 0.95, CHORDS[chord].gtr + 12, 0.12, false, false);
+  for (let i = 0; i < 4; i += 1) {
+    cleanArp(barT(b) + i * BEAT, BEAT * 1.1, CHORDS[chord].piano[i % 4] + 12, 0.1, i % 2 ? 0.14 : -0.14);
+  }
+}
+leadBar(41, [[0, 1.5, 69], [2, 1, 73], [3, 0.8, 76]], 0.13);
+leadBar(42, [[0, 2, 76], [2.5, 1.2, 71]], 0.13);
+leadBar(43, [[0, 1, 75], [1, 1, 71], [2, 1, 66], [3, 1, 71]], 0.13);
+barDrums(43, "bridge", true);
+
+/* final chorus: 44-51 */
+for (let b = 44; b < 52; b += 1) {
+  const chord = PROG[(b - 44) % 4];
+  bassBar(b, chord, "chorus");
+  strumBar(b, chord, false, 0.26, true);
+  pianoBar(b, chord, "chorus");
+  barDrums(b, "chorus", b === 51);
+  const hook = (b - 44) % 4;
+  const hookNotes = hook < 2 ? chorusHookA[hook] : chorusHookB[hook];
+  leadBar(b, hookNotes, 0.17);
+  for (const [beat, len, off] of hookNotes) {
+    pianoNote(barT(b) + beat * BEAT, len * BEAT * 1.2, off - 12, 0.075, 0.06);
+  }
+  if (b >= 48) {
+    const c = CHORDS[chord];
+    leadNote(barT(b) + BEAT * 2.5, BEAT * 0.9, c.lead + (hook % 2 ? 7 : 12), 0.09, false);
+  }
+}
+
+/* outro: 52-55 */
+for (let b = 52; b < 55; b += 1) {
+  const chord = b === 54 ? "A" : "E";
+  pianoBar(b, chord, "outro");
+  bassBar(b, chord, "intro");
+  barDrums(b, "bridge", false);
+  guitarChord(barT(b), BAR * 0.95, CHORDS[chord].gtr, 0.15, false, false);
+}
+pianoBar(55, "E", "outro");
+bassNote(barT(55), BAR * 1.5, CHORDS.E.bass, 0.34);
+guitarChord(barT(55), BAR * 1.6, CHORDS.E.gtr, 0.2, false, false);
+crash(barT(55), 0.3);
+kick(barT(55), 0.7);
+snare(barT(55), 0.45);
+for (const n of [52, 56, 59, 64, 68, 71, 76]) {
+  pianoNote(barT(55) + 0.02 * (n % 5), BAR * 2.2, n, 0.16, (n - 58) / 60);
+}
+
+/* ------------------------------------------------------------------ */
+/* mix                                                                 */
+/* ------------------------------------------------------------------ */
+
+reverb(SEND, 0.34, 0.36);
+
+/* gentle top and bottom trim */
+biquad(L, "hp", 30, 0.7);
+biquad(R, "hp", 30, 0.7);
+biquad(L, "lp", 15500, 0.7);
+biquad(R, "lp", 15500, 0.7);
+
+/* fade in and a long natural tail */
+const fadeIn = 0.04;
+const fadeOut = 2.0;
 let peak = 0;
 for (let i = 0; i < N; i += 1) {
   const t = i / SR;
-  /* fade the last 1.3s */
-  const fadeStart = total - 1.3;
-  const g = t > fadeStart ? Math.max(0, 1 - (t - fadeStart) / 1.3) : 1;
-  L[i] = Math.tanh(L[i] * 0.85) * g;
-  R[i] = Math.tanh(R[i] * 0.85) * g;
+  let g = 1;
+  if (t < fadeIn) g = t / fadeIn;
+  const from = TOTAL - fadeOut;
+  if (t > from) g *= Math.max(0, 1 - (t - from) / fadeOut);
+  L[i] *= g;
+  R[i] *= g;
   peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
 }
 
-const norm = 0.89 / (peak || 1);
+const drive = 1.15;
+const norm = 0.92 / (peak || 1);
 let sumSq = 0;
 for (let i = 0; i < N; i += 1) {
-  L[i] *= norm;
-  R[i] *= norm;
-  sumSq += L[i] * L[i];
+  L[i] = Math.tanh(L[i] * norm * drive) / Math.tanh(drive);
+  R[i] = Math.tanh(R[i] * norm * drive) / Math.tanh(drive);
+  sumSq += (L[i] * L[i] + R[i] * R[i]) / 2;
 }
 const rms = Math.sqrt(sumSq / N);
-console.log("seconds:", total.toFixed(2), "peak in:", peak.toFixed(3), "rms out:", rms.toFixed(4));
+console.log("seconds:", TOTAL.toFixed(2), "peak:", peak.toFixed(3), "rms:", rms.toFixed(4));
 
-/* ---------- wav ---------- */
+/* ------------------------------------------------------------------ */
+/* wav                                                                 */
+/* ------------------------------------------------------------------ */
 
 const bytes = 44 + N * 4;
 const buf = Buffer.alloc(bytes);
