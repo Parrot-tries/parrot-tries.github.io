@@ -135,13 +135,14 @@ Append `?lean=1` to the URL to test the lean path on any device.
 ## Song
 
 The bottom-right mini player plays "Side Street", an original rock
-instrumental written for this page: palm-muted E minor verse, two choruses and
-a half-time bridge at 168 BPM. Every part is synthesised sample by sample in
-`tools/make-track.js` — guitars, bass and drums, no samples and no borrowed
-recording. The Lyrics button extends it into the full panel, where the notes
-and a 0.50× to 1.50× playback-speed slider live.
+instrumental written for this page: 148 BPM in E, with a piano intro, palm-muted
+verse, pre-chorus, two choruses, a half-time bridge and a last chord left
+ringing. Two electric guitars, bass, drum kit and piano — every part
+synthesised sample by sample in `tools/make-track.js`, with no samples and no
+borrowed recording. The Lyrics button extends it into the full panel, where the
+notes and a 0.50× to 1.50× playback-speed slider live.
 
-Audio is served as MP3 (1.4 MB, 59 seconds) with `preload="none"`.
+Audio is served as MP3 (2.2 MB, 93 seconds) with `preload="none"`.
 
 ## Demo pages
 
