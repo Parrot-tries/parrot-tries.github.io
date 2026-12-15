@@ -1,5 +1,5 @@
 /* =================================================================
-   Sugat Bhattarai â€” portfolio
+   Sugat Bhattarai — portfolio
    One page. Dark, editorial, hairline grid, warm orange accent.
    Everything is driven by variables so a change here changes all.
    ================================================================= */
@@ -1977,7 +1977,7 @@ textarea {
 }
 
 .work-link::after {
-  content: "â†—";
+  content: "↗";
   font-size: 0.8rem;
   transition: transform 0.3s var(--ease);
 }
@@ -2057,10 +2057,22 @@ textarea {
 
 .stack-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
   background: var(--line);
   border: 1px solid var(--line);
+}
+
+@media (max-width: 1040px) {
+  .stack-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .stack-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .stack-card {
@@ -2132,8 +2144,110 @@ textarea {
 }
 
 .stack-items li + li::before {
-  content: "Â· ";
+  content: "· ";
   color: #46423c;
+}
+
+/* ---------- logo strip ---------- */
+
+.logo-strip {
+  position: relative;
+  margin-top: clamp(28px, 4vw, 46px);
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.logo-strip-track {
+  display: flex;
+  width: max-content;
+  animation: logo-pass 46s linear infinite;
+}
+
+.logo-strip:hover .logo-strip-track {
+  animation-play-state: paused;
+}
+
+.logo-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 10px;
+}
+
+.logo-tile {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.018);
+  white-space: nowrap;
+  transition: border-color 0.3s ease, background 0.3s ease, transform 0.35s var(--ease);
+}
+
+.logo-tile svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  fill: var(--mark, var(--paper));
+  transition: transform 0.35s var(--ease);
+}
+
+.logo-tile span {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color 0.3s ease;
+}
+
+.logo-tile:hover {
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.045);
+  transform: translateY(-2px);
+}
+
+.logo-tile:hover span {
+  color: var(--paper);
+}
+
+.logo-tile:hover svg {
+  transform: rotate(-8deg) scale(1.12);
+}
+
+@keyframes logo-pass {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-strip {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .logo-strip-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
+
+  .logo-row {
+    flex-wrap: wrap;
+  }
+
+  .logo-row + .logo-row {
+    display: none;
+  }
 }
 
 /* ---------- map / globe ---------- */
@@ -2681,7 +2795,7 @@ textarea {
 }
 
 .contact-links .contact-row .label::after {
-  content: " Â· copy";
+  content: " · copy";
   color: var(--muted);
   letter-spacing: 0.1em;
 }
@@ -2822,8 +2936,14 @@ textarea {
 
 .js .reveal {
   opacity: 0;
-  transform: translateY(16px);
+  transform: translate3d(0, 18px, 0);
   transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+}
+
+/* Section heads get a little more travel than body copy, so the page
+   opens a chapter before the text settles in. */
+.js .section-head.reveal {
+  transform: translate3d(0, 34px, 0);
 }
 
 .js .reveal.is-in {
@@ -2879,6 +2999,9 @@ textarea {
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    padding-right: 18px;
+    -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, #000 92%, transparent);
   }
 
   .bar-nav::-webkit-scrollbar {
@@ -2991,13 +3114,8 @@ textarea {
 /* ---------- full screen pages ---------- */
 
 @media (min-width: 720px) {
-  html {
-    scroll-snap-type: y proximity;
-  }
-
   .hero,
   .section {
-    scroll-snap-align: start;
     min-height: 100svh;
   }
 
@@ -3026,12 +3144,6 @@ textarea {
     display: flex;
     align-items: center;
     padding-block: clamp(84px, 10vh, 122px);
-  }
-}
-
-@media (min-width: 720px) and (prefers-reduced-motion: reduce) {
-  html {
-    scroll-snap-type: none;
   }
 }
 
@@ -3175,14 +3287,6 @@ textarea {
   font-size: 0.75rem;
   line-height: 1.5;
   text-align: center;
-}
-
-/* ---------- keep long sections flowing ---------- */
-
-@media (min-width: 720px) {
-  html {
-    scroll-snap-type: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3405,7 +3509,7 @@ textarea {
 }
 
 .hire-roles li::before {
-  content: "â†’";
+  content: "→";
   color: var(--pop);
   font-size: 0.85rem;
   line-height: 1;
@@ -3655,15 +3759,12 @@ textarea {
 
 @media (min-width: 720px) {
   html.is-deck {
-    scroll-snap-type: y proximity;
     scroll-padding-top: 84px;
   }
 
   html.is-deck .hero,
   html.is-deck .section,
   html.is-deck .hire {
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
     scroll-margin-top: 0;
     min-height: 100svh;
   }
@@ -3743,59 +3844,61 @@ textarea {
   outline-offset: 3px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html.is-deck {
-    scroll-snap-type: none;
-  }
-}
-/* ---------- deck: each slide arrives with its content ---------- */
-
-@keyframes deck-in-down {
-  from {
-    opacity: 0;
-    transform: translateY(64px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes deck-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(-48px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (min-width: 720px) {
-  html.is-deck.is-deck-ready .hero.is-slide > .shell,
-  html.is-deck.is-deck-ready .section.is-slide > .shell,
-  html.is-deck.is-deck-ready .hire.is-slide > .shell {
-    animation: deck-in-down 0.82s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  html.is-deck.is-deck-ready[data-deck-dir="up"] .hero.is-slide > .shell,
-  html.is-deck.is-deck-ready[data-deck-dir="up"] .section.is-slide > .shell,
-  html.is-deck.is-deck-ready[data-deck-dir="up"] .hire.is-slide > .shell {
-    animation-name: deck-in-up;
-  }
-}
-
 @media (min-width: 720px) and (max-width: 899px) {
   .deck-name {
     display: none;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html.is-deck .hero.is-slide > .shell,
-  html.is-deck .section.is-slide > .shell,
-  html.is-deck .hire.is-slide > .shell {
-    animation: none;
+/* ---------- slow motion: headlines drift, content arrives ---------- */
+
+@keyframes deck-title {
+  from {
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    transform: translate3d(0, -22px, 0);
+  }
+}
+
+@keyframes hero-leave {
+  to {
+    transform: translate3d(0, -56px, 0);
+    opacity: 0.35;
+  }
+}
+
+@keyframes rail-in {
+  from {
+    opacity: 0;
+    transform: translate(12px, -50%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deck-rail {
+    animation: rail-in 0.9s 0.25s var(--ease) both;
+  }
+
+  /* Scroll-linked, so the drift is smooth under the finger instead of
+     restarting when a section crosses an observer line. */
+  @supports (animation-timeline: view()) {
+    @media (min-width: 720px) {
+      html.is-deck .section-title {
+        animation: deck-title linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 100%;
+      }
+
+      html.is-deck .hero-name {
+        animation: hero-leave linear both;
+        animation-timeline: view();
+        animation-range: exit 0% exit 100%;
+      }
+    }
   }
 }
