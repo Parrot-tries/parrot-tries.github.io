@@ -3,13 +3,49 @@
 One page, dark and editorial. No framework, no build step. Plain HTML, CSS and
 JavaScript, plus one Worker for the guestbook and one for the map data.
 
-Live: https://parrot-tries.github.io/
-Short link: https://is.gd/sugat
+Live: https://sugat.me/
+Mirror: https://parrot-tries.github.io/ (GitHub Pages)
+Short links: https://is.gd/sugat (hops through the old Freebuff host, which now 301s to sugat.me) and https://is.gd/sugatbhattarai (direct) — both land on the portfolio.
 
-GitHub Pages serves the files. The guestbook API still runs on the Freebuff
-Worker and the Pages client calls it cross-origin, so `worker.js` allows
-`https://parrot-tries.github.io` and answers `OPTIONS`. `is.gd/sugat` points at
-the old Freebuff address, which now answers with a 301 to the Pages URL.
+GitHub Pages serves the files at `https://sugat.me/` (apex domain in `CNAME`).
+The guestbook API still runs on the Freebuff Worker and the Pages client calls
+it cross-origin, so `worker.js` allows `https://sugat.me`,
+`https://www.sugat.me`, `https://parrot-tries.github.io` and its own host, and
+answers `OPTIONS`.
+
+## Domain and DNS
+
+`sugat.me` is the primary origin; `CNAME` holds the apex domain for GitHub
+Pages. At the DNS host (Cloudflare currently answers for the domain), keep the
+existing MX and TXT records (email forwarding and site verification) and replace
+the Vercel A / www CNAME records with:
+
+- `A` `@` -> `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+- `AAAA` `@` -> `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
+- `CNAME` `www` -> `parrot-tries.github.io`
+
+Leave those records DNS-only (orange cloud off) so GitHub Pages can issue its
+certificate, then turn on Enforce HTTPS in the repository's Pages settings.
+`guestbook.js` and `moderate.html` send API calls to the Freebuff Worker from
+both `github.io` and `sugat.me`, so the wall and moderation keep working on
+either host once `worker.js` is republished. The live Worker enforces an origin
+allow-list, so redeploy it (new `ALLOWED_ORIGINS` and `PAGES`) in the same
+window as the DNS switch; the old Worker only answers `parrot-tries.github.io`.
+Until DNS points at GitHub Pages, leave the Pages custom domain alone so the
+`github.io` mirror does not redirect into the old Vercel site.
+
+## Fonts
+
+Two Instrument Serif faces ship from `fonts/` and are preloaded. Body text and
+the mono labels use the system stacks, so no third-party font request leaves the
+page and the type still holds.
+
+## Receipts
+
+The band under the hero reads its own numbers from the browser: bytes
+transferred, requests, dependencies and largest paint. `The full ledger` opens
+a table built from the same Performance entries, so the figures cannot go stale
+and are not typed by hand.
 
 ## Files
 
@@ -28,6 +64,8 @@ moderate.html         private page to approve, hide or delete notes
 data/countries.json   country borders, cut from Natural Earth (public domain)
 data/kathmandu-climate.json  30-year monthly rain and heat extract, 1991-2020
 audio/                the song in the mini player
+images/               real captures of the live demos, used as work covers (lazy loaded)
+fonts/                Instrument Serif woff2 faces, preloaded; body and mono use system stacks
 demos/weather.html    live weather demo (Open-Meteo)
 demos/monsoon.html    30-year Kathmandu climate ledger
 demos/air.html        live CAMS air-quality page
@@ -36,6 +74,7 @@ demos/game-stats.html sample round log demo
 favicon.svg
 apple-touch-icon.png
 og.png                share card
+CNAME                 sugat.me apex domain for GitHub Pages
 ```
 
 There is no `public/` folder and no `site-manifest.json`. Run the site from this
@@ -93,6 +132,24 @@ interception: one wheel tick moves the page by the wheel amount, so a section
 stays where it is until the reader is done with it. The work list and every
 other long block can be read top to bottom without the page taking over.
 
+From 1024px wide, with motion allowed, the work section becomes a scroll-driven
+deck: the stage pins to the viewport and native vertical scroll slides the six
+cases sideways, one per screen, easing each move through a smoothstep blend so
+motion settles into a slide without stopping. Inside each slide the parts move
+at different rates: the copy and cover drift apart over a giant ghost index,
+each title word lifts out of its own mask on its own beat, the cover bar drops
+in, and the cover frame wipes open from the right while the page inside slides
+and settles from a 0.9 zoom. The index, outcome, lede, stats, rules, next note,
+problem, hard part, what-I-did list and tags cascade in one after another with
+their own offsets and spans; the same sequence runs in reverse as a slide
+leaves. The footer number rolls on a two-drum odometer, the active project name
+rolls vertically, and a polite live region announces the current project. Dots,
+arrows and ArrowLeft / ArrowRight keys jump between slides, and inactive slides
+are `inert`. The stage releases at the section's end. Below 1024px, or when
+reduced motion is requested, the six cases stay a plain vertical stack with the
+deck controls hidden. Short viewports reserve the sound dock's corner so the
+copy never sits under the player.
+
 A rail on the right marks the section in view. Clicking a rail link glides to
 the section instead of cutting to it. Section heads, paragraphs, cards and rows
 rise in as they enter the viewport, and section titles drift slightly through a
@@ -105,7 +162,10 @@ the small dot list on the left.
 
 The intro loader runs once per tab. The count fills, then the screen waits:
 holding the primary pointer (or Space / Enter) charges the ring and bursts it.
-A quick click cancels. It is removed entirely when JS is off or reduced motion
+A quick click cancels. The hold also opens the first gesture the browser needs
+for sound: the Side Street track is primed inaudible while the ring charges,
+rewound if the hold is released, and comes in from the top at the burst, with
+the player switching to Pause so it can be stopped at any time. It is removed entirely when JS is off or reduced motion
 is requested, and the page content is visible without JavaScript (`<noscript>`
 fallbacks for about, work and guestbook).
 
