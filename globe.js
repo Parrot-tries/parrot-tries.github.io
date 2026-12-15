@@ -16,6 +16,8 @@
   var pinsBox = document.getElementById("globePins");
   var zoomBtn = document.getElementById("globeZoom");
   var section = document.getElementById("map");
+  var altNum = document.getElementById("globeAltNum");
+  var altUnit = document.getElementById("globeAltUnit");
 
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var lean = window.__LEAN__ === true || document.documentElement.classList.contains("is-lean");
@@ -437,6 +439,53 @@
     }
   }
 
+  /* ---------- altitude ----------
+     The camera altitude is the inverse of the zoom, so the number falls
+     as the globe fills the frame. Scroll drives the zoom until the
+     visitor takes the globe by hand. */
+
+  var CAM_TOP = 20000;
+  var CAM_K = 2.751;
+  var autoZoom = true;
+  var altText = "";
+  var shownZoom = 1;
+
+  function altitudeFor(z) {
+    return CAM_TOP * Math.exp(-CAM_K * (Math.max(1, z) - 1));
+  }
+
+  function paintAlt(z) {
+    if (!altNum) return;
+    var km = altitudeFor(typeof z === "number" ? z : shownZoom);
+    var value = km >= 10 ? Math.round(km) : Math.max(1, Math.round(km * 1000));
+    var unit = km >= 10 ? "km" : "m";
+    var text = value.toLocaleString("en-GB");
+    if (text === altText && altUnit && altUnit.textContent === unit) return;
+    altText = text;
+    altNum.textContent = text;
+    if (altUnit) altUnit.textContent = unit;
+  }
+
+  function scrollZoom() {
+    if (!autoZoom || !section) return;
+    var vh = window.innerHeight || 1;
+    var box = section.getBoundingClientRect();
+    var centre = box.top + box.height * 0.5;
+    var p = 1 - (centre - vh * 0.45) / (vh * 0.55);
+    p = Math.max(0, Math.min(1, p));
+    var next = 1 + p * 1.7;
+    if (Math.abs(next - zoomTarget) > 0.002) {
+      zoomTarget = next;
+      wake();
+    }
+    shownZoom += (zoomTarget - shownZoom) * 0.5;
+    paintAlt(shownZoom);
+  }
+
+  function takeOver() {
+    autoZoom = false;
+  }
+
   /* ---------- turning and zooming ---------- */
 
   var lastDraw = 0;
@@ -479,6 +528,8 @@
 
     draw();
     updatePins();
+    shownZoom = zoom;
+    paintAlt(zoom);
     if (running) requestAnimationFrame(frame);
   }
 
@@ -536,6 +587,7 @@
   }
 
   canvas.addEventListener("pointerdown", function (e) {
+    takeOver();
     canvas.setPointerCapture(e.pointerId);
     onDown(e);
   });
@@ -546,9 +598,12 @@
 
   if (zoomBtn) {
     zoomBtn.addEventListener("click", function () {
+      takeOver();
       goHome(zoomTarget < 1.5);
     });
   }
+
+  window.addEventListener("scroll", scrollZoom, { passive: true });
 
   window.addEventListener("resize", resize);
 
@@ -564,6 +619,7 @@
   resize();
   draw();
   updatePins();
+  scrollZoom();
 
   function show() {
     visible = true;
