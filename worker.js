@@ -26,9 +26,14 @@ const SECURITY_HEADERS = {
   "permissions-policy": "camera=(), microphone=(), geolocation=()"
 };
 
-const PAGES = "https://parrot-tries.github.io";
+const PAGES = "https://sugat.me";
 
-const ALLOWED_ORIGINS = ["https://parrot-tries.github.io", "https://sugat-portfolio-mxyr2f.freebuff.site"];
+const ALLOWED_ORIGINS = [
+  "https://sugat.me",
+  "https://www.sugat.me",
+  "https://parrot-tries.github.io",
+  "https://sugat-portfolio-mxyr2f.freebuff.site"
+];
 
 function corsHeaders(origin) {
   const allow = ALLOWED_ORIGINS.indexOf(origin) !== -1 ? origin : ALLOWED_ORIGINS[0];
@@ -306,7 +311,7 @@ export default {
     if (url.pathname === "/robots.txt") {
       return harden(
         new Response(
-          "User-agent: *\nAllow: /\nDisallow: /moderate\nDisallow: /api/\nSitemap: " + url.origin + "/sitemap.xml\n",
+          "User-agent: *\nAllow: /\nDisallow: /moderate\nDisallow: /api/\nSitemap: " + PAGES + "/sitemap.xml\n",
           {
             headers: { "content-type": "text/plain; charset=utf-8" }
           }
@@ -315,16 +320,16 @@ export default {
     }
 
     if (url.pathname === "/sitemap.xml") {
-      const lastmod = "2026-12-14";
+      const lastmod = "2026-12-15";
       const body =
         '<?xml version="1.0" encoding="UTF-8"?>' +
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-        `<url><loc>${url.origin}/</loc><lastmod>${lastmod}</lastmod><priority>1.0</priority></url>` +
-        `<url><loc>${url.origin}/demos/weather.html</loc><lastmod>${lastmod}</lastmod><priority>0.7</priority></url>` +
-        `<url><loc>${url.origin}/demos/monsoon.html</loc><lastmod>${lastmod}</lastmod><priority>0.7</priority></url>` +
-        `<url><loc>${url.origin}/demos/air.html</loc><lastmod>${lastmod}</lastmod><priority>0.7</priority></url>` +
-        `<url><loc>${url.origin}/demos/sunline.html</loc><lastmod>${lastmod}</lastmod><priority>0.7</priority></url>` +
-        `<url><loc>${url.origin}/demos/game-stats.html</loc><lastmod>${lastmod}</lastmod><priority>0.7</priority></url>` +
+        `<url><loc>${PAGES}/</loc><lastmod>${lastmod}</lastmod><priority>1.0</priority></url>` +
+        `<url><loc>${PAGES}/demos/weather.html</loc><lastmod>${lastmod}</lastmod><priority>0.7</priority></url>` +
+        `<url><loc>${PAGES}/demos/monsoon.html</loc><lastmod>${lastmod}</lastmod><priority>0.7</priority></url>` +
+        `<url><loc>${PAGES}/demos/air.html</loc><lastmod>${lastmod}</lastmod><priority>0.7</priority></url>` +
+        `<url><loc>${PAGES}/demos/sunline.html</loc><lastmod>${lastmod}</lastmod><priority>0.7</priority></url>` +
+        `<url><loc>${PAGES}/demos/game-stats.html</loc><lastmod>${lastmod}</lastmod><priority>0.7</priority></url>` +
         "</urlset>";
       return harden(
         new Response(body, {
