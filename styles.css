@@ -3599,3 +3599,101 @@ textarea {
     font-size: 1.45rem;
   }
 }
+
+/* ---------- deck: sections as slides ---------- */
+
+@media (min-width: 900px) {
+  html.is-deck {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: 84px;
+  }
+
+  html.is-deck .hero,
+  html.is-deck .section,
+  html.is-deck .hire {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    scroll-margin-top: 0;
+    min-height: 100svh;
+  }
+
+  /* one navigation, on the right, like a deck of slides */
+  html.is-deck .pages {
+    display: none;
+  }
+}
+
+.deck-rail {
+  position: fixed;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 10px 6px;
+}
+
+.deck-link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 5px 4px;
+  text-decoration: none;
+  color: var(--muted);
+}
+
+.deck-name {
+  font-family: var(--mono);
+  font-size: 0.52rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.25s ease, transform 0.25s var(--ease), color 0.25s ease;
+}
+
+.deck-dot {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(242, 239, 232, 0.35);
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s var(--ease);
+}
+
+.deck-link:hover .deck-name,
+.deck-link:focus-visible .deck-name,
+.deck-rail.is-touched .deck-link.is-current .deck-name {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.deck-link.is-past .deck-dot {
+  background: rgba(242, 239, 232, 0.28);
+  border-color: transparent;
+}
+
+.deck-link.is-current .deck-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.35);
+}
+
+.deck-link.is-current .deck-name {
+  color: var(--paper);
+}
+
+.deck-link:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.is-deck {
+    scroll-snap-type: none;
+  }
+}
