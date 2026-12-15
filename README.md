@@ -88,17 +88,20 @@ archive and air-quality demos.
 
 ## The page
 
-On a wide screen the sections behave like slides. Each one is at least a full
-screen tall and carries a snap point at its top — proximity, not mandatory, so
-the long work list can still be read to the bottom. A rail on the right marks
-the section in view and jumps on click; the arrow keys, Page Up/Down, space and
-Home/End move slide to slide, and inside a section taller than the screen the
-first press walks down it before the next one leaves. One wheel gesture moves
-one slide, and the content of the slide that arrives rises into place.
+On a wide screen the page scrolls natively, with no snap points and no wheel
+interception: one wheel tick moves the page by the wheel amount, so a section
+stays where it is until the reader is done with it. The work list and every
+other long block can be read top to bottom without the page taking over.
 
-Below 720px, and with reduced motion, the snap, the rail and the slide entry
-animation are off; the phone keeps the plain scroll and the small dot list on
-the left.
+A rail on the right marks the section in view. Clicking a rail link glides to
+the section instead of cutting to it. Section heads, paragraphs, cards and rows
+rise in as they enter the viewport, and section titles drift slightly through a
+scroll-driven timeline where the browser supports one. The stack ends with a
+slow strip of the real tool marks (Simple Icons, CC0); the strip pauses on
+hover and becomes a plain wrapped list with reduced motion.
+
+Below 720px the rail is off; the phone keeps the plain scroll, the reveals and
+the small dot list on the left.
 
 The intro loader runs once per tab. The count fills, then the screen waits:
 holding the primary pointer (or Space / Enter) charges the ring and bursts it.
@@ -106,9 +109,10 @@ A quick click cancels. It is removed entirely when JS is off or reduced motion
 is requested, and the page content is visible without JavaScript (`<noscript>`
 fallbacks for about, work and guestbook).
 
-Section links use the View Transitions API: the current section title travels
-to the next section while the page dissolves. Browsers without it, and lean
-mode, get a plain smooth jump.
+Outside deck mode, section links use the View Transitions API: the current
+section title travels to the next section while the page dissolves. In deck
+mode the link scrolls smoothly and the rail follows the page. Browsers without
+the API, and lean mode, get the same smooth scroll.
 
 The globe loads `data/countries.json` only when the map scrolls into view,
 builds its typed arrays in `globe-worker.js` so the parse never blocks the main
