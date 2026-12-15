@@ -357,18 +357,19 @@ const SITE_CONFIG = {
   song: {
     label: "Now playing",
     title: "Side Street",
-    credit: "Built for this page: guitars, bass and drums synthesised note by note. No samples, no borrowed recording.",
-    note: "An original rock instrumental in E minor: palm-muted verse, two choruses, half-time bridge. 168 BPM, fifty-nine seconds.",
-    audio: "audio/side-street.mp3",
+    credit: "Built for this page: two guitars, bass, drums and piano, synthesised note by note. No samples, no borrowed recording.",
+    note: "An original rock instrumental in E: verse, pre-chorus, two choruses, half-time bridge. 148 BPM, one minute thirty-three.",
+    audio: "audio/side-street.mp3?v=2026-12-15d",
     lyrics: [
       [
         "No words on this one.",
-        "Just guitars, a bass walking behind them,",
+        "A piano starts it, then the guitars,",
+        "a bass walking behind them,",
         "and a drum kit that never quite sits still."
       ],
       [
-        "Verse, then a chorus you can shout over,",
-        "a bridge that drops out,",
+        "Verse, pre-chorus, a chorus you can shout over,",
+        "a bridge that drops back to piano,",
         "and a last chord left ringing."
       ]
     ]
