@@ -144,6 +144,11 @@ synthesised sample by sample in `tools/make-track.js`, with no samples and no
 borrowed recording. The Lyrics button extends it into the full panel, where the
 notes and a 0.50× to 1.50× playback-speed slider live.
 
+Grab the player by its dotted handle and drag it anywhere on screen. The spot is
+remembered per browser, the lyrics panel flips below the dock when the player is
+near the top edge, and a double-click (or Enter on the handle) puts it back in
+the bottom-right corner. Arrow keys nudge it 18px, or 48px with Shift.
+
 Audio is served as MP3 (2.2 MB, 93 seconds) with `preload="none"`.
 
 ## Demo pages
