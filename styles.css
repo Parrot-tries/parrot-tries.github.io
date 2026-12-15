@@ -3491,3 +3491,53 @@ textarea {
     backdrop-filter: none;
   }
 }
+/* ---------- grain headings ----------
+   Each word carries a noise face clipped to its own glyphs. The face
+   blooms once as the heading enters, then rests. */
+
+.grain-word {
+  position: relative;
+  display: inline-block;
+  white-space: pre;
+}
+
+.grain-word::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 120px 120px;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.is-grain .grain-word::after {
+  animation: grain-bloom 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--i, 0) * 42ms);
+}
+
+@keyframes grain-bloom {
+  0% {
+    opacity: 0;
+    background-position: 0 0;
+  }
+  20% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0.36;
+    background-position: 58px 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-grain .grain-word::after {
+    animation: none;
+    opacity: 0.3;
+  }
+}
