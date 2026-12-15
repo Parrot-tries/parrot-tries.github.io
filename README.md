@@ -93,10 +93,12 @@ screen tall and carries a snap point at its top — proximity, not mandatory, so
 the long work list can still be read to the bottom. A rail on the right marks
 the section in view and jumps on click; the arrow keys, Page Up/Down, space and
 Home/End move slide to slide, and inside a section taller than the screen the
-first press walks down it before the next one leaves.
+first press walks down it before the next one leaves. One wheel gesture moves
+one slide, and the content of the slide that arrives rises into place.
 
-Below 900px, and with reduced motion, the snap and the rail are off; the phone
-keeps the plain scroll and the small dot list on the left.
+Below 720px, and with reduced motion, the snap, the rail and the slide entry
+animation are off; the phone keeps the plain scroll and the small dot list on
+the left.
 
 The intro loader runs once per tab. The count fills, then the screen waits:
 holding the primary pointer (or Space / Enter) charges the ring and bursts it.
