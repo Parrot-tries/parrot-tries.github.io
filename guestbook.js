@@ -23,9 +23,10 @@
   var maxLen = cfg.maxLength || 140;
   var offline = false;
 
-  /* github.io is static hosting, so the wall talks to the Worker that
-     still owns the database. Everywhere else the API is same-origin. */
-  var API = /(^|\.)github\.io$/i.test(location.hostname)
+  /* GitHub Pages (github.io and the sugat.me custom domain) is static
+     hosting, so the wall talks to the Worker that still owns the
+     database. Everywhere else the API is same-origin. */
+  var API = /(^|\.)(github\.io|sugat\.me)$/i.test(location.hostname)
     ? "https://sugat-portfolio-mxyr2f.freebuff.site"
     : "";
 
