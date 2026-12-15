@@ -843,11 +843,22 @@
       };
     }
 
-    function updateFlip() {
+    function fitPanel() {
       if (!inner || !dock) return;
-      var top = dock.getBoundingClientRect().top;
-      var need = Math.min(inner.offsetHeight + 26, window.innerHeight * 0.7);
-      panel.classList.toggle("is-low", top < need);
+      var r = dock.getBoundingClientRect();
+      var gap = 10;
+      var pad = 8;
+      var above = Math.max(0, r.top - gap - pad);
+      var below = Math.max(0, window.innerHeight - r.bottom - gap - pad);
+      var natural = inner.scrollHeight || inner.offsetHeight || 0;
+      var low = above < Math.min(natural, 260) && below > above;
+      panel.classList.toggle("is-low", low);
+      if (panel.classList.contains("is-placed")) {
+        var room = low ? below : above;
+        inner.style.maxHeight = Math.round(Math.max(140, Math.min(room, 560))) + "px";
+      } else {
+        inner.style.maxHeight = "";
+      }
     }
 
     function place(x, y, save) {
@@ -856,7 +867,7 @@
       panel.classList.add("is-placed");
       panel.style.left = p.x + "px";
       panel.style.top = p.y + "px";
-      updateFlip();
+      fitPanel();
       if (save) {
         try {
           localStorage.setItem(POS_KEY, JSON.stringify(p));
@@ -868,6 +879,7 @@
       panel.classList.remove("is-placed", "is-low", "is-dragging");
       panel.style.left = "";
       panel.style.top = "";
+      if (inner) inner.style.maxHeight = "";
       try {
         localStorage.removeItem(POS_KEY);
       } catch (err) {}
@@ -929,7 +941,7 @@
 
       window.addEventListener("resize", function () {
         if (!panel.classList.contains("is-placed")) {
-          updateFlip();
+          fitPanel();
           return;
         }
         var r = dock.getBoundingClientRect();
@@ -941,7 +953,7 @@
           var saved = JSON.parse(localStorage.getItem(POS_KEY) || "null");
           if (saved && isFinite(saved.x) && isFinite(saved.y)) place(saved.x, saved.y, false);
         } catch (err) {}
-        updateFlip();
+        fitPanel();
       });
     }
 
@@ -975,7 +987,7 @@
     function setOpen(on) {
       panel.classList.toggle("is-open", on);
       syncPanel();
-      updateFlip();
+      fitPanel();
       if (on) {
         if (close) close.focus();
       } else if (tab && inner && inner.contains(document.activeElement)) {
