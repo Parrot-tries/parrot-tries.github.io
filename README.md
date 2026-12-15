@@ -127,13 +127,14 @@ Append `?lean=1` to the URL to test the lean path on any device.
 
 ## Song
 
-The bottom-right mini player plays "Amazing Grace". The Lyrics button extends
-it into the full panel, where the lyrics and a 0.50× to 1.50× playback-speed
-slider live. Words by John Newton (1772), public domain. Recording by the United
-States Marine Band, public domain:
-https://commons.wikimedia.org/wiki/File:Amazing_Grace_US_Marine_Band.ogg
+The bottom-right mini player plays "Side Street", an original rock
+instrumental written for this page: palm-muted E minor verse, two choruses and
+a half-time bridge at 168 BPM. Every part is synthesised sample by sample in
+`tools/make-track.js` — guitars, bass and drums, no samples and no borrowed
+recording. The Lyrics button extends it into the full panel, where the notes
+and a 0.50× to 1.50× playback-speed slider live.
 
-Audio is served as MP3 (2.8 MB) with `preload="none"`.
+Audio is served as MP3 (1.4 MB, 59 seconds) with `preload="none"`.
 
 ## Demo pages
 
