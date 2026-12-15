@@ -88,8 +88,15 @@ archive and air-quality demos.
 
 ## The page
 
-On a wide screen the sections flow as one long page. There is no scroll snap and
-no inner scrolling. On a phone the layout stacks.
+On a wide screen the sections behave like slides. Each one is at least a full
+screen tall and carries a snap point at its top — proximity, not mandatory, so
+the long work list can still be read to the bottom. A rail on the right marks
+the section in view and jumps on click; the arrow keys, Page Up/Down, space and
+Home/End move slide to slide, and inside a section taller than the screen the
+first press walks down it before the next one leaves.
+
+Below 900px, and with reduced motion, the snap and the rail are off; the phone
+keeps the plain scroll and the small dot list on the left.
 
 The intro loader runs once per tab. The count fills, then the screen waits:
 holding the primary pointer (or Space / Enter) charges the ring and bursts it.
