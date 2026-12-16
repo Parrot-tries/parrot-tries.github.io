@@ -688,6 +688,11 @@
       open.href = "https://discord.com/users/" + id;
       open.hidden = false;
     }
+    if (face && d.avatar) {
+      face.src = d.avatar;
+      face.hidden = false;
+      if (mono) mono.hidden = true;
+    }
 
     if (!id || !window.fetch) return;
 

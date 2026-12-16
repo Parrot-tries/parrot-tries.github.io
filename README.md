@@ -42,11 +42,13 @@ Both the dossier and the presence card are driven by `config.js`:
 
 - `person.provinces` — seven objects with `name`, `capital`, `districts`,
   `cities` (array) and the capital's `lat` / `lon`.
-- `person.discord` — `handle`, `display`, `initials` and `id`. Leave `id` empty
-  and the card is a quiet handle-and-clock card. Put the numeric Discord user
-  ID in `id` to pull live status from Lanyard (`api.lanyard.rest`, no token,
-  refreshed every 30 seconds while the tab is visible). The account must be in
-  the Lanyard server for live data to answer.
+- `person.discord` — `handle`, `display`, `initials`, `avatar` and `id`.
+  Leave `id` empty and the card is a quiet handle-and-clock card. Put the
+  numeric Discord user ID in `id` to pull live status from Lanyard
+  (`api.lanyard.rest`, no token, refreshed every 30 seconds while the tab is
+  visible). The account must be in the Lanyard server for live data to answer;
+  `avatar` is the fallback face shown until then (currently
+  `itzhermit_` / `1536744353131929731`).
 
 ## Fonts
 

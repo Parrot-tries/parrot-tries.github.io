@@ -102,17 +102,20 @@ const SITE_CONFIG = {
     socials: [
       { label: "GitHub", handle: "parrot-tries", url: "https://github.com/parrot-tries" },
       { label: "Instagram", handle: "sugatbhattar.ai", url: "https://instagram.com/sugatbhattar.ai" },
-      { label: "Discord", handle: "ItzHermit_", copy: true },
+      { label: "Discord", handle: "itzhermit_", copy: true },
       { label: "Email", handle: "sugatbhattarai15@gmail.com", url: "mailto:sugatbhattarai15@gmail.com" }
     ],
     /* The presence card reads live status from Lanyard once the numeric
        Discord user id is filled in. With id empty it stays a quiet copy
-       card: handle, local time, no invented "online" claim. */
+       card: handle, local time, no invented "online" claim. `avatar` is the
+       fallback face shown until Lanyard answers (and if it never does). */
     discord: {
-      handle: "ItzHermit_",
-      display: "Sugat",
-      initials: "SB",
-      id: "",
+      handle: "itzhermit_",
+      display: "ItzHermit_",
+      initials: "IH",
+      id: "1536744353131929731",
+      avatar:
+        "https://cdn.discordapp.com/avatars/1536744353131929731/71b30926bd2e6ac8938e7c80863eac5d.png?size=128",
       note: "Kathmandu time · UTC+5:45"
     }
   },
