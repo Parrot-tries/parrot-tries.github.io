@@ -36,6 +36,24 @@
       { label: "Dhumbarahi", lat: 27.7247, lon: 85.332 }
     ];
 
+  /* The province capitals sit on the globe as quiet dots once Nepal is
+     in frame. Hovering a row in the dossier lights one up. */
+  var provincePlaces = [];
+  var provinceFocus = -1;
+  var provinceList = (C && C.person && C.person.provinces) || [];
+  for (var pi = 0; pi < provinceList.length; pi += 1) {
+    var prov = provinceList[pi];
+    if (typeof prov.lat === "number" && typeof prov.lon === "number") {
+      provincePlaces.push({ label: prov.name, lat: prov.lat, lon: prov.lon });
+    }
+  }
+
+  document.addEventListener("globe:focus", function (event) {
+    provinceFocus =
+      event && typeof event.detail === "number" ? event.detail : -1;
+    wake();
+  });
+
   /* view */
   var lon = 84.1;
   var lat = 22;
@@ -281,12 +299,30 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    /* ocean */
+    /* ocean: glass, not paint. Low alpha so the page's stars read through. */
     var sea = ctx.createRadialGradient(cx, cy - r * 0.3, r * 0.1, cx, cy, r);
-    sea.addColorStop(0, "#141a20");
-    sea.addColorStop(0.72, "#0e1218");
-    sea.addColorStop(1, "#0a0d12");
+    sea.addColorStop(0, "rgba(22, 28, 35, 0.46)");
+    sea.addColorStop(0.72, "rgba(13, 17, 22, 0.34)");
+    sea.addColorStop(1, "rgba(8, 10, 14, 0.5)");
     ctx.fillStyle = sea;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    /* a wide sheen across the upper left, like light on a lens */
+    var sheen = ctx.createRadialGradient(
+      cx - r * 0.4,
+      cy - r * 0.45,
+      r * 0.02,
+      cx,
+      cy,
+      r * 1.02
+    );
+    sheen.addColorStop(0, "rgba(242, 239, 232, 0.075)");
+    sheen.addColorStop(0.32, "rgba(242, 239, 232, 0.015)");
+    sheen.addColorStop(0.72, "rgba(242, 239, 232, 0)");
+    sheen.addColorStop(1, "rgba(242, 239, 232, 0.04)");
+    ctx.fillStyle = sheen;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
@@ -298,7 +334,7 @@
 
     /* graticule */
     if (shapes.length) {
-      ctx.strokeStyle = "rgba(242,239,232,0.07)";
+      ctx.strokeStyle = "rgba(242,239,232,0.055)";
       ctx.lineWidth = Math.max(1, w / 1400);
       var g;
       var gstep = lean ? 6 : 4;
@@ -338,6 +374,47 @@
         }
         ctx.stroke();
       }
+
+      /* far side of the glass: same grid, fainter, under the land */
+      if (zoom < 2.4) {
+        ctx.strokeStyle = "rgba(242,239,232,0.03)";
+        for (g = -60; g <= 60; g += 30) {
+          ctx.beginPath();
+          var backFirst = true;
+          for (var blo = -180; blo <= 180; blo += gstep * 2) {
+            var bq = pinPoint({ lat: g, lon: blo }, m, cx, cy, r);
+            if (bq.z >= 0) {
+              backFirst = true;
+              continue;
+            }
+            if (backFirst) {
+              ctx.moveTo(bq.x, bq.y);
+              backFirst = false;
+            } else {
+              ctx.lineTo(bq.x, bq.y);
+            }
+          }
+          ctx.stroke();
+        }
+        for (g = -180; g < 180; g += 30) {
+          ctx.beginPath();
+          var backOn = true;
+          for (var bla = -90; bla <= 90; bla += gstep * 2) {
+            var bv = pinPoint({ lat: bla, lon: g }, m, cx, cy, r);
+            if (bv.z >= 0) {
+              backOn = true;
+              continue;
+            }
+            if (backOn) {
+              ctx.moveTo(bv.x, bv.y);
+              backOn = false;
+            } else {
+              ctx.lineTo(bv.x, bv.y);
+            }
+          }
+          ctx.stroke();
+        }
+      }
     }
 
     /* countries */
@@ -353,9 +430,13 @@
         var box = path(s.rings[k], m, cx, cy, r);
         if (box.maxX < -8 || box.minX > w + 8 || box.maxY < -8 || box.minY > h + 8) continue;
         any = true;
-        ctx.fillStyle = nepal ? "rgba(242,239,232,0.92)" : "#20252b";
+        ctx.fillStyle = nepal
+          ? "rgba(242, 239, 232, 0.82)"
+          : "rgba(34, 40, 47, 0.45)";
         ctx.fill();
-        ctx.strokeStyle = nepal ? "rgba(242,239,232,1)" : "rgba(242,239,232,0.32)";
+        ctx.strokeStyle = nepal
+          ? "rgba(242, 239, 232, 0.9)"
+          : "rgba(242, 239, 232, 0.22)";
         ctx.lineWidth = nepal ? edge * 1.6 : edge;
         ctx.stroke();
       }
@@ -363,7 +444,7 @@
         /* a soft ring so the country is easy to find */
         var c = pinPoint(NE, m, cx, cy, r);
         if (c.z > 0) {
-          ctx.strokeStyle = "rgba(242,239,232,0.45)";
+          ctx.strokeStyle = "rgba(242,239,232,0.35)";
           ctx.lineWidth = Math.max(1, w / 700);
           ctx.beginPath();
           ctx.arc(c.x, c.y, Math.max(10, baseR * DPR * 0.16), 0, Math.PI * 2);
@@ -372,20 +453,72 @@
       }
     }
 
+    /* province capitals: dark pins on the cream country */
+    if (provincePlaces.length && zoom > 1.5) {
+      var fade = Math.min(1, (zoom - 1.5) / 0.7);
+      var dotScale = Math.max(0.9, Math.min(1.5, zoom / 3.4));
+      for (var pd = 0; pd < provincePlaces.length; pd += 1) {
+        var pp = pinPoint(provincePlaces[pd], m, cx, cy, r);
+        if (pp.z <= 0.02) continue;
+        var hot = pd === provinceFocus;
+        var rad = (hot ? 4.4 : 2.5) * DPR * dotScale;
+        ctx.beginPath();
+        ctx.arc(pp.x, pp.y, rad, 0, Math.PI * 2);
+        ctx.fillStyle = hot
+          ? "rgba(10, 10, 12, 0.95)"
+          : "rgba(10, 10, 12, " + (0.5 * fade).toFixed(3) + ")";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(
+          pp.x,
+          pp.y,
+          rad + (hot ? 5 : 2.4) * DPR,
+          0,
+          Math.PI * 2
+        );
+        ctx.strokeStyle = hot
+          ? "rgba(10, 10, 12, 0.85)"
+          : "rgba(10, 10, 12, " + (0.26 * fade).toFixed(3) + ")";
+        ctx.lineWidth = Math.max(1, w / 900);
+        ctx.stroke();
+      }
+    }
+
     /* light from the top left, shade at the bottom right */
     var light = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-    light.addColorStop(0, "rgba(255,255,255,0.10)");
+    light.addColorStop(0, "rgba(255,255,255,0.055)");
     light.addColorStop(0.45, "rgba(255,255,255,0)");
-    light.addColorStop(1, "rgba(0,0,0,0.45)");
+    light.addColorStop(1, "rgba(0,0,0,0.22)");
     ctx.fillStyle = light;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    /* the glass edge: a thin bright band inside the rim */
+    var inner = ctx.createRadialGradient(cx, cy, r * 0.76, cx, cy, r);
+    inner.addColorStop(0, "rgba(242,239,232,0)");
+    inner.addColorStop(0.82, "rgba(242,239,232,0.015)");
+    inner.addColorStop(1, "rgba(242,239,232,0.09)");
+    ctx.fillStyle = inner;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
 
-    /* rim and air */
-    ctx.strokeStyle = "rgba(242,239,232,0.16)";
+    /* outer glow, then the rim itself */
+    if (!lean) {
+      var halo = ctx.createRadialGradient(cx, cy, r * 0.94, cx, cy, r * 1.10);
+      halo.addColorStop(0, "rgba(242,239,232,0)");
+      halo.addColorStop(0.45, "rgba(242,239,232,0.07)");
+      halo.addColorStop(1, "rgba(242,239,232,0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.10, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = "rgba(242,239,232,0.26)";
     ctx.lineWidth = Math.max(1, w / 800);
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -393,12 +526,12 @@
 
     var air = null;
     if (!lean) {
-      air = ctx.createRadialGradient(cx, cy, r * 0.92, cx, cy, r * 1.12);
+      air = ctx.createRadialGradient(cx, cy, r * 1.0, cx, cy, r * 1.16);
       air.addColorStop(0, "rgba(242,239,232,0.10)");
       air.addColorStop(1, "rgba(242,239,232,0)");
       ctx.fillStyle = air;
       ctx.beginPath();
-      ctx.arc(cx, cy, r * 1.12, 0, Math.PI * 2);
+      ctx.arc(cx, cy, r * 1.16, 0, Math.PI * 2);
       ctx.fill();
     }
   }
