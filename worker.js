@@ -26,14 +26,14 @@ const SECURITY_HEADERS = {
   "permissions-policy": "camera=(), microphone=(), geolocation=()"
 };
 
-/* Keep redirects on the live Pages origin until sugat.is-a.dev resolves.
-   The new domain is already on the API origin allow-list. */
+/* Keep redirects on the live Pages origin until sugat.is-a.dev (or the
+   sugat.is-a.bot mirror) resolves. Both domains are already on the API
+   origin allow-list. */
 const PAGES = "https://parrot-tries.github.io";
 
 const ALLOWED_ORIGINS = [
   "https://sugat.is-a.dev",
-  "https://sugat.me",
-  "https://www.sugat.me",
+  "https://sugat.is-a.bot",
   "https://parrot-tries.github.io",
   "https://sugat-portfolio-mxyr2f.freebuff.site"
 ];
