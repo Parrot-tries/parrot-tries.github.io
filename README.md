@@ -147,7 +147,10 @@ frame and the slot rect are read in the slide's own grid space and interpolated,
 so the image parks exactly in its slot at any viewport. Each project carries
 one accent sampled from its own demo stylesheet: the index, the rule above the
 stats, the first browser dot, the tag borders and the reel's progress ticks take
-that colour, and a soft bloom of it sits behind the folded frame. The footer
+that colour, and a soft bloom of it sits behind the folded frame. The overlay's
+scrim runs deepest under the reading block, with a bottom-left wash on top of it,
+so the capture's own lower headings fall away instead of double-exposing behind
+the meta row and title. The footer
 number rolls on a two-drum odometer, the active project name rolls vertically,
 and a polite live region announces the current project. Dots, arrows and
 ArrowLeft / ArrowRight keys jump to each project's start, so the image always
