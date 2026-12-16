@@ -34,6 +34,23 @@ window as the DNS switch; the old Worker only answers `parrot-tries.github.io`.
 Until DNS points at GitHub Pages, leave the Pages custom domain alone so the
 `github.io` mirror does not redirect into the old Vercel site.
 
+## Map and Discord
+
+The globe is a canvas with alpha, not a solid ball: the ocean, land and Nepal
+all let the star field through, with a far-side graticule and a glass rim. The
+seven province capitals sit on Nepal as small pins once the country is in
+frame; hovering or focusing a row in the dossier below lights the matching pin.
+
+Both the dossier and the presence card are driven by `config.js`:
+
+- `person.provinces` — seven objects with `name`, `capital`, `districts`,
+  `cities` (array) and the capital's `lat` / `lon`.
+- `person.discord` — `handle`, `display`, `initials` and `id`. Leave `id` empty
+  and the card is a quiet handle-and-clock card. Put the numeric Discord user
+  ID in `id` to pull live status from Lanyard (`api.lanyard.rest`, no token,
+  refreshed every 30 seconds while the tab is visible). The account must be in
+  the Lanyard server for live data to answer.
+
 ## Fonts
 
 Two Instrument Serif faces ship from `fonts/` and are preloaded. Body text and
@@ -56,7 +73,7 @@ styles.css            the design system
 app.js                reads config.js, draws sections, runs clocks and sound
 loader.js             short intro; waits for a held primary click, skipped on repeat visits and reduced motion
 stars.js              canvas star field, 30fps, paused when the tab is hidden
-globe.js              country globe; data loads only when the map is visible
+globe.js              country globe; glass fill, far-side grid, province pins; data loads only when the map is visible
 globe-worker.js       builds the globe typed arrays off the main thread
 guestbook.js          guestbook form and wall
 worker.js             serves files, runs /api/guestbook, adds headers
