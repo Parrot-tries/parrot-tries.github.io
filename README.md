@@ -244,12 +244,13 @@ playback-speed slider live. The mid-right lyric reel and its timings live under
   take to arrive), `text` and `hook` (zero-based word index that gets the
   accent and glow).
 
-The 30-second preview starts mid-chorus at "like you, somebody", so the two
-lead lines pop quickly over the burst and the remaining lines land on the sung
-line, then hold and loop with the audio. To play a licensed full copy instead,
-drop it in `audio/`, point `song.audio` at it, set `song.reel.startAt` to the
-chorus timestamp and retime `reel.lines` relative to that point. No audio is
-ripped or bundled from third-party uploads.
+The 30-second preview starts mid-chorus around “like you, somebody”, so the
+reel leads with “We were too close to the stars” and holds that line until the
+iris has fully opened on the page (about 2.9 seconds), then moves through the
+rest of the chorus and loops with the audio. To play a licensed full copy
+instead, drop it in `audio/`, point `song.audio` at it, set `song.reel.startAt`
+to the chorus timestamp and retime `reel.lines` relative to that point. No
+audio is ripped or bundled from third-party uploads.
 
 Grab the player by its dotted handle and drag it anywhere on screen. The spot is
 remembered per browser, the lyrics panel flips below the dock when the player is

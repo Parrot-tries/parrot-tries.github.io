@@ -589,7 +589,7 @@ const SITE_CONFIG = {
     credit:
       "The Neighbourhood — \u201cReflections\u201d, from Hard To Imagine The Neighbourhood Ever Changing. Official 30-second preview via Apple Music; the full track lives on the album.",
     note:
-      "The preview is primed inaudible while the opening ring charges and plays from the top at the burst. The words pop in on the right as they are sung. To use a licensed full file, point audio at it and retime reel.lines (reel.startAt is where the chorus begins).",
+      "The preview is primed inaudible while the opening ring charges and plays from the top at the burst. The words pop in on the right as the preview plays. To use a licensed full file, point audio at it and retime reel.lines (reel.startAt is where the chorus begins).",
     audio:
       "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a2/ef/23/a2ef23f1-c1c9-beea-405c-c7090446f869/mzaf_13397780695955177862.plus.aac.p.m4a",
     lyrics: [
@@ -605,28 +605,30 @@ const SITE_CONFIG = {
       ]
     ],
     /* Post-burst reel. Times are seconds into audio, minus startAt.
-       Apple's preview opens mid-chorus, so the two lead lines pop fast
-       during the flash; the rest land on the sung line. `pop` is how
-       long a line takes to arrive, `hook` is the accented word index. */
+       Apple's preview opens mid-chorus, so the reel still leads with
+       "We were too close to the stars" and holds it until the iris has
+       fully opened on the page before moving through the rest of the
+       chorus. `pop` is how long a line takes to arrive, `hook` is the
+       accented word index. */
     reel: {
       startAt: 0,
       lines: [
         { at: 0, pop: 0.72, text: "We were too close to the stars", hook: 5 },
         {
-          at: 0.95,
+          at: 2.9,
           pop: 0.9,
           text: "I never knew somebody like you, somebody",
           hook: 6
         },
-        { at: 2.05, pop: 2.3, text: "Falling just as hard", hook: 3 },
+        { at: 4.35, pop: 1.3, text: "Falling just as hard", hook: 3 },
         {
-          at: 5.3,
-          pop: 4.2,
+          at: 6.0,
+          pop: 3.8,
           text: "I'd rather lose somebody than use somebody",
           hook: 3
         },
-        { at: 10.5, pop: 4.4, text: "Maybe it's a blessing in disguise", hook: 5 },
-        { at: 16.35, pop: 1.1, text: "I see myself in you", hook: 4 },
+        { at: 10.55, pop: 4.4, text: "Maybe it's a blessing in disguise", hook: 5 },
+        { at: 16.3, pop: 1.0, text: "I see myself in you", hook: 4 },
         { at: 17.8, pop: 6.2, text: "I see my reflection in your eyes", hook: 6 }
       ]
     }
