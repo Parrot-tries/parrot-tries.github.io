@@ -43,7 +43,7 @@
   <body>
     <main class="mod">
       <div class="shell">
-        <p class="section-num">Guestbook Â· private</p>
+        <p class="section-num">Guestbook · private</p>
         <h1>Moderation</h1>
         <p class="lead">
           Notes stay hidden until you approve them. Paste your moderation key below. The key is
@@ -132,7 +132,7 @@
             return;
           }
           sessionStorage.setItem("modkey", keyEl.value.trim());
-          say("Loadingâ€¦");
+          say("Loading…");
           call({ action: "list" })
             .then(function (out) {
               if (!out.ok) {
@@ -143,7 +143,7 @@
               var a = out.body.approved || [];
               pendingEl.innerHTML = p.length ? p.map(function (n) { return card(n, true); }).join("") : '<p class="wall-empty">Nothing waiting.</p>';
               approvedEl.innerHTML = a.length ? a.map(function (n) { return card(n, false); }).join("") : '<p class="wall-empty">The wall is empty.</p>';
-              say(p.length + " waiting Â· " + a.length + " on the wall");
+              say(p.length + " waiting · " + a.length + " on the wall");
             })
             .catch(function () {
               say("The Worker did not answer.", true);
