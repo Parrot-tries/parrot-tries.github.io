@@ -4836,7 +4836,9 @@ textarea {
   /* Immersive overlay: scrim, meta row, masked title and the cue.
      The scrim and the small type are gated on --po so the capture is
      clean at rest; they rise with the first title word, then the whole
-     layer fades as the capture folds into its slot. */
+     layer fades as the capture folds into its slot. The scrim runs
+     darker than a simple vignette: it has to swallow the capture's own
+     lower headings so they do not double-expose under the overlay. */
   #work.is-work-deck .work-slide .imm-overlay {
     --po: clamp(0, calc((var(--p, 0) - 0.006) / 0.05), 1);
     display: block;
@@ -4853,14 +4855,24 @@ textarea {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      to top,
-      rgba(5, 5, 8, 0.99) 0%,
-      rgba(5, 5, 8, 0.96) 18%,
-      rgba(5, 5, 8, 0.86) 38%,
-      rgba(5, 5, 8, 0.44) 58%,
-      rgba(5, 5, 8, 0) 78%
-    );
+    background:
+      radial-gradient(
+        78% 62% at 18% 100%,
+        rgba(5, 5, 8, 0.92) 0%,
+        rgba(5, 5, 8, 0.66) 40%,
+        rgba(5, 5, 8, 0.18) 70%,
+        rgba(5, 5, 8, 0) 88%
+      ),
+      linear-gradient(
+        to top,
+        rgba(5, 5, 8, 0.995) 0%,
+        rgba(5, 5, 8, 0.985) 20%,
+        rgba(5, 5, 8, 0.95) 33%,
+        rgba(5, 5, 8, 0.82) 45%,
+        rgba(5, 5, 8, 0.5) 58%,
+        rgba(5, 5, 8, 0.16) 70%,
+        rgba(5, 5, 8, 0) 82%
+      );
     opacity: var(--po);
   }
 
