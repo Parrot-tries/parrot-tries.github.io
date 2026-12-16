@@ -1,4 +1,4 @@
-﻿/* ------------------------------------------------------------------
+/* ------------------------------------------------------------------
    Page logic: draws every section from config.js, runs the clocks,
    the scroll reveals, the cursor, the copy button and the nav state.
 ------------------------------------------------------------------ */
@@ -1415,143 +1415,6 @@
         .join("");
     }
 
-    /* ---------- post-burst lyric reel (mid-right, per-word pop) ---------- */
-
-    var reelEl = $("lyricReel");
-    var reelLines = [];
-    var reelStart = Math.max(0, Number(s.reel && s.reel.startAt) || 0);
-    var reelBuilt = false;
-    var reelLive = false;
-    var reelLineNow = -1;
-    var reelFrame = 0;
-    var reelRule = null;
-
-    function buildReel() {
-      if (!reelEl || reelBuilt) return;
-      var spec = (s.reel && s.reel.lines) || [];
-      if (!spec.length) return;
-      reelBuilt = true;
-      var html = [
-        '<span class="lr-light" aria-hidden="true"><i></i></span>',
-        '<span class="lr-rule" aria-hidden="true"><i></i></span>'
-      ];
-      spec.forEach(function (line, li) {
-        var words = String(line.text || "").trim().split(/\s+/).filter(Boolean);
-        if (!words.length) return;
-        var parts = words.map(function (word, wi) {
-          var chars = word.split("").map(function (ch, ci) {
-            return '<span class="kc" style="--i:' + ci + '">' + esc(ch) + "</span>";
-          }).join("");
-          var hook = Number(line.hook) === wi;
-          return (
-            '<span class="kw' + (hook ? " kw-hook" : "") + '"' +
-            (hook ? ' data-hook=""' : "") + ">" +
-            '<span class="kw-size" aria-hidden="true">' + esc(word) + "</span>" +
-            '<span class="kw-ink">' + chars + "</span></span>" +
-            (wi < words.length - 1 ? " " : "")
-          );
-        }).join("");
-        reelLines.push({
-          at: Math.max(0, Number(line.at) || 0),
-          pop: Math.max(0.2, Number(line.pop) || 1.2),
-          chars: words.map(function (w) { return w.replace(/[^A-Za-z0-9]/g, "").length || 1; }),
-          el: null,
-          wordEls: [],
-          wordAt: []
-        });
-        html.push(
-          '<p class="kl" data-role="far" data-index="' + li + '">' +
-          '<span class="kl-body">' + parts + "</span></p>"
-        );
-      });
-      if (!reelLines.length) return;
-      reelEl.innerHTML = html.join("");
-      var nodes = reelEl.querySelectorAll(".kl");
-      reelRule = reelEl.querySelector(".lr-rule i");
-      reelLines.forEach(function (line, li) {
-        line.el = nodes[li] || null;
-        line.wordEls = line.el ? line.el.querySelectorAll(".kw") : [];
-        var sum = line.chars.reduce(function (a, b) { return a + b; }, 0) || 1;
-        var acc = 0;
-        line.wordAt = line.chars.map(function (n) {
-          var start = acc;
-          acc += n;
-          return start / sum;
-        });
-      });
-    }
-
-    function reelSetLine(index) {
-      reelLineNow = index;
-      reelLines.forEach(function (line, li) {
-        if (!line.el) return;
-        var role =
-          li === index ? "current" :
-          li === index + 1 ? "next" :
-          li === index - 1 ? "prev" : "far";
-        if (line.el.getAttribute("data-role") === role) return;
-        line.el.setAttribute("data-role", role);
-        if (role !== "current") {
-          for (var w = 0; w < line.wordEls.length; w += 1) {
-            line.wordEls[w].removeAttribute("data-on");
-          }
-        }
-      });
-    }
-
-    function reelTick() {
-      reelFrame = 0;
-      if (!reelLive || !reelEl) return;
-      var t = (audio.currentTime || 0) - reelStart;
-      if (t < 0) t = 0;
-      var idx = 0;
-      for (var i = 0; i < reelLines.length; i += 1) {
-        if (t >= reelLines[i].at) idx = i;
-        else break;
-      }
-      if (idx !== reelLineNow) reelSetLine(idx);
-      var line = reelLines[idx];
-      if (line && line.el) {
-        var local = t - line.at;
-        for (var w = 0; w < line.wordEls.length; w += 1) {
-          var on = local >= line.wordAt[w] * line.pop;
-          if (on !== line.wordEls[w].hasAttribute("data-on")) {
-            if (on) line.wordEls[w].setAttribute("data-on", "");
-            else line.wordEls[w].removeAttribute("data-on");
-          }
-        }
-        if (reelRule) {
-          var nextAt =
-            idx + 1 < reelLines.length
-              ? reelLines[idx + 1].at
-              : isFinite(audio.duration) && audio.duration > reelStart
-                ? audio.duration - reelStart
-                : line.at + 8;
-          var prog = Math.max(0, Math.min(1, local / Math.max(0.4, nextAt - line.at)));
-          reelRule.style.transform = "scaleX(" + prog.toFixed(3) + ")";
-        }
-      }
-      if (!audio.paused && !audio.ended) reelFrame = requestAnimationFrame(reelTick);
-    }
-
-    function reelPlay() {
-      if (!reelEl) return;
-      buildReel();
-      if (!reelLines.length) return;
-      reelEl.setAttribute("data-playing", "true");
-      reelEl.classList.add("is-live");
-      if (!reelLive) {
-        reelLive = true;
-        reelLineNow = -1;
-      }
-      if (!reelFrame) reelFrame = requestAnimationFrame(reelTick);
-    }
-
-    function reelPause() {
-      if (!reelEl || !reelEl.classList.contains("is-live")) return;
-      reelEl.setAttribute("data-playing", "false");
-    }
-
     var play = $("soundPlay");
     var label = $("soundPlayLabel");
     var bar = $("soundBar");
@@ -1780,31 +1643,13 @@
     audio.addEventListener("play", function () {
       setPlaying(true);
     });
-    audio.addEventListener("playing", function () {
-      if (!audio.muted) reelPlay();
-    });
     audio.addEventListener("pause", function () {
       setPlaying(false);
-      reelPause();
-    });
-    audio.addEventListener("ended", function () {
-      if (!reelEl) return;
-      setTimeout(function () {
-        if (!audio.ended) return;
-        reelEl.classList.remove("is-live");
-        reelEl.setAttribute("data-playing", "false");
-        reelLive = false;
-        reelLineNow = -1;
-      }, 1600);
     });
     audio.addEventListener("timeupdate", sync);
     audio.addEventListener("loadedmetadata", sync);
     audio.addEventListener("error", function () {
       if (time) time.textContent = "The audio did not load";
-      if (reelEl) {
-        reelEl.classList.remove("is-live");
-        reelEl.setAttribute("data-playing", "false");
-      }
     });
 
     /* The opening screen's hold is the first gesture on the page, so the
@@ -1837,7 +1682,7 @@
       audio.pause();
       audio.muted = false;
       try {
-        audio.currentTime = reelStart;
+        audio.currentTime = 0;
       } catch (err) {}
       if (bar) bar.style.transform = "scaleX(0)";
       sync();
@@ -1851,20 +1696,18 @@
       introPrimed = false;
       audio.muted = false;
       try {
-        if (!wasPrimed || Math.abs(audio.currentTime - reelStart) > 0.05) audio.currentTime = reelStart;
+        if (!wasPrimed || audio.currentTime > 0.05) audio.currentTime = 0;
       } catch (err) {}
       var started = audio.play();
       if (started && started.then) {
         started.then(function () {
           setPlaying(true);
           sync();
-          reelPlay();
         }).catch(function () {
           setPlaying(false);
         });
       } else {
         setPlaying(true);
-        reelPlay();
       }
     }
 

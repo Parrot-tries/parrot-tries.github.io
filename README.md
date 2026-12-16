@@ -79,7 +79,7 @@ worker.js             serves files, runs /api/guestbook, adds headers
 moderate.html         private page to approve, hide or delete notes
 data/countries.json   country borders, cut from Natural Earth (public domain)
 data/kathmandu-climate.json  30-year monthly rain and heat extract, 1991-2020
-audio/                archived Side Street instrumental (the player now streams the Reflections preview)
+audio/                the song in the mini player
 images/               real captures of the live demos, used as work covers (lazy loaded)
 fonts/                Instrument Serif woff2 faces, preloaded; body and mono use system stacks
 demos/weather.html    live weather demo (Open-Meteo)
@@ -189,13 +189,9 @@ the small dot list on the left.
 The intro loader runs once per tab. The count fills, then the screen waits:
 holding the primary pointer (or Space / Enter) charges the ring and bursts it.
 A quick click cancels. The hold also opens the first gesture the browser needs
-for sound: the Reflections preview is primed inaudible while the ring charges,
+for sound: the Side Street track is primed inaudible while the ring charges,
 rewound if the hold is released, and comes in from the top at the burst, with
-the player switching to Pause so it can be stopped at any time. As the preview
-plays, the chorus lines pop in one word at a time in a reel pinned mid-right
-(following the catchii.de lyric-reel idea: current line up front, the next line
-scaled below, per-letter pop and one accented hook word per line). Pausing dims
-the reel; looped playback rolls the lines from the top. The loader is removed entirely when JS is off or reduced motion
+the player switching to Pause so it can be stopped at any time. It is removed entirely when JS is off or reduced motion
 is requested, and the page content is visible without JavaScript (`<noscript>`
 fallbacks for about, work and guestbook).
 
@@ -230,36 +226,20 @@ Append `?lean=1` to the URL to test the lean path on any device.
 
 ## Song
 
-The bottom-right mini player plays The Neighbourhood's "Reflections" — a short
-excerpt of the chorus, streamed as Apple Music's official 30-second preview
-from Apple's CDN (`audio-ssl.itunes.apple.com`). The opening ring's hold primes
-the preview inaudible and the burst starts it; the Lyrics button extends the
-player into the full panel, where the chorus excerpt and a 0.50× to 1.50×
-playback-speed slider live. The mid-right lyric reel and its timings live under
-`song.reel` in `config.js`:
-
-- `reel.startAt` — seconds into `audio` where the reel clock starts (0 for the
-  preview, 41.77 for the chorus of the full track).
-- `reel.lines[]` — `at` (seconds after `startAt`), `pop` (how long the words
-  take to arrive), `text` and `hook` (zero-based word index that gets the
-  accent and glow).
-
-The 30-second preview starts mid-chorus around “like you, somebody”, so the
-reel leads with “We were too close to the stars” and holds that line until the
-iris has fully opened on the page (about 2.9 seconds), then moves through the
-rest of the chorus and loops with the audio. To play a licensed full copy
-instead, drop it in `audio/`, point `song.audio` at it, set `song.reel.startAt`
-to the chorus timestamp and retime `reel.lines` relative to that point. No
-audio is ripped or bundled from third-party uploads.
+The bottom-right mini player plays "Side Street", an original rock
+instrumental written for this page: 148 BPM in E, with a piano intro, palm-muted
+verse, pre-chorus, two choruses, a half-time bridge and a last chord left
+ringing. Two electric guitars, bass, drum kit and piano — every part
+synthesised sample by sample in `tools/make-track.js`, with no samples and no
+borrowed recording. The Lyrics button extends it into the full panel, where the
+notes and a 0.50× to 1.50× playback-speed slider live.
 
 Grab the player by its dotted handle and drag it anywhere on screen. The spot is
 remembered per browser, the lyrics panel flips below the dock when the player is
 near the top edge, and a double-click (or Enter on the handle) puts it back in
 the bottom-right corner. Arrow keys nudge it 18px, or 48px with Shift.
 
-Audio is loaded with `preload="none"` and fetched only when the visitor holds
-the opening ring or presses Play. Reduced motion keeps the reel text swaps but
-drops the pop animations.
+Audio is served as MP3 (2.2 MB, 93 seconds) with `preload="none"`.
 
 ## Demo pages
 
