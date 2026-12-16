@@ -144,11 +144,15 @@ number per slide, so scrolling up runs the same sequence in reverse with no
 jumps; the track only moves during the hand-off, and the last project stops at
 its reading hold. The cover keeps its measured geometry: both the full-bleed
 frame and the slot rect are read in the slide's own grid space and interpolated,
-so the image parks exactly in its slot at any viewport. The footer number rolls
-on a two-drum odometer, the active project name rolls vertically, and a polite
-live region announces the current project. Dots, arrows and ArrowLeft /
-ArrowRight keys jump to each project's start, so the image always arrives
-first; inactive slides are `inert`. The stage releases at the section's end.
+so the image parks exactly in its slot at any viewport. Each project carries
+one accent sampled from its own demo stylesheet: the index, the rule above the
+stats, the first browser dot, the tag borders and the reel's progress ticks take
+that colour, and a soft bloom of it sits behind the folded frame. The footer
+number rolls on a two-drum odometer, the active project name rolls vertically,
+and a polite live region announces the current project. Dots, arrows and
+ArrowLeft / ArrowRight keys jump to each project's start, so the image always
+arrives first; inactive slides are `inert`. The stage releases at the section's
+end.
 Below 1024px, or when reduced motion is requested, the six cases stay a plain
 vertical stack with the deck controls hidden. Short viewports reserve the sound
 dock's corner so the copy never sits under the player.
