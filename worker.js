@@ -26,9 +26,10 @@ const SECURITY_HEADERS = {
   "permissions-policy": "camera=(), microphone=(), geolocation=()"
 };
 
-const PAGES = "https://sugat.me";
+const PAGES = "https://sugat.is-a.dev";
 
 const ALLOWED_ORIGINS = [
+  "https://sugat.is-a.dev",
   "https://sugat.me",
   "https://www.sugat.me",
   "https://parrot-tries.github.io",
