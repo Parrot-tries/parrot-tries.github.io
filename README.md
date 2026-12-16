@@ -3,36 +3,33 @@
 One page, dark and editorial. No framework, no build step. Plain HTML, CSS and
 JavaScript, plus one Worker for the guestbook and one for the map data.
 
-Live: https://sugat.me/
-Mirror: https://parrot-tries.github.io/ (GitHub Pages)
-Short links: https://is.gd/sugat (hops through the old Freebuff host, which now 301s to sugat.me) and https://is.gd/sugatbhattarai (direct) — both land on the portfolio.
+Live: https://parrot-tries.github.io/ (GitHub Pages)
+Free domains in review: `sugat.is-a.dev` (is-a-dev/register PR #66077) and `sugat.is-a.bot` (free-domains/is-a.bot PR #1076)
+Short links: https://is.gd/sugat and https://is.gd/sugatbhattarai — both land on the portfolio.
 
-GitHub Pages serves the files at `https://sugat.me/` (apex domain in `CNAME`).
-The guestbook API still runs on the Freebuff Worker and the Pages client calls
-it cross-origin, so `worker.js` allows `https://sugat.me`,
-`https://www.sugat.me`, `https://parrot-tries.github.io` and its own host, and
-answers `OPTIONS`.
+GitHub Pages serves the files at `https://parrot-tries.github.io/`; canonical,
+Open Graph, JSON-LD, `sitemap.xml` and `config.js` `meta.url` all point there
+until one of the free domains resolves. The guestbook API runs on the Freebuff
+Worker and the Pages client calls it cross-origin, so `worker.js` allows
+`https://sugat.is-a.dev`, `https://sugat.is-a.bot`,
+`https://parrot-tries.github.io` and its own host, and answers `OPTIONS`.
 
 ## Domain and DNS
 
-`sugat.me` is the primary origin; `CNAME` holds the apex domain for GitHub
-Pages. At the DNS host (Cloudflare currently answers for the domain), keep the
-existing MX and TXT records (email forwarding and site verification) and replace
-the Vercel A / www CNAME records with:
+The site is live on GitHub Pages at `https://parrot-tries.github.io/`. Two free
+personal domains are pending volunteer review; both are CNAME records to
+`parrot-tries.github.io`:
 
-- `A` `@` -> `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-- `AAAA` `@` -> `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
-- `CNAME` `www` -> `parrot-tries.github.io`
+- `sugat.is-a.dev` — `is-a-dev/register#66077`, CI green, awaiting merge
+- `sugat.is-a.bot` — `free-domains/is-a.bot#1076`, mirror request
 
-Leave those records DNS-only (orange cloud off) so GitHub Pages can issue its
-certificate, then turn on Enforce HTTPS in the repository's Pages settings.
-`guestbook.js` and `moderate.html` send API calls to the Freebuff Worker from
-both `github.io` and `sugat.me`, so the wall and moderation keep working on
-either host once `worker.js` is republished. The live Worker enforces an origin
-allow-list, so redeploy it (new `ALLOWED_ORIGINS` and `PAGES`) in the same
-window as the DNS switch; the old Worker only answers `parrot-tries.github.io`.
-Until DNS points at GitHub Pages, leave the Pages custom domain alone so the
-`github.io` mirror does not redirect into the old Vercel site.
+Once either PR is merged the maintainers publish the CNAME automatically. Then
+add that domain as the Pages custom domain (`CNAME` in the repo), turn on
+Enforce HTTPS, point `PAGES` in `worker.js` at it, redeploy the Worker, and
+swap the canonical / OG / JSON-LD / sitemap / `config.js` origin over. Until
+then there is no repo `CNAME`, so the `github.io` URL stays primary and
+`worker.js` keeps redirecting to it. The old `sugat.me` references were
+removed; that domain belongs to someone else.
 
 ## Map and Discord
 
@@ -91,7 +88,7 @@ demos/game-stats.html sample round log demo
 favicon.svg
 apple-touch-icon.png
 og.png                share card
-CNAME                 sugat.me apex domain for GitHub Pages
+CNAME                 custom domain for GitHub Pages (not present until a free domain is live)
 ```
 
 There is no `public/` folder and no `site-manifest.json`. Run the site from this
