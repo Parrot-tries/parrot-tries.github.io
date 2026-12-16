@@ -343,6 +343,9 @@
 
     if ($("contactLinks")) {
       $("contactLinks").innerHTML = (p.socials || [])
+        .filter(function (s) {
+          return s.label !== "Discord";
+        })
         .map(function (s) {
           var inner =
             '<span class="label">' + esc(s.label) + "</span>" +
@@ -367,6 +370,189 @@
     if (document.title && C.meta && C.meta.title) document.title = C.meta.title;
     var desc = document.querySelector('meta[name="description"]');
     if (desc && C.meta && C.meta.description) desc.setAttribute("content", C.meta.description);
+
+    renderProvinces();
+    discordSetup();
+  }
+
+  /* ---------- the seven provinces ---------- */
+
+  function renderProvinces() {
+    var box = $("provinceGrid");
+    var list = (C.person && C.person.provinces) || [];
+    if (!box || !list.length) return;
+
+    box.innerHTML = list
+      .map(function (p, i) {
+        var n = String(i + 1).padStart(2, "0");
+        var cities = (p.cities || [])
+          .map(function (c) {
+            return esc(c);
+          })
+          .join(" · ");
+        return (
+          '<li class="province" tabindex="0" data-province="' + i + '">' +
+          '<span class="province-num">' + n +
+          (p.districts ? " · " + p.districts + " districts" : "") +
+          "</span>" +
+          '<h4 class="province-name">' + esc(p.name) + "</h4>" +
+          '<p class="province-capital"><span>capital</span> ' + esc(p.capital) + "</p>" +
+          '<p class="province-cities">' + cities + "</p>" +
+          "</li>"
+        );
+      })
+      .join("");
+
+    function light(index) {
+      document.dispatchEvent(
+        new CustomEvent("globe:focus", { detail: index })
+      );
+    }
+
+    Array.prototype.forEach.call(
+      box.querySelectorAll("[data-province]"),
+      function (el) {
+        var index = Number(el.getAttribute("data-province"));
+        el.addEventListener("mouseenter", function () {
+          light(index);
+        });
+        el.addEventListener("focus", function () {
+          light(index);
+        });
+        el.addEventListener("mouseleave", function () {
+          light(-1);
+        });
+        el.addEventListener("blur", function () {
+          light(-1);
+        });
+      }
+    );
+  }
+
+  /* ---------- discord presence ---------- */
+
+  function discordSetup() {
+    var card = $("discordCard");
+    if (!card) return;
+
+    var d = (C.person && C.person.discord) || {};
+    var handle = d.handle || "";
+    var id = String(d.id || "").replace(/[^0-9]/g, "");
+    var display = $("discordDisplay");
+    var mono = $("discordMono");
+    var face = $("discordAvatarImg");
+    var handleBtn = $("discordHandle");
+    var activity = $("discordActivity");
+    var statusText = $("discordStatusText");
+    var open = $("discordProfileLink");
+
+    if (mono && d.initials) mono.textContent = d.initials;
+    if (display && d.display) display.textContent = d.display;
+    if (statusText && d.note) statusText.textContent = d.note;
+    if (handleBtn) {
+      var label = handleBtn.querySelector(".dc-handle-name");
+      if (label) label.textContent = "@" + handle;
+      handleBtn.setAttribute("data-copy", handle);
+    }
+    if (open && id) {
+      open.href = "https://discord.com/users/" + id;
+      open.hidden = false;
+    }
+
+    if (!id || !window.fetch) return;
+
+    function faceUrl(user) {
+      if (!user || !user.id || !user.avatar) return "";
+      var ext = user.avatar.indexOf("a_") === 0 ? "gif" : "png";
+      return (
+        "https://cdn.discordapp.com/avatars/" +
+        encodeURIComponent(user.id) +
+        "/" +
+        encodeURIComponent(user.avatar) +
+        "." +
+        ext +
+        "?size=128"
+      );
+    }
+
+    function paint(p) {
+      var user = p.discord_user || {};
+      var state = p.discord_status || "offline";
+      var where = p.active_on_discord_desktop
+        ? "desktop"
+        : p.active_on_discord_mobile
+        ? "mobile"
+        : p.active_on_discord_web
+        ? "web"
+        : "";
+
+      card.setAttribute("data-state", "live");
+      card.setAttribute("data-status", state);
+
+      if (display) display.textContent = user.global_name || user.username || display.textContent;
+
+      var src = faceUrl(user);
+      if (face && src) {
+        if (!face.src || face.getAttribute("src") !== src) face.src = src;
+        face.hidden = false;
+        if (mono) mono.hidden = true;
+      }
+
+      var line =
+        state === "online"
+          ? "Online now"
+          : state === "idle"
+          ? "Idle"
+          : state === "dnd"
+          ? "Do not disturb"
+          : "Offline";
+
+      if (p.listening_to_spotify && p.spotify) {
+        line = "Listening to " + p.spotify.song + " — " + p.spotify.artist;
+      } else if (p.activities && p.activities.length) {
+        var playing = p.activities.filter(function (a) {
+          return a.type === 0;
+        })[0];
+        var act = playing || p.activities[0];
+        if (act && act.name) {
+          line = act.name;
+          if (act.details) line += " — " + act.details;
+          else if (act.state) line += " — " + act.state;
+        }
+      }
+
+      if (activity) activity.textContent = line;
+      if (statusText) {
+        statusText.textContent =
+          (d.note ? d.note : "Kathmandu time") + (where ? " · " + where : "");
+      }
+    }
+
+    function quiet() {
+      card.setAttribute("data-state", "static");
+      card.setAttribute("data-status", "unknown");
+      if (activity) activity.textContent = "Say hi on Discord.";
+      if (statusText && d.note) statusText.textContent = d.note;
+    }
+
+    var url = "https://api.lanyard.rest/v1/users/" + encodeURIComponent(id);
+
+    function pull() {
+      fetch(url)
+        .then(function (r) {
+          return r.json();
+        })
+        .then(function (j) {
+          if (!j || !j.success || !j.data) throw new Error("no presence");
+          paint(j.data);
+        })
+        .catch(quiet);
+    }
+
+    pull();
+    window.setInterval(function () {
+      if (!document.hidden) pull();
+    }, 30000);
   }
 
   /* ---------- clocks ---------- */
@@ -404,6 +590,7 @@
       $("bigDate").textContent = t.weekday + " " + t.day + " " + t.month + " " + t.year;
     }
     if ($("mapClock")) $("mapClock").textContent = hh + ":" + t.minute;
+    if ($("dcClock")) $("dcClock").textContent = hh + ":" + t.minute;
 
     var dayPart = Math.round(((Number(hh) * 60 + Number(t.minute)) / 1440) * 1000) / 10;
     if ($("dayBar")) $("dayBar").style.width = dayPart + "%";
@@ -780,6 +967,8 @@
       ".hire-copy",
       ".hire-roles > li",
       ".map-grid > *",
+      ".province-head",
+      ".province-grid > li",
       ".guest-grid > *",
       ".contact-grid > *",
       ".footer-inner > *"
