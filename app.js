@@ -66,6 +66,19 @@
       .join(" ");
   }
 
+  /* Project accent: one hex sampled from the demo's own stylesheet, turned
+     into the var pair the reel tints with. Anything else is ignored, so a
+     missing value just leaves the neutral paper accent in place. */
+  function accVars(hex) {
+    var m = /^#([0-9a-f]{6})$/i.exec(String(hex || ""));
+    if (!m) return "";
+    var n = parseInt(m[1], 16);
+    return (
+      "--acc:#" + m[1] + ";--acc-soft:rgba(" +
+      ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + ",0.16);"
+    );
+  }
+
   /* Real captures of the live demos, shot from the pages themselves. */
   var COVERS = {
     weather: "images/weather.jpg",
@@ -240,7 +253,7 @@
             })
             .join("");
           return (
-            '<article class="work-row work-case work-slide reveal" data-slide="' + i + '">' +
+            '<article class="work-row work-case work-slide reveal" data-slide="' + i + '" style="' + accVars(w.acc) + '">' +
             '<span class="work-ghost" aria-hidden="true">' + n + "</span>" +
             '<div class="shell slide-grid">' +
             '<div class="slide-copy">' +
@@ -1367,6 +1380,7 @@
     var nameEl = $("workDeckName");
     var srEl = $("workDeckSr");
     var ticksEl = $("workDeckTicks");
+    var hudEl = $("workDeckUI");
     var prevBtn = $("workDeckPrev");
     var nextBtn = $("workDeckNext");
     var slots = slides.map(function (s) {
@@ -1510,6 +1524,10 @@
       }
       if (prevBtn) prevBtn.disabled = idx === 0;
       if (nextBtn) nextBtn.disabled = idx === slides.length - 1;
+      if (hudEl) {
+        var acc = slides[idx].style.getPropertyValue("--acc").trim();
+        hudEl.style.setProperty("--dacc", acc || "var(--paper)");
+      }
       ticks.forEach(function (b, i) {
         b.classList.toggle("is-on", i === idx);
         b.classList.toggle("is-past", i < idx);
