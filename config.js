@@ -11,7 +11,7 @@ const SITE_CONFIG = {
     title: "Sugat Bhattarai",
     description:
       "Sugat Bhattarai, 16, Kathmandu. Self-taught web developer. Small, fast sites in plain HTML, CSS and JavaScript. No frameworks. Live work: weather, a 30-year climate archive, live air quality, a solar clock and a guestbook.",
-    url: "https://sugat.me",
+    url: "https://parrot-tries.github.io",
     themeColor: "#0a0a0c"
   },
 
