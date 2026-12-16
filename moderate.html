@@ -108,9 +108,9 @@
           );
         }
 
-        /* GitHub Pages (github.io, sugat.is-a.dev and sugat.me) calls the Worker that owns
+        /* GitHub Pages (github.io, is-a.dev and is-a.bot) calls the Worker that owns
            the guestbook database; the Worker host itself stays same-origin. */
-        var API = /(^|\.)(github\.io|is-a\.dev|sugat\.me)$/i.test(location.hostname)
+        var API = /(^|\.)(github\.io|is-a\.dev|is-a\.bot)$/i.test(location.hostname)
           ? "https://sugat-portfolio-mxyr2f.freebuff.site"
           : "";
 
