@@ -26,7 +26,9 @@ const SECURITY_HEADERS = {
   "permissions-policy": "camera=(), microphone=(), geolocation=()"
 };
 
-const PAGES = "https://sugat.is-a.dev";
+/* Keep redirects on the live Pages origin until sugat.is-a.dev resolves.
+   The new domain is already on the API origin allow-list. */
+const PAGES = "https://parrot-tries.github.io";
 
 const ALLOWED_ORIGINS = [
   "https://sugat.is-a.dev",
