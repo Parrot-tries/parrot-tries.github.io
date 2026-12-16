@@ -54,6 +54,18 @@
       .join(" ");
   }
 
+  /* Immersive overlay title: same word-mask idea, timed by the slide's
+     own progress (--p) instead of the text-reveal progress (--q). */
+  function immTitle(title) {
+    return String(title || "")
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(function (word, i) {
+        return '<span class="iw"><span class="iw-in" style="--ii:' + i + '">' + esc(word) + "</span></span>";
+      })
+      .join(" ");
+  }
+
   /* Real captures of the live demos, shot from the pages themselves. */
   var COVERS = {
     weather: "images/weather.jpg",
@@ -176,13 +188,14 @@
       $("workList").innerHTML = (C.work.items || [])
         .map(function (w, i) {
           var n = String(i + 1).padStart(2, "0");
+          var total = String((C.work.items || []).length).padStart(2, "0");
           var cover = COVERS[w.id];
           var coverHref = w.live || "";
           var coverImg =
             '<img src="' + cover + '" alt="Live screenshot of ' + esc(w.title) + '" width="1280" height="800" loading="lazy" decoding="async">';
           var coverHTML = cover
             ? '<figure class="work-cover reveal">' +
-              '<div class="work-cover-bar rv" aria-hidden="true" style="--o:0.07;--s:0.2;--rx:0px;--ry:-12px"><i></i><i></i><i></i>' +
+              '<div class="work-cover-bar" aria-hidden="true"><i></i><i></i><i></i>' +
               "<span>" + esc(w.live || "sugat.me") + "</span></div>" +
               '<div class="work-cover-frame">' +
               (coverHref
@@ -190,7 +203,13 @@
                   coverImg +
                   '<span class="work-cover-go" aria-hidden="true">Open project <i>↗</i></span></a>'
                 : coverImg) +
-              "</div></figure>"
+              '<div class="imm-overlay" aria-hidden="true">' +
+              '<span class="imm-ghost">' + n + "</span>" +
+              '<div class="imm-body">' +
+              '<p class="imm-meta"><span class="imm-index">' + n + " / " + total + "</span><i></i><span class=\"imm-kind\">" + esc(w.kind || "") + " · " + esc(w.year || "") + "</span>" +
+              '<span class="imm-hint"><span>' + (i === (C.work.items || []).length - 1 ? "End of the reel" : "Keep scrolling") + "</span><i></i></span></p>" +
+              '<p class="imm-title">' + immTitle(w.title) + "</p>" +
+              "</div></div></div></figure>"
             : "";
           var tags = (w.tags || [])
             .map(function (t, ti) {
@@ -220,7 +239,6 @@
               );
             })
             .join("");
-          var total = String((C.work.items || []).length).padStart(2, "0");
           return (
             '<article class="work-row work-case work-slide reveal" data-slide="' + i + '">' +
             '<span class="work-ghost" aria-hidden="true">' + n + "</span>" +
@@ -239,6 +257,7 @@
             '<div class="work-foot"><ul class="work-tags">' + tags + "</ul></div>" +
             "</div>" +
             '<div class="slide-visual">' +
+            (cover ? '<div class="work-slot" aria-hidden="true"></div>' : "") +
             coverHTML +
             '<div class="case-grid">' +
             (w.problem
@@ -1350,12 +1369,38 @@
     var ticksEl = $("workDeckTicks");
     var prevBtn = $("workDeckPrev");
     var nextBtn = $("workDeckNext");
+    var slots = slides.map(function (s) {
+      return s.querySelector(".work-slot");
+    });
     var titles = slides.map(function (s) {
       var h = s.querySelector("h3");
       return h ? h.textContent.replace(/\s+/g, " ").trim() : "Project";
     });
 
     if (totalEl) totalEl.textContent = String(slides.length).padStart(2, "0");
+
+    /* The local timeline for every project, in scroll units:
+       0.00 - 0.28  the capture holds full-bleed, overlay title rises
+       0.28 - 0.56  the capture folds into the case slot on the right
+       0.42 - 0.74  title, copy, stats, tags and case notes stagger in
+       0.74 - 0.84  the opened case holds, fully readable
+       0.84 - 1.00  the reel moves to the next full-bleed capture
+       The last project stops at 0.88, then the section releases. */
+    var SPAN = 1.6;
+    var P_LAST = 0.88;
+    var P_MIN_A = 0.28;
+    var P_MIN_B = 0.56;
+    var P_TXT_A = 0.42;
+    var P_TXT_B = 0.74;
+    var P_EXIT = 0.84;
+
+    function seg(v, a, b) {
+      return Math.max(0, Math.min(1, (v - a) / (b - a)));
+    }
+
+    function ease(t) {
+      return t * t * (3 - 2 * t);
+    }
 
     /* Footer number is a rolling drum: two digit strips, tens and ones. */
     var stripHTML = "01234567890"
@@ -1410,6 +1455,7 @@
     var resizeRaf = 0;
     var step = 0;
     var width = 0;
+    var gMax = 0;
 
     function docTop() {
       return window.scrollY || window.pageYOffset || 0;
@@ -1422,15 +1468,34 @@
     function measure() {
       if (!on) return;
       var vh = window.innerHeight || document.documentElement.clientHeight || 800;
-      step = Math.max(260, Math.round(vh * 0.82));
-      section.style.height = vh + (slides.length - 1) * step + "px";
+      step = Math.max(280, Math.round(vh * 0.82));
+      gMax = ((slides.length - 1) + P_LAST) * SPAN;
+      section.style.height = vh + Math.round(gMax * step) + "px";
       width = viewport.clientWidth || document.documentElement.clientWidth || window.innerWidth;
+      /* Where each capture starts and parks, in the offset parent's
+         space (the grid that holds the case slot). */
+      slides.forEach(function (s, i) {
+        var slot = slots[i];
+        if (!slot) return;
+        var host = s.querySelector(".slide-grid") || s;
+        var sr = s.getBoundingClientRect();
+        var hr = host.getBoundingClientRect();
+        var rr = slot.getBoundingClientRect();
+        s.style.setProperty("--fx", (sr.left - hr.left).toFixed(2) + "px");
+        s.style.setProperty("--fy", (sr.top - hr.top).toFixed(2) + "px");
+        s.style.setProperty("--fw", sr.width.toFixed(2) + "px");
+        s.style.setProperty("--fh", sr.height.toFixed(2) + "px");
+        s.style.setProperty("--tx", (rr.left - hr.left).toFixed(2) + "px");
+        s.style.setProperty("--ty", (rr.top - hr.top).toFixed(2) + "px");
+        s.style.setProperty("--tw", rr.width.toFixed(2) + "px");
+        s.style.setProperty("--th", rr.height.toFixed(2) + "px");
+      });
     }
 
     function goTo(i) {
       if (!on) return;
       i = Math.max(0, Math.min(slides.length - 1, i));
-      window.scrollTo({ top: sectionTop() + i * step, behavior: "smooth" });
+      window.scrollTo({ top: sectionTop() + Math.round(i * SPAN * step), behavior: "smooth" });
     }
 
     function setActive(idx) {
@@ -1448,7 +1513,6 @@
       ticks.forEach(function (b, i) {
         b.classList.toggle("is-on", i === idx);
         b.classList.toggle("is-past", i < idx);
-        b.style.setProperty("--fill", i <= idx ? "1" : "0");
         if (i === idx) b.setAttribute("aria-current", "true");
         else b.removeAttribute("aria-current");
       });
@@ -1457,30 +1521,39 @@
     function draw() {
       queued = false;
       if (!on) return;
-      var max = slides.length - 1;
-      var raw = (docTop() - sectionTop()) / step;
-      raw = Math.max(0, Math.min(max, raw));
-      /* Smoothstep blend eases the travel into each slide without ever
-         stopping the track: the morph settles, then the next one starts. */
-      var base = Math.floor(raw);
-      if (base > max) base = max;
-      var t = raw - base;
-      var eased = base + (t + (t * t * (3 - 2 * t) - t) * 0.72);
-      if (eased > max) eased = max;
-      track.style.transform = "translate3d(" + (-eased * width).toFixed(2) + "px,0,0)";
+      var maxIndex = slides.length - 1;
+      var g = (docTop() - sectionTop()) / step;
+      if (g < 0) g = 0;
+      else if (g > gMax) g = gMax;
+      var lead = Math.min(maxIndex, Math.floor(g / SPAN));
+      var pl = g / SPAN - lead;
+      var exit = lead < maxIndex ? ease(seg(pl, P_EXIT, 1)) : 0;
+      var x = lead + exit;
+      track.style.transform = "translate3d(" + (-x * width).toFixed(2) + "px,0,0)";
+
       for (var i = 0; i < slides.length; i += 1) {
-        var d = i - eased;
-        var q = 1 - Math.abs(d);
-        if (q < 0) q = 0;
-        else if (q > 1) q = 1;
-        slides[i].style.setProperty("--d", d.toFixed(4));
-        slides[i].style.setProperty("--q", q.toFixed(4));
+        var p = i < lead ? 1 : i > lead ? 0 : pl;
+        if (i === maxIndex && p > P_LAST) p = P_LAST;
+        var m = ease(seg(p, P_MIN_A, P_MIN_B));
+        var q = seg(p, P_TXT_A, P_TXT_B);
+        var el = slides[i];
+        el.style.setProperty("--p", p.toFixed(4));
+        el.style.setProperty("--m", m.toFixed(4));
+        el.style.setProperty("--q", q.toFixed(4));
+        el.classList.toggle("is-text", q > 0.004);
       }
-      var v = Math.max(1, Math.min(slides.length, raw + 1));
+
+      var v = Math.max(1, Math.min(slides.length, x + 1));
       if (odoTens) odoTens.style.setProperty("--odo", (Math.floor(v / 10) % 10).toFixed(3));
       if (odoOnes) odoOnes.style.setProperty("--odo", (v % 10).toFixed(3));
-      if (nameRoll) nameRoll.style.setProperty("--f", raw.toFixed(4));
-      setActive(Math.round(raw));
+      if (nameRoll) nameRoll.style.setProperty("--f", x.toFixed(4));
+
+      for (var t = 0; t < ticks.length; t += 1) {
+        var fill = t < lead ? 1 : t === lead ? Math.min(1, pl / (t === maxIndex ? P_LAST : 1)) : 0;
+        ticks[t].style.setProperty("--fill", fill.toFixed(3));
+      }
+
+      setActive(Math.round(x));
     }
 
     function setMode(enable) {
@@ -1495,10 +1568,22 @@
         section.style.height = "";
         track.style.transform = "";
         slides.forEach(function (s) {
-          s.style.removeProperty("--d");
+          s.style.removeProperty("--p");
+          s.style.removeProperty("--m");
           s.style.removeProperty("--q");
-          s.classList.remove("is-active");
+          s.style.removeProperty("--fx");
+          s.style.removeProperty("--fy");
+          s.style.removeProperty("--fw");
+          s.style.removeProperty("--fh");
+          s.style.removeProperty("--tx");
+          s.style.removeProperty("--ty");
+          s.style.removeProperty("--tw");
+          s.style.removeProperty("--th");
+          s.classList.remove("is-active", "is-text");
           s.inert = false;
+        });
+        ticks.forEach(function (b) {
+          b.style.removeProperty("--fill");
         });
         current = -1;
         queued = false;
@@ -1558,6 +1643,14 @@
       e.preventDefault();
       goTo(current + (e.key === "ArrowRight" ? 1 : -1));
     });
+
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(function () {
+        if (!on) return;
+        measure();
+        draw();
+      });
+    }
 
     setMode(mq.matches);
   }
