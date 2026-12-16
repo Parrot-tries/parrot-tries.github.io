@@ -81,6 +81,8 @@
 
   /* Real captures of the live demos, shot from the pages themselves. */
   var COVERS = {
+    ghostcheck: "images/ghostcheck.jpg",
+    scriptguard: "images/scriptguard.jpg",
     weather: "images/weather.jpg",
     "monsoon-ledger": "images/monsoon.jpg",
     "air-kathmandu": "images/air.jpg",
@@ -203,13 +205,13 @@
           var n = String(i + 1).padStart(2, "0");
           var total = String((C.work.items || []).length).padStart(2, "0");
           var cover = COVERS[w.id];
-          var coverHref = w.live || "";
+          var coverHref = w.live || w.repo || "";
           var coverImg =
-            '<img src="' + cover + '" alt="Live screenshot of ' + esc(w.title) + '" width="1280" height="800" loading="lazy" decoding="async">';
+            '<img src="' + cover + '" alt="Screenshot of ' + esc(w.title) + '" width="1280" height="800" loading="lazy" decoding="async">';
           var coverHTML = cover
             ? '<figure class="work-cover reveal">' +
               '<div class="work-cover-bar" aria-hidden="true"><i></i><i></i><i></i>' +
-              "<span>" + esc(w.live || "sugat.me") + "</span></div>" +
+              "<span>" + esc(String(w.live || w.repo || "sugat.me").replace(/^https?:\/\//, "")) + "</span></div>" +
               '<div class="work-cover-frame">' +
               (coverHref
                 ? '<a class="work-cover-hit" href="' + esc(coverHref) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(w.title) + ' in a new tab">' +
@@ -235,7 +237,9 @@
             .join("");
           var link = w.live
             ? '<a class="work-link" href="' + esc(w.live) + '" target="_blank" rel="noopener">Open</a>'
-            : '<span class="work-link is-muted">You are here</span>';
+            : w.repo
+              ? '<a class="work-link" href="' + esc(w.repo) + '" target="_blank" rel="noopener">Source</a>'
+              : '<span class="work-link is-muted">You are here</span>';
           var did = (w.did || [])
             .map(function (d, di) {
               return (
@@ -1580,21 +1584,57 @@
       return h ? h.textContent.replace(/\s+/g, " ").trim() : "Project";
     });
 
+    /* Each case gets a twin capture: the still alone, parked at the stage
+       origin, folded onto the slot with a transform. The real card behind
+       it never moves, so a fold costs no layout. The twin is decorative:
+       its link is untabbable and the whole layer is out of the a11y tree. */
+    var cines = slides.map(function (s) {
+      var cover = s.querySelector(".work-cover");
+      var frame = cover ? cover.querySelector(".work-cover-frame") : null;
+      if (!frame || !cover.parentNode) return null;
+      var cine = document.createElement("div");
+      cine.className = "work-cine";
+      cine.setAttribute("aria-hidden", "true");
+      var twin = frame.cloneNode(true);
+      Array.prototype.forEach.call(twin.querySelectorAll("a"), function (a) {
+        a.setAttribute("tabindex", "-1");
+      });
+      Array.prototype.forEach.call(twin.querySelectorAll("img"), function (img) {
+        img.removeAttribute("loading");
+      });
+      cine.appendChild(twin);
+      cover.parentNode.insertBefore(cine, cover);
+      return cine;
+    });
+    /* Natural size of each still, so the flying twin can reproduce an
+       object-fit cover crop exactly at every step of the fold. */
+    var nats = slides.map(function (s) {
+      var img = s.querySelector(".work-cover .work-cover-frame img");
+      if (!img) return { w: 1280, h: 800 };
+      return {
+        w: Number(img.getAttribute("width")) || 1280,
+        h: Number(img.getAttribute("height")) || 800
+      };
+    });
+    var geoms = slides.map(function () {
+      return null;
+    });
+
     if (totalEl) totalEl.textContent = String(slides.length).padStart(2, "0");
 
     /* The local timeline for every project, in scroll units:
-       0.00 - 0.28  the capture holds full-bleed, overlay title rises
-       0.28 - 0.56  the capture folds into the case slot on the right
-       0.42 - 0.74  title, copy, stats, tags and case notes stagger in
-       0.74 - 0.84  the opened case holds, fully readable
+       0.00 - 0.24  the capture holds full-bleed, overlay title rises
+       0.24 - 0.54  the capture folds into the case slot on the right
+       0.38 - 0.70  title, copy, stats, tags and case notes stagger in
+       0.70 - 0.84  the opened case holds, fully readable
        0.84 - 1.00  the reel moves to the next full-bleed capture
        The last project stops at 0.88, then the section releases. */
     var SPAN = 1.6;
     var P_LAST = 0.88;
-    var P_MIN_A = 0.28;
-    var P_MIN_B = 0.56;
-    var P_TXT_A = 0.42;
-    var P_TXT_B = 0.74;
+    var P_MIN_A = 0.24;
+    var P_MIN_B = 0.54;
+    var P_TXT_A = 0.38;
+    var P_TXT_B = 0.7;
     var P_EXIT = 0.84;
 
     function seg(v, a, b) {
@@ -1654,11 +1694,15 @@
 
     var on = false;
     var current = -1;
-    var queued = false;
     var resizeRaf = 0;
     var step = 0;
     var width = 0;
     var gMax = 0;
+    var topAbs = 0;
+    var target = 0;
+    var shown = 0;
+    var lead = -1;
+    var rafId = 0;
 
     function docTop() {
       return window.scrollY || window.pageYOffset || 0;
@@ -1676,13 +1720,18 @@
       section.style.height = vh + Math.round(gMax * step) + "px";
       width = viewport.clientWidth || document.documentElement.clientWidth || window.innerWidth;
       /* Where each capture starts and parks, in the offset parent's
-         space (the grid that holds the case slot). */
+         space (the grid that holds the case slot). The same numbers go
+         into a plain object for the twin capture, so the frame loop
+         never has to read layout. */
       slides.forEach(function (s, i) {
         var slot = slots[i];
-        if (!slot) return;
         var host = s.querySelector(".slide-grid") || s;
         var sr = s.getBoundingClientRect();
         var hr = host.getBoundingClientRect();
+        if (!slot) {
+          geoms[i] = null;
+          return;
+        }
         var rr = slot.getBoundingClientRect();
         s.style.setProperty("--fx", (sr.left - hr.left).toFixed(2) + "px");
         s.style.setProperty("--fy", (sr.top - hr.top).toFixed(2) + "px");
@@ -1692,13 +1741,34 @@
         s.style.setProperty("--ty", (rr.top - hr.top).toFixed(2) + "px");
         s.style.setProperty("--tw", rr.width.toFixed(2) + "px");
         s.style.setProperty("--th", rr.height.toFixed(2) + "px");
+        /* The card parks at the slot; the flying still lands on the
+           frame inside it, one fixed bar (31px) below the slot top.
+           Deriving it from the slot keeps the twin exact without a
+           second layout read. */
+        geoms[i] = {
+          fx: sr.left - hr.left,
+          fy: sr.top - hr.top,
+          fw: sr.width,
+          fh: sr.height,
+          tx: rr.left - hr.left,
+          ty: rr.top - hr.top + 31,
+          tw: rr.width,
+          th: Math.max(0, rr.height - 31)
+        };
       });
+      topAbs = sectionTop();
     }
 
+    function readX() {
+      var g = (docTop() - topAbs) / step;
+      if (g < 0) g = 0;
+      else if (g > gMax) g = gMax;
+      return g / SPAN;
+    }
     function goTo(i) {
       if (!on) return;
       i = Math.max(0, Math.min(slides.length - 1, i));
-      window.scrollTo({ top: sectionTop() + Math.round(i * SPAN * step), behavior: "smooth" });
+      window.scrollTo({ top: topAbs + Math.round(i * SPAN * step), behavior: "smooth" });
     }
 
     function setActive(idx) {
@@ -1725,52 +1795,108 @@
       });
     }
 
-    function draw() {
-      queued = false;
+    /* One slide's whole visual state in a single write: progress, fold,
+       text, and the twin's transform. Callers pass raw progress and the
+       easing happens here exactly once. */
+    function writeState(i, p) {
+      var el = slides[i];
+      if (!el) return;
+      if (p < 0) p = 0;
+      else if (p > 1) p = 1;
+      if (i === slides.length - 1 && p > P_LAST) p = P_LAST;
+      var m = ease(seg(p, P_MIN_A, P_MIN_B));
+      var q = seg(p, P_TXT_A, P_TXT_B);
+      el.style.setProperty("--p", p.toFixed(4));
+      el.style.setProperty("--m", m.toFixed(4));
+      el.style.setProperty("--q", q.toFixed(4));
+      el.classList.toggle("is-text", q > 0.004);
+      el.classList.toggle("is-parked", q > 0.995);
+      var cine = cines[i];
+      var gm = geoms[i];
+      if (cine && gm && gm.fw && gm.fh) {
+        var nat = nats[i] || { w: 1280, h: 800 };
+        var dx = m * (gm.tx - gm.fx);
+        var dy = m * (gm.ty - gm.fy);
+        var sx = 1 + m * (gm.tw / gm.fw - 1);
+        var sy = 1 + m * (gm.th / gm.fh - 1);
+        /* Reproduce object-fit: cover inside the shrinking box. The
+           cover scale is the larger ratio, so the crop re-frames exactly
+           like the parked card and the crossfade has nothing to hide. */
+        var k0 = Math.max(gm.fw / nat.w, gm.fh / nat.h);
+        var k = Math.max((gm.fw * sx) / nat.w, (gm.fh * sy) / nat.h);
+        cine.style.transform =
+          "translate3d(" + dx.toFixed(2) + "px," + dy.toFixed(2) + "px,0) scale(" +
+          sx.toFixed(5) + "," + sy.toFixed(5) + ")";
+        cine.style.setProperty("--ix", (k / (k0 * sx)).toFixed(5));
+        cine.style.setProperty("--iy", (k / (k0 * sy)).toFixed(5));
+      }
+    }
+
+    function render(x) {
       if (!on) return;
       var maxIndex = slides.length - 1;
-      var g = (docTop() - sectionTop()) / step;
-      if (g < 0) g = 0;
-      else if (g > gMax) g = gMax;
-      var lead = Math.min(maxIndex, Math.floor(g / SPAN));
-      var pl = g / SPAN - lead;
-      var exit = lead < maxIndex ? ease(seg(pl, P_EXIT, 1)) : 0;
-      var x = lead + exit;
-      track.style.transform = "translate3d(" + (-x * width).toFixed(2) + "px,0,0)";
+      var leadNow = Math.floor(x);
+      if (leadNow < 0) leadNow = 0;
+      else if (leadNow > maxIndex) leadNow = maxIndex;
+      var pl = x - leadNow;
+      if (pl < 0) pl = 0;
+      else if (pl > 1) pl = 1;
+      if (leadNow === maxIndex && pl > P_LAST) pl = P_LAST;
+      var exit = leadNow < maxIndex ? ease(seg(pl, P_EXIT, 1)) : 0;
+      var reels = leadNow + exit;
+      track.style.transform = "translate3d(" + (-reels * width).toFixed(2) + "px,0,0)";
 
-      for (var i = 0; i < slides.length; i += 1) {
-        var p = i < lead ? 1 : i > lead ? 0 : pl;
-        if (i === maxIndex && p > P_LAST) p = P_LAST;
-        var m = ease(seg(p, P_MIN_A, P_MIN_B));
-        var q = seg(p, P_TXT_A, P_TXT_B);
-        var el = slides[i];
-        el.style.setProperty("--p", p.toFixed(4));
-        el.style.setProperty("--m", m.toFixed(4));
-        el.style.setProperty("--q", q.toFixed(4));
-        el.classList.toggle("is-text", q > 0.004);
+      /* Inside one fold only the lead moves. Everything behind it is
+         parked, everything ahead is still full-bleed, so those slides
+         are written once when the lead changes, not every frame. */
+      if (leadNow !== lead) {
+        for (var i = 0; i < slides.length; i += 1) {
+          if (i < leadNow) writeState(i, 1);
+          else if (i > leadNow) writeState(i, 0);
+        }
+        lead = leadNow;
       }
+      writeState(leadNow, pl);
 
-      var v = Math.max(1, Math.min(slides.length, x + 1));
+      var v = Math.max(1, Math.min(slides.length, reels + 1));
       if (odoTens) odoTens.style.setProperty("--odo", (Math.floor(v / 10) % 10).toFixed(3));
       if (odoOnes) odoOnes.style.setProperty("--odo", (v % 10).toFixed(3));
-      if (nameRoll) nameRoll.style.setProperty("--f", x.toFixed(4));
+      if (nameRoll) nameRoll.style.setProperty("--f", reels.toFixed(4));
 
       for (var t = 0; t < ticks.length; t += 1) {
-        var fill = t < lead ? 1 : t === lead ? Math.min(1, pl / (t === maxIndex ? P_LAST : 1)) : 0;
+        var fill = t < leadNow ? 1 : t === leadNow ? Math.min(1, pl / (t === maxIndex ? P_LAST : 1)) : 0;
         ticks[t].style.setProperty("--fill", fill.toFixed(3));
       }
 
-      setActive(Math.round(x));
+      setActive(Math.round(reels));
+    }
+
+    /* The reel follows the scroll instead of mirroring it. A wheel notch
+       lands over a few frames, so the fold reads as motion, not a jump;
+       a real jump (tick, arrow, anchor) snaps rather than gliding across
+       every project in between. */
+    function follow() {
+      rafId = 0;
+      if (!on) return;
+      var d = target - shown;
+      if (Math.abs(d) > 2.5 || Math.abs(d) < 0.0004) shown = target;
+      else shown += d * 0.26;
+      render(shown);
+      if (shown !== target) rafId = requestAnimationFrame(follow);
     }
 
     function setMode(enable) {
       if (enable === on) return;
       on = enable;
       section.classList.toggle("is-work-deck", on);
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
       if (on) {
         measure();
-        current = -1;
-        draw();
+        lead = -1;
+        target = readX();
+        shown = target;
+        render(shown);
       } else {
         section.style.height = "";
         track.style.transform = "";
@@ -1786,23 +1912,26 @@
           s.style.removeProperty("--ty");
           s.style.removeProperty("--tw");
           s.style.removeProperty("--th");
-          s.classList.remove("is-active", "is-text");
+          s.classList.remove("is-active", "is-text", "is-parked");
           s.inert = false;
+        });
+        cines.forEach(function (c) {
+          if (c) c.style.transform = "";
         });
         ticks.forEach(function (b) {
           b.style.removeProperty("--fill");
         });
         current = -1;
-        queued = false;
+        lead = -1;
       }
     }
 
     window.addEventListener(
       "scroll",
       function () {
-        if (!on || queued) return;
-        queued = true;
-        requestAnimationFrame(draw);
+        if (!on) return;
+        target = readX();
+        if (!rafId) rafId = requestAnimationFrame(follow);
       },
       { passive: true }
     );
@@ -1814,7 +1943,10 @@
         if (mq.matches !== on) setMode(mq.matches);
         else if (on) {
           measure();
-          draw();
+          lead = -1;
+          target = readX();
+          shown = target;
+          render(shown);
         }
       });
     }
@@ -1855,7 +1987,10 @@
       document.fonts.ready.then(function () {
         if (!on) return;
         measure();
-        draw();
+        lead = -1;
+        target = readX();
+        shown = target;
+        render(shown);
       });
     }
 
