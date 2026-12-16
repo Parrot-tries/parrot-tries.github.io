@@ -1383,6 +1383,10 @@
     var inner = $("soundPanel");
     if (!s || !audio || !panel) return;
 
+    var dock = panel.querySelector(".sound-dock");
+    var mini = $("soundMini");
+    var parking = $("soundPark");
+
     if (s.audio) audio.src = s.audio;
     if ($("soundLabel")) $("soundLabel").textContent = s.label || "Sound";
     if ($("soundTitle")) $("soundTitle").textContent = s.title || "";
@@ -1415,6 +1419,8 @@
     var scrim = $("soundScrim");
     var speed = $("soundSpeed");
     var speedOut = $("soundSpeedOut");
+    var colliding = false;
+    var manual = false;
 
     function isOpen() {
       return panel.classList.contains("is-open");
@@ -1467,6 +1473,7 @@
         play.setAttribute("aria-pressed", on ? "true" : "false");
         play.classList.toggle("is-playing", on);
       }
+      if (mini) mini.classList.toggle("is-playing", on);
     }
 
     function applyRate() {
@@ -1484,7 +1491,6 @@
 
     /* ---------- drag the player anywhere ---------- */
 
-    var dock = panel.querySelector(".sound-dock");
     var grip = $("soundGrip");
     var POS_KEY = "sound-pos-v1";
     var drag = null;
@@ -1539,6 +1545,7 @@
       try {
         localStorage.removeItem(POS_KEY);
       } catch (err) {}
+      scheduleTuck();
     }
 
     if (dock) {
@@ -1714,6 +1721,18 @@
       }
     }
 
+    /* Closing a panel the visitor opened from the tucked button returns
+       to the round button while the parked dock would still sit on copy. */
+    function dismiss() {
+      if (!isOpen()) return;
+      setOpen(false);
+      if (mini && colliding && manual && !panel.classList.contains("is-placed")) {
+        manual = false;
+        panel.classList.add("is-mini");
+        if (panel.contains(document.activeElement)) mini.focus({ preventScroll: true });
+      }
+    }
+
     if (tab) {
       tab.addEventListener("click", function () {
         setOpen(!isOpen());
@@ -1721,19 +1740,19 @@
     }
     if (close) {
       close.addEventListener("click", function () {
-        setOpen(false);
+        dismiss();
       });
     }
     if (scrim) {
       scrim.addEventListener("click", function () {
-        setOpen(false);
+        dismiss();
       });
     }
     document.addEventListener("keydown", function (e) {
       if (!isOpen()) return;
       if (e.key === "Escape") {
         e.preventDefault();
-        setOpen(false);
+        dismiss();
         return;
       }
       if (e.key !== "Tab") return;
@@ -1749,6 +1768,208 @@
         first.focus();
       }
     });
+
+    /* ---------- keep the parked dock clear of page content ---------- */
+
+    var content = [];
+    var contentDirty = true;
+    var tuckRaf = 0;
+    var resizeTuck = 0;
+
+    /* Everything in the page that a visitor reads or clicks. Text nodes
+       give tight boxes, so a stretched link or a full-width row does not
+       count where it has no words. */
+    function collectContent() {
+      contentDirty = false;
+      var mainEl = $("main") || document.body;
+      var out = [];
+      var seen = new Set();
+      var skip = '[aria-hidden="true"], noscript, template, script, style';
+      var walker = document.createTreeWalker(mainEl, NodeFilter.SHOW_TEXT, null);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (!node.nodeValue || !node.nodeValue.trim()) continue;
+        var el = node.parentElement;
+        if (!el || seen.has(el) || el.closest(skip)) continue;
+        seen.add(el);
+        out.push(el);
+      }
+      var extras = mainEl.querySelectorAll(
+        'button, a, input, textarea, select, summary, label, [role="button"]'
+      );
+      Array.prototype.forEach.call(extras, function (el) {
+        if (seen.has(el) || el.closest(skip)) return;
+        if (el.classList.contains("work-cover-hit")) return;
+        if (el.textContent && el.textContent.trim()) return;
+        seen.add(el);
+        out.push(el);
+      });
+      content = out;
+    }
+
+    function parkRect() {
+      if (!parking || !dock) return null;
+      var p = parking.getBoundingClientRect();
+      var h = dock.offsetHeight || 84;
+      return { left: p.left, right: p.right, top: p.bottom - h, bottom: p.bottom };
+    }
+
+    function inClosedDetails(el) {
+      var d = el.closest ? el.closest("details:not([open])") : null;
+      while (d) {
+        var s = null;
+        for (var k = 0; k < d.children.length; k++) {
+          if (d.children[k].tagName === "SUMMARY") {
+            s = d.children[k];
+            break;
+          }
+        }
+        if (!s || !s.contains(el)) return true;
+        d = d.parentElement ? d.parentElement.closest("details:not([open])") : null;
+      }
+      return false;
+    }
+
+    /* Rectangles ignore clipping, so a closed ledger or a slide parked
+       outside its viewport would read as if it sat under the dock. */
+    function clippedOut(el, r) {
+      if (inClosedDetails(el)) return true;
+      var box = {
+        left: Math.max(r.left, 0),
+        right: Math.min(r.right, window.innerWidth),
+        top: Math.max(r.top, 0),
+        bottom: Math.min(r.bottom, window.innerHeight)
+      };
+      if (box.right <= box.left || box.bottom <= box.top) return true;
+      var n = el;
+      while (n && n !== document.body && n !== document.documentElement) {
+        if (n.nodeType === 1) {
+          var cs = getComputedStyle(n);
+          if (cs.visibility === "hidden" || cs.display === "none") return true;
+          if (cs.contentVisibility === "hidden") return true;
+          if (parseFloat(cs.opacity) < 0.05) return true;
+          if (n !== el) {
+            var clipX = cs.overflowX !== "visible";
+            var clipY = cs.overflowY !== "visible";
+            if (clipX || clipY) {
+              var cr = n.getBoundingClientRect();
+              if (clipX) {
+                box.left = Math.max(box.left, cr.left);
+                box.right = Math.min(box.right, cr.right);
+              }
+              if (clipY) {
+                box.top = Math.max(box.top, cr.top);
+                box.bottom = Math.min(box.bottom, cr.bottom);
+              }
+              if (box.right <= box.left || box.bottom <= box.top) return true;
+            }
+          }
+        }
+        n = n.parentElement;
+      }
+      return box.right <= box.left || box.bottom <= box.top;
+    }
+
+    function contentHit(rect) {
+      if (!rect) return null;
+      var pad = 8;
+      var left = rect.left - pad;
+      var right = rect.right + pad;
+      var top = rect.top - pad;
+      var bottom = rect.bottom + pad;
+      for (var i = 0; i < content.length; i++) {
+        var el = content[i];
+        if (!el.isConnected) {
+          contentDirty = true;
+          continue;
+        }
+        var r = el.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) continue;
+        if (r.right <= left || r.left >= right || r.bottom <= top || r.top >= bottom) continue;
+        if (clippedOut(el, r)) continue;
+        return el;
+      }
+      return null;
+    }
+
+    function checkTuck() {
+      if (panel.classList.contains("is-placed")) {
+        colliding = false;
+        manual = false;
+        panel.classList.remove("is-mini");
+        return;
+      }
+      var rect = parkRect();
+      if (!rect) return;
+      colliding = !!contentHit(rect);
+      if (colliding) {
+        if (manual || panel.classList.contains("is-mini")) return;
+        if (isOpen()) setOpen(false);
+        panel.classList.add("is-mini");
+        if (mini && panel.contains(document.activeElement)) mini.focus({ preventScroll: true });
+      } else {
+        manual = false;
+        if (!panel.classList.contains("is-mini")) return;
+        panel.classList.remove("is-mini");
+        if (mini && document.activeElement === mini && tab) tab.focus({ preventScroll: true });
+      }
+    }
+
+    function scheduleTuck() {
+      if (tuckRaf) return;
+      tuckRaf = requestAnimationFrame(function () {
+        tuckRaf = 0;
+        if (contentDirty) collectContent();
+        checkTuck();
+      });
+    }
+
+    function refreshContent() {
+      contentDirty = true;
+      scheduleTuck();
+    }
+
+    if (mini) {
+      mini.addEventListener("click", function () {
+        manual = true;
+        panel.classList.remove("is-mini");
+        setOpen(true);
+      });
+    }
+
+    var settleA = 0;
+    var settleB = 0;
+
+    function onScrollTuck() {
+      scheduleTuck();
+      if (settleA) clearTimeout(settleA);
+      if (settleB) clearTimeout(settleB);
+      settleA = setTimeout(scheduleTuck, 150);
+      settleB = setTimeout(scheduleTuck, 550);
+    }
+
+    window.addEventListener("scroll", onScrollTuck, { passive: true });
+    window.addEventListener("resize", function () {
+      if (resizeTuck) clearTimeout(resizeTuck);
+      resizeTuck = setTimeout(refreshContent, 120);
+    });
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(refreshContent);
+    }
+    window.addEventListener("load", refreshContent);
+    var mainWatch = $("main");
+    if (mainWatch) {
+      mainWatch.addEventListener("transitionend", scheduleTuck, true);
+      mainWatch.addEventListener("animationend", scheduleTuck, true);
+      if (window.MutationObserver) {
+        new MutationObserver(refreshContent).observe(mainWatch, {
+          childList: true,
+          subtree: true
+        });
+      }
+    }
+    collectContent();
+    requestAnimationFrame(checkTuck);
 
     syncPanel();
   }
