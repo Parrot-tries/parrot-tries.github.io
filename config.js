@@ -93,9 +93,12 @@ const SITE_CONFIG = {
     heading: "Work",
     intro:
       "Six builds I shipped and still look after. Each one names the problem, the hard part, and what I would change next.",
+    /* acc is sampled from each demo's own stylesheet, so the reel takes
+       on the colour the project already uses instead of a decorative one. */
     items: [
       {
         id: "weather",
+        acc: "#ff6a2b",
         title: "Skyline Nepal",
         year: "2026",
         role: "Design and code",
@@ -130,6 +133,7 @@ const SITE_CONFIG = {
       },
       {
         id: "monsoon-ledger",
+        acc: "#63b3ff",
         title: "Monsoon Ledger",
         year: "2026",
         role: "Design and code",
@@ -164,6 +168,7 @@ const SITE_CONFIG = {
       },
       {
         id: "air-kathmandu",
+        acc: "#c8f05a",
         title: "Air Kathmandu",
         year: "2026",
         role: "Design and code",
@@ -198,6 +203,7 @@ const SITE_CONFIG = {
       },
       {
         id: "sunline",
+        acc: "#f7c873",
         title: "Sunline",
         year: "2026",
         role: "Design and code",
@@ -232,6 +238,7 @@ const SITE_CONFIG = {
       },
       {
         id: "game-stats",
+        acc: "#b9b2a6",
         title: "Round log",
         year: "2025",
         role: "Design and code",
@@ -265,6 +272,7 @@ const SITE_CONFIG = {
       },
       {
         id: "portfolio",
+        acc: "#c9f75a",
         title: "This site",
         year: "2026",
         role: "Design, code, writing",
