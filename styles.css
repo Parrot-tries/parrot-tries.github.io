@@ -2323,63 +2323,126 @@ textarea {
 
 /* ---------- stack ---------- */
 
-.stack-grid {
+.stack-stage {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.02fr) minmax(0, 0.86fr);
+  gap: clamp(22px, 5.2vw, 84px);
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-top: clamp(22px, 3.2vw, 42px);
+  min-height: clamp(400px, 50vh, 530px);
 }
 
-@media (max-width: 1040px) {
-  .stack-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.stack-preview,
+.stack-list {
+  position: relative;
+  z-index: 3;
 }
 
-@media (max-width: 680px) {
-  .stack-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+/* One leader line from the lifted plate to its row. It sits above the
+   rig so the line reads as coming off the glass edge. */
+.stack-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 0.4s ease;
 }
 
-.stack-card {
-  background: var(--ink);
-  padding: clamp(20px, 2.6vw, 30px);
-  min-height: 168px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  transition: background 0.4s ease;
+.stack-lines.is-on {
+  opacity: 1;
 }
 
-.stack-card:hover {
-  background: #0e0e11;
+.stack-lines path {
+  fill: none;
+  stroke: rgba(242, 239, 232, 0.16);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.35s ease;
 }
 
-.stack-top {
+.stack-lines path.is-on {
+  stroke: rgba(242, 239, 232, 0.62);
+}
+
+.stack-lines circle {
+  fill: var(--paper);
+  transition: opacity 0.3s ease;
+  filter: drop-shadow(0 0 6px rgba(242, 239, 232, 0.6));
+}
+
+.stack-preview {
+  min-width: 0;
+}
+
+.stack-count {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 0.55em;
+  margin: 0 0 clamp(14px, 2vw, 24px);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
-.stack-card h3 {
-  margin: 0;
+.stack-count i {
+  font-style: normal;
+  color: #45413a;
+}
+
+.stack-count span:first-child {
+  color: var(--paper);
+}
+
+.stack-name {
+  margin: 0 0 0.16em;
   font-family: var(--serif);
   font-weight: 400;
-  font-size: 1.35rem;
-  letter-spacing: -0.01em;
+  font-size: clamp(4.2rem, 8.4vw, 9rem);
+  line-height: 0.82;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  transition: opacity 0.16s ease, transform 0.2s var(--ease);
+}
+
+.stack-name.is-out {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.stack-role {
+  margin: 0 0 clamp(16px, 2.2vw, 26px);
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #8d887e;
+}
+
+.stack-meta {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: clamp(14px, 1.8vw, 20px);
 }
 
 .stack-state {
   font-family: var(--mono);
-  font-size: 0.55rem;
-  letter-spacing: 0.14em;
+  font-size: 0.54rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #b9b3a8;
   border: 1px solid var(--line);
-  padding: 2px 6px;
+  padding: 3px 7px;
   white-space: nowrap;
 }
 
@@ -2388,135 +2451,260 @@ textarea {
   border-color: rgba(155, 226, 180, 0.3);
 }
 
-.stack-items {
+.stack-note {
+  margin: 0;
+  max-width: 32ch;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #b4aea3;
+}
+
+/* The rig is a stack of glass plates in CSS 3D. One plate per tool, all
+   at the same footprint, separated on Z; the selected one lifts and
+   lights. No layout is read or written per frame. */
+.stack-rig {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 430px);
+  aspect-ratio: 1 / 0.94;
+  perspective: 1500px;
+  perspective-origin: 50% 42%;
+  z-index: 1;
+  -webkit-mask-image: radial-gradient(72% 74% at 50% 46%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(72% 74% at 50% 46%, #000 62%, transparent 100%);
+}
+
+.stack-floor {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 7%;
+  height: 42px;
+  background: radial-gradient(closest-side, rgba(242, 239, 232, 0.14), transparent 78%);
+}
+
+.stack-tower {
+  position: absolute;
+  inset: 15% 9% 21%;
+  transform-style: preserve-3d;
+  transform: rotateX(58deg) rotateZ(-38deg);
+}
+
+.stack-plate {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--i, 0) * 28px));
+  transition: transform 0.75s var(--ease);
+}
+
+.stack-plate-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--c, #f2efe8) 26%, rgba(242, 239, 232, 0.13));
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.012) 55%),
+    rgba(12, 12, 15, 0.9);
+  box-shadow:
+    0 26px 50px -30px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 0.45s ease, box-shadow 0.45s ease, background 0.45s ease;
+}
+
+.stack-plate-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--c, #f2efe8) 52%, transparent);
+}
+
+.stack-plate-face .mark {
+  display: inline-flex;
+}
+
+.stack-plate-face svg {
+  width: 26%;
+  height: 26%;
+  fill: color-mix(in srgb, var(--c, #f2efe8) 46%, rgba(242, 239, 232, 0.24));
+  transition: fill 0.45s ease, filter 0.45s ease;
+}
+
+.stack-plate.is-on {
+  transform: translateZ(calc(var(--i, 0) * 28px + 86px));
+}
+
+.stack-plate.is-on .stack-plate-face {
+  border-color: color-mix(in srgb, var(--c, #f2efe8) 78%, #fff);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02) 55%),
+    rgba(15, 15, 19, 0.94);
+  box-shadow:
+    0 40px 70px -34px rgba(0, 0, 0, 0.95),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 0 48px -14px color-mix(in srgb, var(--c, #f2efe8) 62%, transparent);
+}
+
+.stack-plate.is-on .stack-plate-face svg {
+  fill: color-mix(in srgb, var(--c, #f2efe8) 86%, #fff);
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--c, #f2efe8) 55%, transparent));
+}
+
+.stack-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
+  display: grid;
+  align-content: center;
 }
 
-.stack-items li {
-  font-family: var(--mono);
-  font-size: 0.64rem;
-  color: #bdb7ac;
-  border-bottom: 1px solid transparent;
-  padding: 1px 0;
-  transition: color 0.2s ease, border-color 0.2s ease;
-}
-
-.stack-items li:hover {
-  color: var(--paper);
-  border-color: var(--accent);
-}
-
-.stack-items li + li::before {
-  content: "· ";
-  color: #46423c;
-}
-
-/* ---------- logo strip ---------- */
-
-.logo-strip {
-  position: relative;
-  margin-top: clamp(28px, 4vw, 46px);
-  padding: 13px 0;
-  border-top: 1px solid var(--line);
+.stack-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 0;
+  border: 0;
   border-bottom: 1px solid var(--line);
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: none;
+  transition: padding-left 0.35s var(--ease), border-color 0.3s ease;
 }
 
-.logo-strip-track {
-  display: flex;
-  width: max-content;
-  animation: logo-pass 46s linear infinite;
+.stack-row:hover,
+.stack-row.is-on {
+  padding-left: 6px;
 }
 
-.logo-strip:hover .logo-strip-track {
-  animation-play-state: paused;
+.stack-row.is-on {
+  border-bottom-color: rgba(242, 239, 232, 0.3);
 }
 
-.logo-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-right: 10px;
-}
-
-.logo-tile {
+.stack-row-mark {
   display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 14px;
-  border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.018);
-  white-space: nowrap;
-  transition: border-color 0.3s ease, background 0.3s ease, transform 0.35s var(--ease);
 }
 
-.logo-tile svg {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 auto;
-  fill: var(--mark, var(--paper));
-  transition: transform 0.35s var(--ease);
+.stack-row-mark .mark {
+  display: inline-flex;
 }
 
-.logo-tile span {
+.stack-row-mark svg {
+  width: 19px;
+  height: 19px;
+  fill: color-mix(in srgb, var(--c, #f2efe8) 52%, rgba(242, 239, 232, 0.34));
+  transition: fill 0.3s ease;
+}
+
+.stack-row-name {
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  color: #c9c3b7;
+  transition: color 0.3s ease, transform 0.35s var(--ease);
+}
+
+.stack-row-role {
   font-family: var(--mono);
-  font-size: 0.56rem;
-  letter-spacing: 0.14em;
+  font-size: 0.54rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #6c675e;
   transition: color 0.3s ease;
 }
 
-.logo-tile:hover {
-  border-color: var(--line-strong);
-  background: rgba(255, 255, 255, 0.045);
-  transform: translateY(-2px);
-}
-
-.logo-tile:hover span {
+.stack-row:hover .stack-row-name,
+.stack-row.is-on .stack-row-name {
   color: var(--paper);
 }
 
-.logo-tile:hover svg {
-  transform: rotate(-8deg) scale(1.12);
+.stack-row:hover .stack-row-mark svg,
+.stack-row.is-on .stack-row-mark svg {
+  fill: var(--c, var(--paper));
 }
 
-@keyframes logo-pass {
-  from {
-    transform: translate3d(0, 0, 0);
+.stack-row.is-on .stack-row-name {
+  transform: translateX(3px);
+}
+
+.stack-row.is-on .stack-row-role {
+  color: #a8a297;
+}
+
+.stack-row:focus-visible {
+  outline: 1px solid rgba(242, 239, 232, 0.4);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1120px) {
+  .stack-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-  to {
-    transform: translate3d(-50%, 0, 0);
+
+  .stack-lines {
+    display: none;
+  }
+
+  .stack-preview {
+    order: 1;
+  }
+
+  .stack-rig {
+    order: 2;
+    width: min(100%, 360px);
+  }
+
+  .stack-list {
+    order: 3;
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .stack-stage {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .stack-rig {
+    display: none;
+  }
+
+  .stack-name {
+    font-size: clamp(3rem, 17vw, 4.6rem);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .logo-strip {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-
-  .logo-strip-track {
-    animation: none;
-    flex-wrap: wrap;
-    width: auto;
-  }
-
-  .logo-row {
-    flex-wrap: wrap;
-  }
-
-  .logo-row + .logo-row {
-    display: none;
+  .stack-plate,
+  .stack-plate-face,
+  .stack-plate-face svg,
+  .stack-name,
+  .stack-row,
+  .stack-row-name,
+  .stack-row-mark svg,
+  .stack-lines {
+    transition: none;
   }
 }
+
+.is-lean .stack-rig {
+  display: none;
+}
+
+.is-lean .stack-lines {
+  display: none;
+}
+
+.is-lean .stack-stage {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 
 /* ---------- map / globe ---------- */
 
