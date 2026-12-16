@@ -511,14 +511,29 @@ textarea {
 /* ---------- music dock and expandable controls ---------- */
 
 .sound {
+  --sound-right: clamp(12px, 2vw, 22px);
+  --sound-bottom: calc(clamp(12px, 2vw, 22px) + env(safe-area-inset-bottom, 0px));
+  --sound-width: min(330px, calc(100vw - 24px));
   position: fixed;
-  right: clamp(12px, 2vw, 22px);
-  bottom: calc(clamp(12px, 2vw, 22px) + env(safe-area-inset-bottom, 0px));
+  right: var(--sound-right);
+  bottom: var(--sound-bottom);
   z-index: 130;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  width: min(330px, calc(100vw - 24px));
+  width: var(--sound-width);
+  pointer-events: none;
+}
+
+/* zero-height probe: reports the parked dock rectangle even while the
+   player is dragged elsewhere or tucked into its round button */
+.sound-parking {
+  position: fixed;
+  right: var(--sound-right);
+  bottom: var(--sound-bottom);
+  width: var(--sound-width);
+  height: 0;
+  visibility: hidden;
   pointer-events: none;
 }
 
@@ -551,6 +566,119 @@ textarea {
 .sound.is-placed {
   right: auto;
   bottom: auto;
+}
+
+/* tucked state: the full dock hides, a round opener stays in the corner */
+.sound-mini {
+  position: absolute;
+  right: calc(8px - var(--sound-right));
+  bottom: -6px;
+  display: none;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: rgba(10, 10, 12, 0.9);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  backdrop-filter: blur(16px) saturate(120%);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+  color: var(--paper);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s var(--ease);
+}
+
+.sound-mini:hover {
+  border-color: var(--paper);
+  background: rgba(20, 20, 22, 0.96);
+  transform: translateY(-2px);
+}
+
+.sound-mini:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 3px;
+}
+
+.sound-mini-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  height: 16px;
+}
+
+.sound-mini-bars i {
+  display: block;
+  width: 2px;
+  height: 7px;
+  background: var(--paper);
+  transform-origin: bottom;
+}
+
+.sound-mini-bars i:nth-child(2) {
+  height: 13px;
+}
+
+.sound-mini-bars i:nth-child(3) {
+  height: 9px;
+}
+
+.sound-mini.is-playing .sound-mini-bars i {
+  animation: sound-mini-bar 0.72s ease-in-out infinite alternate;
+}
+
+.sound-mini.is-playing .sound-mini-bars i:nth-child(2) {
+  animation-delay: -0.24s;
+}
+
+.sound-mini.is-playing .sound-mini-bars i:nth-child(3) {
+  animation-delay: -0.46s;
+}
+
+.sound.is-mini .sound-dock {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.sound.is-mini .sound-mini {
+  display: grid;
+  animation: sound-mini-in 0.32s var(--ease) both;
+}
+
+.sound.is-mini .sound-panel {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+@keyframes sound-mini-bar {
+  from {
+    transform: scaleY(0.36);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes sound-mini-in {
+  from {
+    opacity: 0;
+    transform: scale(0.78);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sound-mini,
+  .sound.is-mini .sound-mini,
+  .sound-mini.is-playing .sound-mini-bars i {
+    animation: none;
+  }
 }
 
 .sound-topline {
@@ -903,11 +1031,54 @@ textarea {
   background: rgba(4, 4, 6, 0.62);
 }
 
+@media (max-width: 1160px) {
+  .sound-mini {
+    right: calc(4px - var(--sound-right));
+    bottom: -4px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
 @media (max-width: 520px) {
   .sound {
-    right: 8px;
-    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    width: min(330px, calc(100vw - 16px));
+    --sound-right: 8px;
+    --sound-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    --sound-width: min(330px, calc(100vw - 16px));
+  }
+
+  /* On phones the corner stays inside the page's side padding as a slim
+     edge tab, so the tucked player never sits on a line of text. */
+  .sound-mini {
+    right: calc(0px - var(--sound-right));
+    bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    width: 16px;
+    height: 68px;
+    border-radius: 9px 0 0 9px;
+    border-right: 0;
+  }
+
+  /* Keep a finger-sized target without letting the glass grow over the
+     page gutter. */
+  .sound-mini::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    bottom: -6px;
+    right: 0;
+    width: 38px;
+  }
+
+  .sound-mini-bars {
+    gap: 2px;
+  }
+
+  .sound-mini:hover {
+    transform: none;
+  }
+
+  .sound-mini:focus-visible {
+    outline-offset: -3px;
   }
 
   .sound-panel {
@@ -2611,10 +2782,10 @@ textarea {
 
 .stack-row-role {
   font-family: var(--mono);
-  font-size: 0.54rem;
-  letter-spacing: 0.16em;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #6c675e;
+  color: #7f796e;
   transition: color 0.3s ease;
 }
 
@@ -2633,7 +2804,7 @@ textarea {
 }
 
 .stack-row.is-on .stack-row-role {
-  color: #a8a297;
+  color: #b5afa3;
 }
 
 .stack-row:focus-visible {
