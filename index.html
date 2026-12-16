@@ -61,7 +61,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=2026-12-15s" />
+    <link rel="stylesheet" href="styles.css?v=2026-12-15t" />
 
     <script>
       /* The loader is opt-in: no JS means no overlay, ever. */
@@ -478,7 +478,7 @@
 
           <div class="map-grid">
             <div class="globe-wrap">
-              <canvas id="globe" width="720" height="720" aria-label="A globe of the real countries, zoomed in on Nepal, Kathmandu and Dhumbarahi"></canvas>
+              <canvas id="globe" width="720" height="720" aria-label="A translucent globe of the real countries, zoomed in on Nepal and its seven province capitals"></canvas>
               <div class="globe-pins" id="globePins" aria-hidden="true"></div>
               <button class="globe-zoom" id="globeZoom" type="button">Zoom to Nepal</button>
               <p class="globe-alt" aria-hidden="true">
@@ -498,11 +498,26 @@
                 <div><dt>Local time</dt><dd id="mapClock">--:--</dd></div>
               </dl>
               <p class="map-note">
-                Nepal sits between India and China, under the highest mountains on earth.
-                Dhumbarahi is an area in the north of Kathmandu.
-                The clock above is the real time there, from your device's clock.
+                Nepal is seven provinces and 77 districts, between India and China,
+                under the highest mountains on earth. Dhumbarahi is an area in the
+                north of Kathmandu. The clock above is the real time there, from
+                your device's clock.
               </p>
             </div>
+          </div>
+
+          <div class="province-dossier">
+            <div class="province-head">
+              <div>
+                <p class="k">Nepal · seven provinces</p>
+                <h3 class="province-title">Seven provinces, <em>one home</em></h3>
+              </div>
+              <p class="province-lede">
+                Every province, its capital, and a few cities I know. Hover one
+                to light its capital dot on the globe.
+              </p>
+            </div>
+            <ol class="province-grid" id="provinceGrid"></ol>
           </div>
         </div>
       </section>
@@ -570,7 +585,34 @@
               </div>
               <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
             </div>
-            <ul class="contact-links" id="contactLinks"></ul>
+            <div class="contact-side">
+              <div class="dc-card" id="discordCard" data-state="static" data-status="unknown">
+                <div class="dc-top">
+                  <p class="dc-label">Discord<span class="dc-live-dot" aria-hidden="true"></span></p>
+                  <a class="dc-open" id="discordProfileLink" href="https://discord.com/" target="_blank" rel="noopener" hidden>Profile ↗</a>
+                </div>
+                <div class="dc-main">
+                  <span class="dc-avatar" id="discordAvatar">
+                    <span class="dc-initials" id="discordMono">SB</span>
+                    <img id="discordAvatarImg" alt="" width="64" height="64" decoding="async" hidden />
+                    <i class="dc-dot" aria-hidden="true"></i>
+                  </span>
+                  <div class="dc-id">
+                    <p class="dc-display" id="discordDisplay">Sugat</p>
+                    <button class="dc-handle" id="discordHandle" type="button" data-copy="ItzHermit_" title="Copy my Discord name">
+                      <span class="dc-handle-name">@ItzHermit_</span>
+                      <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
+                    </button>
+                  </div>
+                </div>
+                <p class="dc-activity" id="discordActivity">Say hi on Discord.</p>
+                <div class="dc-foot">
+                  <span id="discordStatusText">Kathmandu time · UTC+5:45</span>
+                  <span class="dc-clock"><b id="dcClock">--:--</b> NPT</span>
+                </div>
+              </div>
+              <ul class="contact-links" id="contactLinks"></ul>
+            </div>
           </div>
         </div>
       </section>
@@ -594,13 +636,13 @@
 
     <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-dot"></span></div>
 
-    <script src="loader.js?v=2026-12-15s"></script>
-    <script src="config.js?v=2026-12-15s"></script>
-    <script src="stars.js?v=2026-12-15s"></script>
-    <script src="globe.js?v=2026-12-15s"></script>
-    <script src="guestbook.js?v=2026-12-15s"></script>
-    <script src="app.js?v=2026-12-15s"></script>
-<script src="grain.js?v=2026-12-15s"></script>
-<script src="deck.js?v=2026-12-15s"></script>
+    <script src="loader.js?v=2026-12-15t"></script>
+    <script src="config.js?v=2026-12-15t"></script>
+    <script src="stars.js?v=2026-12-15t"></script>
+    <script src="globe.js?v=2026-12-15t"></script>
+    <script src="guestbook.js?v=2026-12-15t"></script>
+    <script src="app.js?v=2026-12-15t"></script>
+<script src="grain.js?v=2026-12-15t"></script>
+<script src="deck.js?v=2026-12-15t"></script>
 
 </html>
