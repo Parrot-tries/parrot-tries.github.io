@@ -29,6 +29,66 @@ const SITE_CONFIG = {
       { label: "Kathmandu", lat: 27.7172, lon: 85.324 },
       { label: "Dhumbarahi", lat: 27.7247, lon: 85.332 }
     ],
+    /* The seven provinces, their capitals, and a few real cities in each.
+       The lat/lon are the capital, used for the dots on the globe. */
+    provinces: [
+      {
+        name: "Koshi",
+        capital: "Biratnagar",
+        districts: 14,
+        cities: ["Dharan", "Itahari", "Ilam"],
+        lat: 26.4525,
+        lon: 87.2718
+      },
+      {
+        name: "Madhesh",
+        capital: "Janakpur",
+        districts: 8,
+        cities: ["Birgunj", "Rajbiraj", "Kalaiya"],
+        lat: 26.7288,
+        lon: 85.9254
+      },
+      {
+        name: "Bagmati",
+        capital: "Hetauda",
+        districts: 13,
+        cities: ["Kathmandu", "Lalitpur", "Bhaktapur", "Bharatpur"],
+        lat: 27.4287,
+        lon: 85.0322
+      },
+      {
+        name: "Gandaki",
+        capital: "Pokhara",
+        districts: 11,
+        cities: ["Gorkha", "Baglung", "Besishahar"],
+        lat: 28.2096,
+        lon: 83.9856
+      },
+      {
+        name: "Lumbini",
+        capital: "Deukhuri",
+        districts: 12,
+        cities: ["Butwal", "Bhairahawa", "Ghorahi"],
+        lat: 27.87,
+        lon: 82.52
+      },
+      {
+        name: "Karnali",
+        capital: "Birendranagar",
+        districts: 10,
+        cities: ["Jumla", "Dailekh", "Musikot"],
+        lat: 28.6,
+        lon: 81.6333
+      },
+      {
+        name: "Sudurpashchim",
+        capital: "Godawari",
+        districts: 9,
+        cities: ["Dhangadhi", "Bhimdatta", "Dadeldhura"],
+        lat: 28.61,
+        lon: 80.59
+      }
+    ],
     email: "sugatbhattarai15@gmail.com",
     intro: "I build small, fast websites by hand. No framework, no build step, no bloat.",
     heroNote:
@@ -44,7 +104,17 @@ const SITE_CONFIG = {
       { label: "Instagram", handle: "sugatbhattar.ai", url: "https://instagram.com/sugatbhattar.ai" },
       { label: "Discord", handle: "ItzHermit_", copy: true },
       { label: "Email", handle: "sugatbhattarai15@gmail.com", url: "mailto:sugatbhattarai15@gmail.com" }
-    ]
+    ],
+    /* The presence card reads live status from Lanyard once the numeric
+       Discord user id is filled in. With id empty it stays a quiet copy
+       card: handle, local time, no invented "online" claim. */
+    discord: {
+      handle: "ItzHermit_",
+      display: "Sugat",
+      initials: "SB",
+      id: "",
+      note: "Kathmandu time · UTC+5:45"
+    }
   },
 
   receipts: [
