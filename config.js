@@ -162,10 +162,80 @@ const SITE_CONFIG = {
   work: {
     heading: "Work",
     intro:
-      "Six builds I shipped and still look after. Each one names the problem, the hard part, and what I would change next.",
+      "Eight builds I shipped and still look after. Each one names the problem, the hard part, and what I would change next.",
     /* acc is sampled from each demo's own stylesheet, so the reel takes
        on the colour the project already uses instead of a decorative one. */
     items: [
+      {
+        id: "ghostcheck",
+        acc: "#8b8cf6",
+        title: "Ghostcheck",
+        year: "2026",
+        role: "Design and code",
+        kind: "Developer tool",
+        outcome: "10 rules · 4 severities · 45 tests · 0 model calls",
+        lede:
+          "Repository intelligence for AI coding instructions. It compares AGENTS.md, CLAUDE.md and README files against what the repository actually contains: manifests, lockfiles, scripts, frameworks and Git history.",
+        problem:
+          "AI coding agents follow repository instructions for builds, tests and paths. When those instructions drift, the agent confidently does the wrong thing: the docs say pnpm while the lockfile says npm, a documented script was deleted three releases ago, the README asks for Node 20 while engines asks for Node 24.",
+        hard:
+          "The hard part was evidence. Every finding has to cite the instruction line, the repository fact and a confidence basis, with no guessing and no model in the loop. Ten deterministic rules cover paths, configs, commands, package managers, frameworks, duplicates and stale docs; review and patch export follow, and the scanned tree is never written to.",
+        did: [
+          "TypeScript monorepo: Next.js web and API, CLI, analyzer, core, shared",
+          "Local path or ZIP scan; instruction discovery across eight convention files",
+          "Ten deterministic consistency rules, each with file and line evidence",
+          "Accept, reject or reset every finding; export a unified patch, never apply it",
+          "Bounded Git history inspection for deleted or renamed components",
+          "45 unit tests and 8 Playwright end-to-end tests on Windows"
+        ],
+        stats: [
+          { k: "Rules", v: "10" },
+          { k: "Severities", v: "4" },
+          { k: "Tests", v: "45" },
+          { k: "Model calls", v: "0" }
+        ],
+        next:
+          "Add GitHub API ingestion so a repository can be scanned without cloning it, then share a read-only report for review.",
+        tags: ["TypeScript", "Next.js", "SQLite", "Node", "Playwright"],
+        live: "",
+        repo: "https://github.com/Parrot-tries/ghostcheck",
+        preview: "ghostcheck"
+      },
+      {
+        id: "scriptguard",
+        acc: "#b4763a",
+        title: "Scriptguard",
+        year: "2026",
+        role: "Design and code",
+        kind: "Document QA",
+        outcome: "9 checks · 270 tests · Devanagari shaping · 0 OCR",
+        lede:
+          "A local-first integrity check for multilingual documents. It compares the text you authored against the text an exported PDF actually carries, then inspects Unicode, Devanagari shaping, embedded fonts and the rendered page.",
+        problem:
+          "A document can look correct and still be wrong. A PDF text layer drops a vowel sign, so copy and paste returns different words. A font lacks a conjunct glyph and the renderer substitutes .notdef. A Latin-only subset loses Devanagari coverage. Word processors show the rendered page, never the codepoints.",
+        hard:
+          "Shaping had to be real: HarfBuzz cluster shaping with bundled Devanagari-capable fonts, checking conjuncts, matras, viramas and ZWJ/ZWNJ against the font's cmap. Then exact codepoint and grapheme diffs between source and text layer, page rasterisation at a controlled DPI, and optional visual regression. Checks that cannot run report NOT TESTED, never a guess.",
+        did: [
+          "FastAPI pipeline plus a Next.js client over the same public HTTP API",
+          "Nine checks: extraction, unicode, shaping, PDF structure, fonts, text, comparison, rendering, visual diff",
+          "HarfBuzz cluster shaping on bundled Noto Devanagari fonts",
+          "Exact codepoint and grapheme diffs, normalisation-aware",
+          "Role and file-signature validation before a job is queued",
+          "270 pytest tests and 12 Playwright end-to-end tests"
+        ],
+        stats: [
+          { k: "Checks", v: "9" },
+          { k: "Tests", v: "270" },
+          { k: "Fonts", v: "Noto" },
+          { k: "OCR", v: "None" }
+        ],
+        next:
+          "Add an optional OCR adapter for scanned documents and full-document visual diffs beyond the first page.",
+        tags: ["Python", "FastAPI", "Next.js", "HarfBuzz", "MuPDF"],
+        live: "",
+        repo: "https://github.com/Parrot-tries/scriptguard",
+        preview: "scriptguard"
+      },
       {
         id: "weather",
         acc: "#ff6a2b",
@@ -381,7 +451,7 @@ const SITE_CONFIG = {
     titleA: "Hire the kid",
     titleB: "who ships.",
     text:
-      "No framework, no fluff, no invoice surprise. I am 16, self-taught, and I have already shipped six builds that run in the wild. Give me a small problem with a real deadline and watch what happens.",
+      "No framework, no fluff, no invoice surprise. I am 16, self-taught, and I have already shipped eight builds that run in the wild. Give me a small problem with a real deadline and watch what happens.",
     roles: ["Freelance small sites", "Remote internship", "Junior front-end", "Fixes & speed-ups"],
     copyLabel: "Copy my pitch",
     mailLabel: "Email me"
