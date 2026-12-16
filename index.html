@@ -61,7 +61,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=2026-12-16c" />
+    <link rel="stylesheet" href="styles.css?v=2026-12-16d" />
 
     <script>
       /* The loader is opt-in: no JS means no overlay, ever. */
@@ -185,6 +185,7 @@
     <div class="sound-scrim" id="soundScrim" hidden></div>
 
     <aside class="sound" id="sound" aria-label="Music player">
+      <span class="sound-parking" id="soundPark" aria-hidden="true"></span>
       <div class="sound-panel" id="soundPanel">
         <div class="sound-top">
           <p class="sound-k" id="soundLabel">Sound</p>
@@ -241,6 +242,17 @@
           </button>
         </div>
       </div>
+
+      <button
+        class="sound-mini"
+        id="soundMini"
+        type="button"
+        aria-label="Show the music player"
+        aria-controls="soundPanel"
+        title="Show the music player"
+      >
+        <span class="sound-mini-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
 
       <audio id="soundAudio" preload="none" loop></audio>
     </aside>
@@ -649,13 +661,13 @@
 
     <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-dot"></span></div>
 
-    <script src="loader.js?v=2026-12-16c"></script>
-    <script src="config.js?v=2026-12-16c"></script>
-    <script src="stars.js?v=2026-12-16c"></script>
-    <script src="globe.js?v=2026-12-16c"></script>
-    <script src="guestbook.js?v=2026-12-16c"></script>
-    <script src="app.js?v=2026-12-16c"></script>
-<script src="grain.js?v=2026-12-16c"></script>
-<script src="deck.js?v=2026-12-16c"></script>
+    <script src="loader.js?v=2026-12-16d"></script>
+    <script src="config.js?v=2026-12-16d"></script>
+    <script src="stars.js?v=2026-12-16d"></script>
+    <script src="globe.js?v=2026-12-16d"></script>
+    <script src="guestbook.js?v=2026-12-16d"></script>
+    <script src="app.js?v=2026-12-16d"></script>
+<script src="grain.js?v=2026-12-16d"></script>
+<script src="deck.js?v=2026-12-16d"></script>
 
 </html>
