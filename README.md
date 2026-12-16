@@ -133,22 +133,25 @@ stays where it is until the reader is done with it. The work list and every
 other long block can be read top to bottom without the page taking over.
 
 From 1024px wide, with motion allowed, the work section becomes a scroll-driven
-deck: the stage pins to the viewport and native vertical scroll slides the six
-cases sideways, one per screen, easing each move through a smoothstep blend so
-motion settles into a slide without stopping. Inside each slide the parts move
-at different rates: the copy and cover drift apart over a giant ghost index,
-each title word lifts out of its own mask on its own beat, the cover bar drops
-in, and the cover frame wipes open from the right while the page inside slides
-and settles from a 0.9 zoom. The index, outcome, lede, stats, rules, next note,
-problem, hard part, what-I-did list and tags cascade in one after another with
-their own offsets and spans; the same sequence runs in reverse as a slide
-leaves. The footer number rolls on a two-drum odometer, the active project name
-rolls vertically, and a polite live region announces the current project. Dots,
-arrows and ArrowLeft / ArrowRight keys jump between slides, and inactive slides
-are `inert`. The stage releases at the section's end. Below 1024px, or when
-reduced motion is requested, the six cases stay a plain vertical stack with the
-deck controls hidden. Short viewports reserve the sound dock's corner so the
-copy never sits under the player.
+deck: the stage pins to the viewport and native vertical scroll runs each case
+as an image-first beat. A project opens as a full-bleed cover with a clean
+frame and no copy. As the reader scrolls, that cover folds down into the case
+slot on the right while the browser bar fades and the scrim lifts; the index,
+kind, title, lede, rules, next note and the case columns rise into place on
+their own beats. The next stretch is reading time, then the slide leaves and
+the next cover arrives full-bleed. Every value is driven by one local progress
+number per slide, so scrolling up runs the same sequence in reverse with no
+jumps; the track only moves during the hand-off, and the last project stops at
+its reading hold. The cover keeps its measured geometry: both the full-bleed
+frame and the slot rect are read in the slide's own grid space and interpolated,
+so the image parks exactly in its slot at any viewport. The footer number rolls
+on a two-drum odometer, the active project name rolls vertically, and a polite
+live region announces the current project. Dots, arrows and ArrowLeft /
+ArrowRight keys jump to each project's start, so the image always arrives
+first; inactive slides are `inert`. The stage releases at the section's end.
+Below 1024px, or when reduced motion is requested, the six cases stay a plain
+vertical stack with the deck controls hidden. Short viewports reserve the sound
+dock's corner so the copy never sits under the player.
 
 A rail on the right marks the section in view. Clicking a rail link glides to
 the section instead of cutting to it. Section heads, paragraphs, cards and rows
