@@ -4277,19 +4277,23 @@ textarea {
 }
 /* =================================================================
    Work deck: each case is a full screen slide. Native scroll drives
-   the track; nothing intercepts the wheel. Vertical stack on mobile
+   the reel; nothing intercepts the wheel. Vertical stack on mobile
    and under reduced motion.
 
-   Deck mode writes --d (distance from center, in slides) and --q
-   (centered progress, 1 at rest) on every slide. Reveal parts hang
-   off --q through .rv, each with its own offset and span, so cover,
-   title words, copy, stats, tags and case notes arrive in sequence
-   while the slide is travelling.
+   Each slide carries its own local progress --p (0..1). The capture
+   holds full-bleed while --m is 0, then folds into the case slot as
+   --m runs to 1. Text hangs off --q through .rv, each part with its
+   own offset and span, so the copy, stats, tags and case notes
+   stagger in only after the image has made room. The overlay title
+   is timed off --p through .iw-in. The last 16% of --p slides the
+   reel to the next full-bleed capture; scrolling back reverses it.
    ================================================================= */
 
 .work-stage { width: 100%; }
 .work-deck-ui { display: none; }
 .work-ghost { display: none; }
+.work-slot { display: none; }
+.imm-overlay { display: none; }
 
 .deck-sr {
   position: absolute;
@@ -4357,21 +4361,52 @@ textarea {
     min-height: 0;
     padding: 0;
     position: relative;
+    background: var(--ink);
   }
 
   #work.is-work-deck .work-stage {
     position: sticky;
     top: 0;
-    display: flex;
-    flex-direction: column;
+    display: block;
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
+    background: var(--ink);
+  }
+
+  /* Chrome scrims: the fixed bar and section head sit over the capture,
+     as does the dock/HUD rail. Both need a floor to land on. */
+  #work.is-work-deck .work-stage::before,
+  #work.is-work-deck .work-stage::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  #work.is-work-deck .work-stage::before {
+    top: 0;
+    height: clamp(112px, 17vh, 168px);
+    background: linear-gradient(to bottom, rgba(10, 10, 12, 0.78) 0%, rgba(10, 10, 12, 0.38) 52%, rgba(10, 10, 12, 0) 100%);
+  }
+
+  #work.is-work-deck .work-stage::after {
+    bottom: 0;
+    height: clamp(64px, 9vh, 84px);
+    background: linear-gradient(to top, rgba(10, 10, 12, 0.88) 0%, rgba(10, 10, 12, 0.45) 55%, rgba(10, 10, 12, 0) 100%);
   }
 
   #work.is-work-deck .work-head-wrap {
-    flex: 0 0 auto;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 6;
     padding-top: clamp(64px, 8vh, 82px);
+    pointer-events: none;
+    text-shadow: 0 1px 16px rgba(0, 0, 0, 0.55);
   }
 
   #work.is-work-deck .work-head-wrap .section-head {
@@ -4397,6 +4432,11 @@ textarea {
 
   #work.is-work-deck .section-title br { display: none; }
 
+  /* Once the line break is gone, keep the words apart: the serif "I"
+     leans straight into "made" without an explicit gap. */
+  #work.is-work-deck .section-title em::before { content: " "; }
+  #work.is-work-deck .section-title { word-spacing: 0.04em; }
+
   #work.is-work-deck .section-lede {
     grid-column: auto;
     flex: 1 1 0;
@@ -4405,6 +4445,7 @@ textarea {
     margin-left: 4px;
     font-size: 0.76rem;
     line-height: 1.45;
+    color: rgba(242, 239, 232, 0.74);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -4412,10 +4453,10 @@ textarea {
   }
 
   #work.is-work-deck .work-viewport {
-    flex: 1 1 auto;
-    min-height: 0;
-    position: relative;
+    position: absolute;
+    inset: 0;
     overflow: hidden;
+    z-index: 1;
   }
 
   #work.is-work-deck .work-list {
@@ -4436,10 +4477,9 @@ textarea {
     height: 100%;
     padding: 0;
     border: 0;
-    display: flex;
-    align-items: stretch;
+    display: block;
     overflow: hidden;
-    will-change: transform;
+    background: var(--ink);
   }
 
   /* Oversized editorial index behind each case. */
@@ -4458,25 +4498,23 @@ textarea {
     pointer-events: none;
     user-select: none;
     white-space: nowrap;
-    opacity: calc(0.4 + var(--q, 1) * 0.6);
-    transform: translate3d(calc(var(--d, 0) * 18%), -50%, 0);
+    opacity: calc(0.3 + var(--q, 0) * 0.7);
+    transform: translate3d(calc((1 - var(--q, 0)) * 7%), -50%, 0);
     will-change: transform;
   }
 
   #work.is-work-deck .work-slide .slide-grid {
     display: grid;
-    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.18fr);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.16fr);
     gap: clamp(24px, 3vw, 52px);
     align-items: center;
     align-content: center;
     height: 100%;
-    padding-top: 10px;
-    padding-bottom: 10px;
+    padding-top: clamp(118px, 15vh, 150px);
+    padding-bottom: clamp(78px, 10vh, 96px);
     box-sizing: border-box;
     position: relative;
     z-index: 1;
-    transform: translate3d(calc(var(--d, 0) * 4.5%), 0, 0);
-    will-change: transform;
   }
 
   #work.is-work-deck .slide-copy {
@@ -4484,8 +4522,6 @@ textarea {
     flex-direction: column;
     align-items: flex-start;
     min-width: 0;
-    transform: translate3d(calc(var(--d, 0) * 3.2%), 0, 0);
-    will-change: transform;
   }
 
   #work.is-work-deck .slide-visual {
@@ -4494,9 +4530,16 @@ textarea {
     gap: 10px;
     min-width: 0;
     align-self: center;
-    transform-origin: center center;
-    transform: translate3d(calc(var(--d, 0) * -4.5%), 0, 0) rotate(calc(var(--d, 0) * -1.1deg));
-    will-change: transform;
+  }
+
+  /* Invisible placeholder the capture folds down onto. JS measures it
+     and writes --tx/--ty/--tw/--th on the slide. */
+  #work.is-work-deck .work-slide .work-slot {
+    display: block;
+    width: 100%;
+    height: clamp(232px, calc(27vh + 5vw + 31px), 400px);
+    visibility: hidden;
+    pointer-events: none;
   }
 
   #work.is-work-deck .work-slide.reveal {
@@ -4504,6 +4547,14 @@ textarea {
     transform: none;
     clip-path: none;
     transition: none;
+  }
+
+  /* Until the capture has folded away, the case text stays out of the
+     tab order and out of the reader. */
+  #work.is-work-deck .work-slide:not(.is-text) .slide-copy,
+  #work.is-work-deck .work-slide:not(.is-text) .case-grid,
+  #work.is-work-deck .work-slide:not(.is-text) .case-did {
+    visibility: hidden;
   }
 
   /* Generic reveal: offset o, span s, start travel rx/ry, scale, tilt. */
@@ -4648,18 +4699,31 @@ textarea {
     padding: 3px 6px;
   }
 
-  /* Cover: bar drops in, frame wipes open and the page inside settles. */
+  /* The capture: a full-bleed still that folds into the case slot. */
   #work.is-work-deck .work-slide .work-cover {
-    --tc: clamp(0, calc((var(--q, 1) - 0.06) / 0.6), 1);
+    position: absolute;
+    z-index: 2;
+    left: calc((1 - var(--m, 0)) * var(--fx, 0px) + var(--m, 0) * var(--tx, 0px));
+    top: calc((1 - var(--m, 0)) * var(--fy, 0px) + var(--m, 0) * var(--ty, 0px));
+    width: calc((1 - var(--m, 0)) * var(--fw, 100vw) + var(--m, 0) * var(--tw, 0px));
+    height: calc((1 - var(--m, 0)) * var(--fh, 100vh) + var(--m, 0) * var(--th, 0px));
     margin: 0;
-    width: 100%;
-    position: relative;
-    background: transparent;
-    box-shadow: 0 34px 80px -46px rgba(0, 0, 0, 0.95);
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--m, 0) * 12px);
+    background: #0b0b0f;
+    box-shadow:
+      inset 0 0 0 1px rgba(242, 239, 232, calc(var(--m, 0) * 0.2)),
+      0 calc(var(--m, 0) * 34px) calc(var(--m, 0) * 80px) calc(var(--m, 0) * -44px) rgba(0, 0, 0, 0.95);
+    overflow: hidden;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     opacity: 1;
     clip-path: none;
     transition: none;
-    transform: translate3d(0, calc((1 - var(--tc)) * 22px), 0);
+    transform: none;
+    will-change: left, top, width, height;
   }
 
   #work.is-work-deck .work-slide .work-cover.reveal {
@@ -4669,33 +4733,199 @@ textarea {
   }
 
   #work.is-work-deck .work-slide .work-cover-bar {
-    padding: 7px 11px;
+    flex: 0 0 auto;
+    height: calc(var(--m, 0) * 31px);
+    padding: 0 11px;
+    border-bottom: 1px solid rgba(242, 239, 232, calc(var(--m, 0) * 0.11));
+    overflow: hidden;
+    opacity: var(--m, 0);
+    box-sizing: border-box;
+    pointer-events: none;
   }
 
   #work.is-work-deck .work-slide .work-cover-frame {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
     aspect-ratio: auto;
-    height: clamp(205px, 27vh + 5vw, 370px);
     overflow: hidden;
     background: #050507;
-    clip-path: inset(0 calc((1 - var(--tc, 1)) * 100%) 0 0);
   }
 
-  #work.is-work-deck .work-slide .work-cover-frame > img,
-  #work.is-work-deck .work-slide .work-cover-frame > .work-cover-hit {
-    transform: translate3d(calc((1 - var(--tc, 1)) * 6%), 0, 0) scale(calc(0.9 + var(--tc, 1) * 0.1));
-    transition: none;
-    will-change: transform;
+  #work.is-work-deck .work-slide .work-cover-frame > .work-cover-hit,
+  #work.is-work-deck .work-slide .work-cover-frame > img {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   #work.is-work-deck .work-slide .work-cover-hit img {
-    transform: scale(1.03) translate3d(calc(var(--d, 0) * -4.5%), 0, 0);
-    transition: transform 0.9s var(--ease);
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+    transform: translate3d(0, calc((0.5 - var(--p, 0)) * -1.6%), 0)
+      scale(calc(1.015 + var(--m, 0) * 0.035));
+    scale: var(--hz, 1);
+    transition: scale 0.9s var(--ease);
     will-change: transform;
   }
 
   #work.is-work-deck .work-slide .work-cover-hit:hover img,
   #work.is-work-deck .work-slide .work-cover-hit:focus-visible img {
-    transform: scale(1.085) translate3d(calc(var(--d, 0) * -4.5%), 0, 0);
+    --hz: 1.045;
+  }
+
+  #work.is-work-deck .work-slide .work-cover-go {
+    z-index: 3;
+    font-size: 0.56rem;
+  }
+
+  /* Immersive overlay: scrim, meta row, masked title and the cue.
+     The scrim and the small type are gated on --po so the capture is
+     clean at rest; they rise with the first title word, then the whole
+     layer fades as the capture folds into its slot. */
+  #work.is-work-deck .work-slide .imm-overlay {
+    --po: clamp(0, calc((var(--p, 0) - 0.006) / 0.05), 1);
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    color: var(--paper);
+    opacity: calc(1 - clamp(0, var(--m, 0) / 0.34, 1));
+    box-sizing: border-box;
+  }
+
+  #work.is-work-deck .work-slide .imm-overlay::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(5, 5, 8, 0.96) 0%,
+      rgba(5, 5, 8, 0.88) 16%,
+      rgba(5, 5, 8, 0.66) 34%,
+      rgba(5, 5, 8, 0.24) 56%,
+      rgba(5, 5, 8, 0) 74%
+    );
+    opacity: var(--po);
+  }
+
+  #work.is-work-deck .work-slide .imm-ghost {
+    position: absolute;
+    right: clamp(8px, 3vw, 46px);
+    top: 50%;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(13rem, 30vw, 32rem);
+    line-height: 0.78;
+    letter-spacing: -0.06em;
+    color: rgba(242, 239, 232, 0.05);
+    opacity: var(--po);
+    transform: translate3d(calc(var(--p, 0) * -5%), -50%, 0) rotate(-2deg);
+    white-space: nowrap;
+  }
+
+  #work.is-work-deck .work-slide .imm-body {
+    position: absolute;
+    left: clamp(22px, 5vw, 66px);
+    right: clamp(22px, 5vw, 66px);
+    bottom: clamp(124px, 17vh, 156px);
+    transform: translate3d(0, calc((1 - var(--po)) * 20px + var(--m, 0) * 26px), 0);
+  }
+
+  #work.is-work-deck .work-slide .imm-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 clamp(12px, 1.8vh, 20px);
+    font-family: var(--mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(242, 239, 232, 0.82);
+    opacity: var(--po);
+  }
+
+  #work.is-work-deck .work-slide .imm-meta > i {
+    display: block;
+    flex: 0 0 auto;
+    width: 26px;
+    height: 1px;
+    background: rgba(242, 239, 232, 0.32);
+  }
+
+  #work.is-work-deck .work-slide .imm-index {
+    color: var(--paper);
+  }
+
+  #work.is-work-deck .work-slide .imm-title {
+    margin: 0;
+    max-width: 16ch;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(2.4rem, 4.6vw + 1vh, 6rem);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    text-shadow: 0 2px 26px rgba(0, 0, 0, 0.65), 0 1px 2px rgba(0, 0, 0, 0.55);
+  }
+
+  #work.is-work-deck .work-slide .iw {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding: 0.12em 0.04em 0.2em;
+    margin: -0.12em -0.04em -0.2em;
+  }
+
+  #work.is-work-deck .work-slide .iw-in {
+    display: inline-block;
+    --it: clamp(0, calc((var(--p, 0) - 0.015 - var(--ii, 0) * 0.03) / 0.14), 1);
+    opacity: var(--it);
+    transform: translate3d(0, calc((1 - var(--it)) * 128%), 0) rotate(calc((1 - var(--it)) * 3deg));
+    transform-origin: left bottom;
+  }
+
+  /* The scroll cue rides the meta row instead of stacking under the
+     title, so the composition stays one line plus one title. */
+  #work.is-work-deck .work-slide .imm-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    padding-left: 18px;
+    color: rgba(242, 239, 232, 0.62);
+    opacity: var(--po);
+    transform: translate3d(0, calc((1 - var(--po)) * 8px), 0);
+  }
+
+  #work.is-work-deck .work-slide .imm-hint i {
+    position: relative;
+    display: block;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 1px;
+    background: rgba(242, 239, 232, 0.24);
+    overflow: hidden;
+  }
+
+  #work.is-work-deck .work-slide .imm-hint i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    transform: translateX(-100%);
+    animation: immCue 2.4s var(--ease) infinite;
+  }
+
+  @keyframes immCue {
+    0% { transform: translateX(-100%); }
+    55% { transform: translateX(0); }
+    100% { transform: translateX(100%); }
   }
 
   #work.is-work-deck .work-slide .case-grid {
@@ -4747,11 +4977,14 @@ textarea {
     display: flex;
     align-items: center;
     gap: 14px;
-    flex: 0 0 auto;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 6;
     padding-bottom: clamp(12px, 2vh, 18px);
-    padding-right: min(338px, 30vw);
-    position: relative;
-    z-index: 3;
+    padding-right: min(364px, 34vw);
+    text-shadow: 0 1px 14px rgba(0, 0, 0, 0.5);
   }
 }
 
@@ -4915,24 +5148,29 @@ textarea {
   cursor: default;
 }
 
-/* Low-end devices skip the stagger and keep the motion lateral only. */
+/* Low-end devices keep the reel but drop the morph and stagger: every
+   case sits parked behind its text, no full-bleed phase. */
 .is-lean #work.is-work-deck .work-slide {
+  --p: 1 !important;
+  --m: 1 !important;
   --q: 1 !important;
 }
 
-.is-lean #work.is-work-deck .work-slide .work-cover-frame {
-  clip-path: none;
+.is-lean #work.is-work-deck .work-slide .slide-copy,
+.is-lean #work.is-work-deck .work-slide .case-grid,
+.is-lean #work.is-work-deck .work-slide .case-did {
+  visibility: visible !important;
 }
 
 /* Below 860px tall the fixed sound dock reaches up into the stage, so
-   the slide content reserves its footprint and the cover gives ground. */
+   the slide content reserves its footprint and the capture gives ground. */
 @media (max-height: 860px) and (min-width: 1024px) {
   #work.is-work-deck .work-slide .slide-grid {
-    padding-bottom: 76px;
+    padding-bottom: 100px;
   }
 
-  #work.is-work-deck .work-slide .work-cover-frame {
-    height: clamp(160px, 18.5vh + 3vw, 300px);
+  #work.is-work-deck .work-slide .work-slot {
+    height: clamp(191px, calc(18.5vh + 3vw + 31px), 331px);
   }
 }
 
@@ -4941,8 +5179,12 @@ textarea {
     padding-top: 62px;
   }
 
-  #work.is-work-deck .work-slide .work-cover-frame {
-    height: clamp(150px, 18vh + 2.6vw, 260px);
+  #work.is-work-deck .work-slide .slide-grid {
+    padding-bottom: 92px;
+  }
+
+  #work.is-work-deck .work-slide .work-slot {
+    height: clamp(181px, calc(18vh + 2.6vw + 31px), 291px);
   }
 
   #work.is-work-deck .work-slide .work-lede {
