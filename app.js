@@ -216,7 +216,7 @@
           var coverHTML = cover
             ? '<figure class="work-cover reveal">' +
               '<div class="work-cover-bar" aria-hidden="true"><i></i><i></i><i></i>' +
-              "<span>" + esc(String(w.live || w.repo || "sugat.me").replace(/^https?:\/\//, "")) + "</span></div>" +
+              "<span>" + esc(String(w.live || w.repo || "parrot-tries.github.io").replace(/^https?:\/\//, "")) + "</span></div>" +
               '<div class="work-cover-frame">' +
               (coverHref
                 ? '<a class="work-cover-hit" href="' + esc(coverHref) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(w.title) + ' in a new tab">' +
