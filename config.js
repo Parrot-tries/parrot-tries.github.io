@@ -1,4 +1,4 @@
-/* ------------------------------------------------------------------
+﻿/* ------------------------------------------------------------------
    ALL EDITABLE CONTENT LIVES HERE.
 
    Change a value in this file and the whole site follows. Nothing is
@@ -128,7 +128,7 @@ const SITE_CONFIG = {
     lead:
       "16. Kathmandu. Self-taught. I got into computers through games, then wanted a page that was actually mine — so I learned HTML, CSS and JavaScript one broken layout at a time.",
     paragraphs: [
-      "No CS degree yet, no office badge. What I have is finished work: six projects that run, a live guestbook backed by a real database, and a bug list I keep for myself. I build the whole thing — the layout, the code, and the place where it lives.",
+      "No CS degree yet, no office badge. What I have is finished work: nine projects that run, a live guestbook backed by a real database, and a bug list I keep for myself. I build the whole thing — the layout, the code, and the place where it lives.",
       "Everything here is plain HTML, CSS and JavaScript. It has to open on a slow phone with two bars of signal, or it does not count.",
       "I learn by building the thing badly first, then fixing it. I read the source of pages I like. I keep notes on what broke, so I do not break it twice. Most of what I know came from games, esports streams and a browser with the inspect panel open.",
       "Next, I want harder problems and real users: a live map, a form that saves, a page that survives a dropped connection. When I am not at the screen I am gaming or watching esports."
@@ -162,10 +162,45 @@ const SITE_CONFIG = {
   work: {
     heading: "Work",
     intro:
-      "Eight builds I shipped and still look after. Each one names the problem, the hard part, and what I would change next.",
+      "Nine builds I shipped and still look after. Each one names the problem, the hard part, and what I would change next.",
     /* acc is sampled from each demo's own stylesheet, so the reel takes
        on the colour the project already uses instead of a decorative one. */
     items: [
+      {
+        id: "signal",
+        acc: "#c8ff3d",
+        title: "Signal",
+        year: "2026",
+        role: "Design and code",
+        kind: "Curated archive",
+        outcome: "24 signals · 6 territories · 5 classes · 29 QA checks",
+        lede:
+          "A curated archive for the corners of the internet that never make a feed. Twenty-four real sites, sorted by territory and by how lost they are.",
+        problem:
+          "Bookmarks rot and search rewards the same ten pages. A good small site is easy to find once and impossible to find again. I wanted an archive with an editor's taste, not a ranking: no infinite feed, no engagement score, no algorithm pretending to know what I like.",
+        hard:
+          "The archive is only as good as its entries, so every one is a real site checked before release, with an original note instead of copied copy. The explorer keeps its whole state in the URL, so a filtered view can be shared and reloaded. Saves and submissions stay local and are validated on every read, because a broken LocalStorage should never break the page.",
+        did: [
+          "Editorial home page: type-led hero, instant search, featured and latest signals",
+          "Explorer with live search, category and classification filters, newest or A-Z sorting",
+          "Detail pages with archive number, editorial note, save toggle and nearby signals",
+          "Saved collection in LocalStorage, persistent and synced across tabs",
+          "Submit a discovery with URL normalisation, scheme checks and duplicate detection",
+          "29 browser checks against system Chrome, from routes to overflow at 360px"
+        ],
+        stats: [
+          { k: "Signals", v: "24" },
+          { k: "Territories", v: "6" },
+          { k: "Classes", v: "5" },
+          { k: "QA checks", v: "29" }
+        ],
+        next:
+          "Add a small shared backend with accounts, so submissions can be moderated and a saved list can be sent as a link.",
+        tags: ["React 19", "TypeScript", "Vite", "Tailwind", "Framer Motion"],
+        live: "https://signal-the-internet-s-lost-found-010wyc.freebuff.site",
+        repo: "https://github.com/Parrot-tries/signal-internet-discovery",
+        preview: "signal"
+      },
       {
         id: "ghostcheck",
         acc: "#8b8cf6",
@@ -451,7 +486,7 @@ const SITE_CONFIG = {
     titleA: "Hire the kid",
     titleB: "who ships.",
     text:
-      "No framework, no fluff, no invoice surprise. I am 16, self-taught, and I have already shipped eight builds that run in the wild. Give me a small problem with a real deadline and watch what happens.",
+      "No framework, no fluff, no invoice surprise. I am 16, self-taught, and I have already shipped nine builds that run in the wild. Give me a small problem with a real deadline and watch what happens.",
     roles: ["Freelance small sites", "Remote internship", "Junior front-end", "Fixes & speed-ups"],
     copyLabel: "Copy my pitch",
     mailLabel: "Email me"
@@ -459,47 +494,83 @@ const SITE_CONFIG = {
 
   stack: {
     heading: "Stack",
-    intro: "What I actually use, and what I am learning. No score bars, no invented years of experience.",
-    groups: [
+    intro:
+      "What all of it is built on, and what I am still learning. Hover a tool to preview it. No score bars, no invented years of experience.",
+    /* One plate per tool, in the order they get reached for. state is
+       "Use" or "Learning" and is printed as-is. */
+    tools: [
       {
-        name: "Structure",
+        name: "HTML",
+        role: "Structure",
         state: "Use",
-        desc: "Written by hand. Real headings, real sections, and forms that still work without a mouse.",
-        items: ["HTML", "Semantic markup", "Forms", "Meta tags"]
+        mark: "HTML",
+        note: "Every section is written by hand. Real headings, real landmarks, forms that still work without a mouse."
       },
       {
-        name: "Style",
+        name: "CSS",
+        role: "Style",
         state: "Use",
-        desc: "One stylesheet with variables. Layouts with grid and flex, and motion that has a reason.",
-        items: ["CSS", "Grid and flex", "Custom properties", "Animation"]
+        mark: "CSS",
+        note: "One stylesheet, custom properties, grid and flex. Every animation on this page is a few lines of it."
       },
       {
-        name: "Behaviour",
+        name: "JavaScript",
+        role: "Language",
         state: "Use",
-        desc: "Plain JavaScript. Pages that read live data and draw on a canvas, with no library.",
-        items: ["JavaScript", "DOM", "Fetch and APIs", "Canvas"]
+        mark: "JavaScript",
+        note: "Plain modules. Fetch, canvas, IntersectionObserver. No bundle step, so what ships is what I wrote."
       },
       {
-        name: "Ship",
+        name: "TypeScript",
+        role: "Types",
         state: "Use",
-        desc: "Git and GitHub, static hosting, and one small Worker for the guestbook.",
-        items: ["Git", "GitHub", "Static hosting", "A Worker for the guestbook"]
+        mark: "TypeScript",
+        note: "Strict mode across the newer repos. The types catch the renamed field before the browser does."
       },
       {
-        name: "Learning",
-        state: "Learning",
-        desc: "Where I am now: faster pages, better keyboard support, and my first TypeScript.",
-        items: ["Page speed", "Accessibility", "TypeScript", "React"]
+        name: "React",
+        role: "UI",
+        state: "Use",
+        mark: "React",
+        note: "Signal is React 19 with a small set of components. Reads a lot closer to HTML than the tutorials suggest."
       },
       {
-        name: "Elsewhere",
-        state: "Interest",
-        desc: "Games, esports and design. Most of what I know came from these.",
-        items: ["Games", "Esports", "Design", "Reading source code"]
+        name: "Next.js",
+        role: "Framework",
+        state: "Use",
+        mark: "Next.js",
+        note: "The Ghostcheck web app runs on it. Server routes for scans, a client for the finding list."
+      },
+      {
+        name: "Tailwind",
+        role: "Styling",
+        state: "Use",
+        mark: "Tailwind",
+        note: "Signal uses Tailwind 4 tokens with a hand-written layer for the parts that repeat. Utilities for layout, CSS for the design."
+      },
+      {
+        name: "Node",
+        role: "Runtime",
+        state: "Use",
+        mark: "Node",
+        note: "Runs the tests, the build and the local servers behind the newer repos. Nothing on this page needs it to load."
+      },
+      {
+        name: "Python",
+        role: "Scripts",
+        state: "Use",
+        mark: "Python",
+        note: "Scriptguard is a FastAPI pipeline. Regex, Unicode and PDF work reads cleaner here than anywhere else."
+      },
+      {
+        name: "Git",
+        role: "History",
+        state: "Use",
+        mark: "Git",
+        note: "Small commits that say what changed and why. The log is the first place I look when something breaks."
       }
     ]
   },
-
   guestbook: {
     heading: "Guestbook",
     intro: "Say what you are building, or a bug you found here. Every note waits for my check before it hits the wall.",
