@@ -752,6 +752,20 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.sound.is-dragging .sound-top {
+  cursor: grabbing;
+}
+
+.sound-top .sound-k {
+  margin-right: auto;
+}
+
+.sound-grip-panel {
+  margin-right: -2px;
 }
 
 .sound-k {

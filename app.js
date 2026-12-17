@@ -2177,60 +2177,74 @@
       scheduleTuck();
     }
 
-    if (dock) {
-      dock.addEventListener("pointerdown", function (e) {
-        if (e.pointerType === "mouse" && e.button !== 0) return;
-        if (e.target.closest && e.target.closest("button, input, a, label")) return;
-        var r = dock.getBoundingClientRect();
-        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: r.left, top: r.top, moved: false };
-        panel.classList.add("is-dragging");
-        try {
-          dock.setPointerCapture(e.pointerId);
-        } catch (err) {}
-        e.preventDefault();
-      });
+    var panelGrip = $("soundPanelGrip");
+    var panelTop = inner && inner.querySelector(".sound-top");
 
-      dock.addEventListener("pointermove", function (e) {
-        if (!drag || e.pointerId !== drag.id) return;
-        var dx = e.clientX - drag.x;
-        var dy = e.clientY - drag.y;
-        if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
-        drag.moved = true;
-        place(drag.left + dx, drag.top + dy, false);
-      });
+    function beginDrag(surface, e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (e.target.closest && e.target.closest("button, input, a, label")) return;
+      var r = panel.getBoundingClientRect();
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: r.left, top: r.top, moved: false };
+      panel.classList.add("is-dragging");
+      try {
+        surface.setPointerCapture(e.pointerId);
+      } catch (err) {}
+      e.preventDefault();
+    }
 
-      function endDrag(e) {
-        if (!drag || e.pointerId !== drag.id) return;
-        drag = null;
-        panel.classList.remove("is-dragging");
-        if (panel.classList.contains("is-placed")) {
-          var r = dock.getBoundingClientRect();
-          place(r.left, r.top, true);
-        }
+    function moveDrag(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x;
+      var dy = e.clientY - drag.y;
+      if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+      drag.moved = true;
+      place(drag.left + dx, drag.top + dy, false);
+    }
+
+    function endDrag(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag = null;
+      panel.classList.remove("is-dragging");
+      if (panel.classList.contains("is-placed")) {
+        var r = panel.getBoundingClientRect();
+        place(r.left, r.top, true);
       }
+    }
 
-      dock.addEventListener("pointerup", endDrag);
-      dock.addEventListener("pointercancel", endDrag);
-
-      dock.addEventListener("dblclick", function (e) {
+    /* Both the dock and the open lyrics header are grab handles: either
+       one moves the whole player, and the spot is saved the same way. */
+    function attachDrag(surface) {
+      if (!surface) return;
+      surface.addEventListener("pointerdown", function (e) {
+        beginDrag(surface, e);
+      });
+      surface.addEventListener("pointermove", moveDrag);
+      surface.addEventListener("pointerup", endDrag);
+      surface.addEventListener("pointercancel", endDrag);
+      surface.addEventListener("dblclick", function (e) {
         if (e.target.closest && e.target.closest("button, input, a, label")) return;
         resetPlace();
       });
+    }
 
-      if (grip) {
-        grip.addEventListener("keydown", function (e) {
-          var step = e.shiftKey ? 48 : 18;
-          var r = dock.getBoundingClientRect();
-          if (e.key === "ArrowLeft") place(r.left - step, r.top, true);
-          else if (e.key === "ArrowRight") place(r.left + step, r.top, true);
-          else if (e.key === "ArrowUp") place(r.left, r.top - step, true);
-          else if (e.key === "ArrowDown") place(r.left, r.top + step, true);
-          else if (e.key === "Enter" || e.key === " ") resetPlace();
-          else return;
-          e.preventDefault();
-        });
-      }
+    function gripKeys(e) {
+      var step = e.shiftKey ? 48 : 18;
+      var r = panel.getBoundingClientRect();
+      if (e.key === "ArrowLeft") place(r.left - step, r.top, true);
+      else if (e.key === "ArrowRight") place(r.left + step, r.top, true);
+      else if (e.key === "ArrowUp") place(r.left, r.top - step, true);
+      else if (e.key === "ArrowDown") place(r.left, r.top + step, true);
+      else if (e.key === "Enter" || e.key === " ") resetPlace();
+      else return;
+      e.preventDefault();
+    }
 
+    attachDrag(dock);
+    attachDrag(panelTop);
+    if (grip) grip.addEventListener("keydown", gripKeys);
+    if (panelGrip) panelGrip.addEventListener("keydown", gripKeys);
+
+    if (dock) {
       window.addEventListener("resize", function () {
         if (!panel.classList.contains("is-placed")) {
           fitPanel();
