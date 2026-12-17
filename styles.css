@@ -499,6 +499,19 @@ textarea {
   to { opacity: 1; transform: none; }
 }
 
+.loader-cue {
+  margin: calc(clamp(16px, 4vh, 34px) * -0.55) 0 0;
+  font-family: var(--mono);
+  font-size: clamp(0.56rem, 1.35vmin, 0.68rem);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--accent);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.35s ease, transform 0.45s var(--ease), text-shadow 0.3s ease;
+}
+
 .loader-foot {
   margin-top: 0;
   color: #6f6a61;
@@ -506,6 +519,318 @@ textarea {
 
 .loader-skip {
   color: var(--paper);
+}
+
+/* ---------- loader: charge glow, held breath, burst rings ---------- */
+
+.loader {
+  --charge: 0;
+  --suspense-dur: 1s;
+}
+
+/* a vignette that closes in as the hold fills */
+.loader::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, transparent 32%, rgba(4, 3, 2, 0.78) 100%);
+  opacity: calc(var(--charge) * 0.62);
+  transition: opacity 0.2s linear;
+}
+
+.loader > * {
+  position: relative;
+  z-index: 1;
+}
+
+.loader.is-charging .loader-seed {
+  box-shadow:
+    0 0 calc(22px + var(--charge) * 34px) calc(6px + var(--charge) * 10px)
+    rgba(242, 239, 232, 0.42);
+}
+
+.loader.is-charging .ring-arc {
+  filter: drop-shadow(0 0 calc(6px + var(--charge) * 10px) rgba(242, 239, 232, 0.65));
+}
+
+/* hold complete: the room darkens, the ring draws inward, NOW lands */
+.loader.is-suspense {
+  cursor: progress;
+  background: radial-gradient(120% 80% at 50% 18%, #0b0806 0%, #040302 68%);
+}
+
+.loader.is-suspense::after {
+  opacity: 0.9;
+}
+
+.loader.is-suspense .loader-stage {
+  animation: suspense-stage var(--suspense-dur) cubic-bezier(0.55, 0, 0.2, 1) forwards;
+}
+
+.loader.is-suspense .loader-ring svg {
+  animation: suspense-ring var(--suspense-dur) cubic-bezier(0.62, 0, 0.24, 1) forwards;
+}
+
+.loader.is-suspense .loader-ring::before {
+  animation: suspense-bloom var(--suspense-dur) ease-in forwards;
+}
+
+.loader.is-suspense .loader-seed {
+  animation: suspense-seed var(--suspense-dur) cubic-bezier(0.55, 0, 0.2, 1) forwards;
+}
+
+.loader.is-suspense .loader-dust {
+  opacity: 1;
+  animation: suspense-dust var(--suspense-dur) ease-in forwards;
+}
+
+.loader.is-suspense .loader-dust i {
+  animation-duration: 0.34s;
+}
+
+.loader.is-suspense .ring-orbit {
+  animation-duration: 0.42s;
+}
+
+.loader.is-suspense .ring-orbit-b {
+  animation-duration: 0.26s;
+}
+
+.loader.is-suspense .loader-count {
+  animation: suspense-count var(--suspense-dur) ease-in forwards;
+}
+
+.loader.is-suspense .loader-word {
+  color: var(--paper);
+  animation: suspense-word var(--suspense-dur) cubic-bezier(0.3, 0, 0.2, 1) forwards;
+}
+
+.loader.is-suspense .loader-cue {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.18s;
+}
+
+.loader.is-burst .loader-cue {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition-duration: 0.18s;
+}
+
+@keyframes suspense-stage {
+  0% { transform: scale(1); filter: blur(0); }
+  34% { transform: scale(0.95); filter: blur(0.5px) brightness(0.82); }
+  72% { transform: scale(1.025); filter: blur(0) brightness(1.06); }
+  100% { transform: scale(0.9); filter: brightness(1.22); }
+}
+
+@keyframes suspense-ring {
+  0% { transform: rotate(-90deg) scale(1); opacity: 1; }
+  62% { transform: rotate(-90deg) scale(0.56); opacity: 1; }
+  84% { transform: rotate(-90deg) scale(0.7); opacity: 1; }
+  100% { transform: rotate(-90deg) scale(0.88); opacity: 1; }
+}
+
+@keyframes suspense-bloom {
+  0% { opacity: 0; transform: scale(0.4); }
+  66% { opacity: 1; transform: scale(0.74); }
+  100% { opacity: 0.85; transform: scale(0.95); }
+}
+
+@keyframes suspense-seed {
+  0% { transform: scale(0.58); opacity: 1; }
+  58% { transform: scale(0.3); opacity: 0.95; }
+  78% { transform: scale(0.46); opacity: 1; }
+  100% { transform: scale(0.82); opacity: 1; }
+}
+
+@keyframes suspense-dust {
+  0% { opacity: 1; transform: scale(1); }
+  78% { opacity: 0.8; transform: scale(0.86); }
+  100% { opacity: 0; transform: scale(0.34); }
+}
+
+@keyframes suspense-count {
+  0% { opacity: 1; transform: scale(1); filter: blur(0); }
+  100% { opacity: 0.16; transform: scale(0.84); filter: blur(2px); }
+}
+
+@keyframes suspense-word {
+  0% { opacity: 0; transform: scale(1.6); letter-spacing: 0.78em; text-shadow: 0 0 0 rgba(242, 239, 232, 0); }
+  24% { opacity: 1; transform: scale(1.08); letter-spacing: 0.36em; }
+  72% { opacity: 1; transform: scale(0.98); letter-spacing: 0.3em; }
+  100% { opacity: 1; transform: scale(1.04); letter-spacing: 0.46em; text-shadow: 0 0 26px rgba(242, 239, 232, 0.95); }
+}
+
+/* last held beat before the burst: the frame narrows to black, the
+   seed snaps, LISTEN lands and the cue catches the light */
+.loader.is-igniting {
+  background: radial-gradient(circle at 50% 50%, #17110c 0%, #030201 62%);
+}
+
+.loader.is-igniting::after {
+  opacity: 1;
+  transition: opacity 0.12s linear;
+}
+
+.loader.is-igniting .loader-stage {
+  animation: ignite-stage 0.28s ease-in forwards;
+}
+
+.loader.is-igniting .loader-ring svg {
+  animation: ignite-ring 0.28s cubic-bezier(0.7, 0, 0.9, 0.4) forwards;
+}
+
+.loader.is-igniting .loader-ring::before {
+  animation: ignite-bloom 0.28s ease-in forwards;
+}
+
+.loader.is-igniting .loader-seed {
+  animation: ignite-seed 0.28s cubic-bezier(0.6, 0, 0.9, 0.3) forwards;
+}
+
+.loader.is-igniting .loader-count {
+  animation: ignite-count 0.28s ease-in forwards;
+}
+
+.loader.is-igniting .loader-word {
+  animation: ignite-word 0.28s cubic-bezier(0.3, 0, 0.2, 1) forwards;
+}
+
+.loader.is-igniting .loader-cue {
+  color: var(--paper);
+  text-shadow: 0 0 18px rgba(255, 182, 130, 0.75);
+  letter-spacing: 0.34em;
+}
+
+.loader.is-igniting .ring-orbit {
+  animation-duration: 0.24s;
+}
+
+.loader.is-igniting .ring-orbit-b {
+  animation-duration: 0.18s;
+}
+
+@keyframes ignite-stage {
+  0% { transform: scale(0.9); filter: brightness(1.22); }
+  38% { transform: scale(0.875) translate(1px, -1px); filter: brightness(0.72); }
+  55% { transform: scale(0.885) translate(-1px, 1px); filter: brightness(0.9); }
+  74% { transform: scale(0.9) translate(1px, 0); filter: brightness(0.7); }
+  100% { transform: scale(0.86); filter: brightness(1.9); }
+}
+
+@keyframes ignite-ring {
+  0% { transform: rotate(-90deg) scale(0.88); opacity: 1; }
+  45% { transform: rotate(-74deg) scale(0.58); opacity: 1; }
+  100% { transform: rotate(-58deg) scale(0.34); opacity: 1; }
+}
+
+@keyframes ignite-bloom {
+  0% { opacity: 0.85; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(0.38); }
+}
+
+@keyframes ignite-seed {
+  0% { transform: scale(0.82); opacity: 1; }
+  42% { transform: scale(0.54); opacity: 1; }
+  58% { transform: scale(0.68); opacity: 1; }
+  74% { transform: scale(0.44); opacity: 1; }
+  100% { transform: scale(3.8); opacity: 1; }
+}
+
+@keyframes ignite-count {
+  0% { opacity: 0.16; transform: scale(0.84); filter: blur(2px); }
+  100% { opacity: 0.05; transform: scale(0.74); filter: blur(4px); }
+}
+
+@keyframes ignite-word {
+  0% { opacity: 1; transform: scale(1.04); letter-spacing: 0.46em; }
+  30% { opacity: 0.45; transform: scale(0.96); letter-spacing: 0.38em; }
+  62% { opacity: 1; transform: scale(1.02); letter-spacing: 0.56em; }
+  100% { opacity: 1; transform: scale(1.08); letter-spacing: 0.72em; text-shadow: 0 0 34px rgba(255, 250, 238, 1); }
+}
+
+/* the flash and shock rings that fire with the spray */
+.loader-burst-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lbu-flash,
+.lbu-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lbu-flash {
+  width: 74vmin;
+  height: 74vmin;
+  margin: -37vmin 0 0 -37vmin;
+  background: radial-gradient(
+    circle,
+    rgba(255, 253, 247, 0.96) 0%,
+    rgba(242, 239, 232, 0.44) 34%,
+    rgba(242, 239, 232, 0) 68%
+  );
+  transform: scale(0.2);
+}
+
+.lbu-ring {
+  width: 44vmin;
+  height: 44vmin;
+  margin: -22vmin 0 0 -22vmin;
+  border: 2px solid rgba(242, 239, 232, 0.88);
+  box-shadow:
+    0 0 26px rgba(242, 239, 232, 0.55),
+    inset 0 0 22px rgba(242, 239, 232, 0.3);
+  transform: scale(0.18);
+}
+
+.lbu-ring-b {
+  border-width: 1px;
+  box-shadow: 0 0 34px rgba(242, 239, 232, 0.4);
+}
+
+.loader-burst-ui.is-on .lbu-flash {
+  animation: lbu-flash 0.55s cubic-bezier(0.16, 0.84, 0.3, 1) forwards;
+}
+
+.loader-burst-ui.is-on .lbu-ring {
+  animation: lbu-ring 0.78s cubic-bezier(0.12, 0.7, 0.2, 1) forwards;
+}
+
+.loader-burst-ui.is-on .lbu-ring-b {
+  animation: lbu-ring 1s cubic-bezier(0.12, 0.7, 0.2, 1) 0.07s forwards;
+}
+
+@keyframes lbu-flash {
+  0% { opacity: 0; transform: scale(0.2); }
+  14% { opacity: 1; transform: scale(0.72); }
+  100% { opacity: 0; transform: scale(2.35); }
+}
+
+@keyframes lbu-ring {
+  0% { opacity: 0; transform: scale(0.18); }
+  16% { opacity: 0.95; }
+  100% { opacity: 0; transform: scale(4.2); }
+}
+
+@media (max-width: 520px) {
+  .loader-foot {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+  }
 }
 
 /* ---------- music dock and expandable controls ---------- */
@@ -4003,7 +4328,7 @@ textarea {
   display: none;
 }
 
-.dc-card[data-state="live"] .dc-initials {
+.dc-initials[hidden] {
   display: none;
 }
 
@@ -4095,6 +4420,242 @@ textarea {
   font-weight: 500;
   color: #d8d2c7;
   font-variant-numeric: tabular-nums;
+}
+
+/* live extras: custom status, Spotify, rich activities */
+.dc-presence {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  min-width: 0;
+}
+
+.dc-presence[hidden] {
+  display: none;
+}
+
+.dc-custom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: rgba(242, 239, 232, 0.025);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #d8d2c7;
+  overflow-wrap: anywhere;
+}
+
+.dc-custom-emoji {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  object-fit: contain;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.dc-custom-text {
+  min-width: 0;
+}
+
+.dc-act {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+}
+
+.dc-art {
+  position: relative;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #14161c;
+}
+
+a.dc-art {
+  transition: border-color 0.2s ease;
+}
+
+a.dc-art:hover {
+  border-color: var(--line-strong);
+}
+
+.dc-art-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  object-fit: cover;
+}
+
+.dc-art-badge {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 21px;
+  height: 21px;
+  padding: 2px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #14161c;
+  object-fit: cover;
+}
+
+.dc-art-ph {
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  line-height: 1;
+  color: #cfc9be;
+  background: radial-gradient(circle at 30% 25%, #23262d, #111318 75%);
+}
+
+.dc-act-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dc-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.dc-act-where {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.dc-act-name {
+  font-family: var(--serif);
+  font-size: 1.04rem;
+  line-height: 1.22;
+  color: var(--paper);
+  overflow-wrap: anywhere;
+}
+
+.dc-act-link {
+  color: inherit;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.dc-act-link:hover {
+  color: #ffffff;
+  border-color: currentColor;
+}
+
+.dc-line {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #cfc9be;
+  overflow-wrap: anywhere;
+}
+
+.dc-line-soft {
+  color: var(--muted);
+}
+
+.dc-timer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dc-timer i {
+  font-style: normal;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  margin-right: 3px;
+}
+
+.dc-timer b {
+  font-weight: 500;
+  color: #d8d2c7;
+}
+
+.dc-timer-sp {
+  gap: 5px;
+  color: #d8d2c7;
+}
+
+.dc-timer-sep,
+.dc-timer-total {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.dc-bar {
+  display: block;
+  height: 3px;
+  margin-top: 7px;
+  border-radius: 99px;
+  background: rgba(242, 239, 232, 0.12);
+  overflow: hidden;
+}
+
+.dc-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #d8d2c7, #f2efe8);
+  transform-origin: left center;
+  transition: transform 0.9s linear;
+}
+
+.dc-spotify {
+  border-color: rgba(30, 215, 96, 0.24);
+  background: linear-gradient(120deg, rgba(30, 215, 96, 0.09), rgba(255, 255, 255, 0.012));
+}
+
+.dc-spotify .dc-bar i {
+  background: linear-gradient(90deg, #1db954, #7bf0a8);
+}
+
+.dc-sp-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #7bd79a;
+}
+
+.dc-sp-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1db954;
+  box-shadow: 0 0 8px rgba(30, 215, 96, 0.8);
 }
 
 @keyframes dc-pulse {

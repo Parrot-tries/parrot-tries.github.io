@@ -60,11 +60,206 @@
   if (stage) stage.setAttribute("aria-hidden", "true");
 
   var done = false;
+  var committed = false;
   var burstCanvas = null;
   var charging = false;
   var chargeFrame = 0;
   var chargeStart = 0;
   var HOLD_MS = 760;
+  var SUSPENSE_MS = 1000;
+  var IGNITE_LEAD = 280;
+  var igniteTimer = 0;
+  var burstUi = el.querySelector(".loader-burst-ui");
+  var cue = document.getElementById("loaderCue");
+
+  /* A small WebAudio riser and low knock for the opening. Created inside
+     the first gesture so the browser lets it speak; if audio is blocked
+     or missing, every call below becomes a quiet no-op. */
+  var sfx = null;
+  var holdOsc = null;
+  var holdGain = null;
+
+  function audioCtx() {
+    if (sfx && sfx.ctx) return sfx.ctx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      var ctx = new AC();
+      var master = ctx.createGain();
+      master.gain.value = 0.0001;
+      master.connect(ctx.destination);
+      sfx = { ctx: ctx, master: master, riser: null };
+      if (ctx.state === "suspended" && ctx.resume) {
+        var resumed = ctx.resume();
+        if (resumed && resumed.catch) resumed.catch(function () {});
+      }
+      return ctx;
+    } catch (err) {
+      sfx = null;
+      return null;
+    }
+  }
+
+  function holdTone() {
+    var ctx = audioCtx();
+    if (!ctx || !sfx || holdOsc) return;
+    try {
+      var t = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(56, t);
+      osc.frequency.linearRampToValueAtTime(96, t + 1.1);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.07, t + 0.22);
+      osc.connect(gain);
+      gain.connect(sfx.master);
+      sfx.master.gain.cancelScheduledValues(t);
+      sfx.master.gain.setTargetAtTime(0.85, t, 0.05);
+      osc.start(t);
+      holdOsc = osc;
+      holdGain = gain;
+    } catch (err) {}
+  }
+
+  function holdToneStop(fast) {
+    if (!sfx || !sfx.ctx || !holdOsc) return;
+    var ctx = sfx.ctx;
+    var osc = holdOsc;
+    var gain = holdGain;
+    holdOsc = null;
+    holdGain = null;
+    try {
+      var t = ctx.currentTime;
+      gain.gain.cancelScheduledValues(t);
+      gain.gain.setTargetAtTime(0.0001, t, fast ? 0.04 : 0.14);
+      osc.stop(t + (fast ? 0.22 : 0.55));
+    } catch (err) {}
+  }
+
+  function suspenseTone() {
+    var ctx = audioCtx();
+    if (!ctx || !sfx) return;
+    holdToneStop(false);
+    try {
+      var t = ctx.currentTime;
+      var dur = SUSPENSE_MS / 1000;
+      var osc = ctx.createOscillator();
+      var sub = ctx.createOscillator();
+      var filter = ctx.createBiquadFilter();
+      var gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(88, t);
+      osc.frequency.exponentialRampToValueAtTime(430, t + dur);
+      sub.type = "sine";
+      sub.frequency.setValueAtTime(44, t);
+      sub.frequency.exponentialRampToValueAtTime(176, t + dur);
+      filter.type = "lowpass";
+      filter.Q.value = 5;
+      filter.frequency.setValueAtTime(230, t);
+      filter.frequency.exponentialRampToValueAtTime(1600, t + dur);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.16, t + dur * 0.72);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.04);
+      osc.connect(filter);
+      sub.connect(filter);
+      filter.connect(gain);
+      gain.connect(sfx.master);
+      osc.start(t);
+      sub.start(t);
+      osc.stop(t + dur + 0.08);
+      sub.stop(t + dur + 0.08);
+      sfx.riser = { osc: osc, sub: sub, gain: gain };
+
+      /* three quick heartbeats under the riser: the held breath before
+         the screen lets go */
+      [0.1, 0.46, 0.78].forEach(function (offset, i) {
+        var hb = ctx.createOscillator();
+        var hg = ctx.createGain();
+        hb.type = "sine";
+        hb.frequency.setValueAtTime(i === 2 ? 64 : 50, t + offset);
+        hb.frequency.exponentialRampToValueAtTime(34, t + offset + 0.18);
+        hg.gain.setValueAtTime(0.0001, t + offset);
+        hg.gain.exponentialRampToValueAtTime(i === 2 ? 0.16 : 0.1, t + offset + 0.015);
+        hg.gain.exponentialRampToValueAtTime(0.0001, t + offset + 0.24);
+        hb.connect(hg);
+        hg.connect(sfx.master);
+        hb.start(t + offset);
+        hb.stop(t + offset + 0.28);
+      });
+    } catch (err) {}
+  }
+
+  function stopRiser() {
+    if (!sfx || !sfx.ctx || !sfx.riser) return;
+    var r = sfx.riser;
+    sfx.riser = null;
+    try {
+      var t = sfx.ctx.currentTime;
+      r.gain.gain.cancelScheduledValues(t);
+      r.gain.gain.setTargetAtTime(0.0001, t, 0.018);
+      r.osc.stop(t + 0.12);
+      r.sub.stop(t + 0.12);
+    } catch (err) {}
+  }
+
+  function boomTone() {
+    var ctx = audioCtx();
+    if (!ctx || !sfx) return;
+    stopRiser();
+    try {
+      var t = ctx.currentTime;
+      var dur = 0.85;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(132, t);
+      osc.frequency.exponentialRampToValueAtTime(38, t + dur);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain);
+      gain.connect(sfx.master);
+      osc.start(t);
+      osc.stop(t + dur + 0.05);
+
+      var len = Math.floor(ctx.sampleRate * 0.32);
+      if (len > 0) {
+        var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var data = buf.getChannelData(0);
+        for (var i = 0; i < len; i += 1) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4);
+        }
+        var src = ctx.createBufferSource();
+        var snap = ctx.createGain();
+        var hp = ctx.createBiquadFilter();
+        src.buffer = buf;
+        hp.type = "highpass";
+        hp.frequency.value = 480;
+        snap.gain.value = 0.22;
+        src.connect(hp);
+        hp.connect(snap);
+        snap.connect(sfx.master);
+        src.start(t);
+      }
+
+      window.setTimeout(sfxClose, 1500);
+    } catch (err) {}
+  }
+
+  function sfxClose() {
+    if (!sfx) return;
+    var s = sfx;
+    sfx = null;
+    holdOsc = null;
+    holdGain = null;
+    try {
+      if (s.ctx && s.ctx.close && s.ctx.state !== "closed") {
+        var closed = s.ctx.close();
+        if (closed && closed.catch) closed.catch(function () {});
+      }
+    } catch (err) {}
+  }
 
   /* The player listens for these three beats: hold to prime the track
      inaudible, cancel to rewind a released hold, burst to bring it in. */
@@ -221,17 +416,44 @@
     return canvas;
   }
 
-  /* ---------- finish ---------- */
+  /* ---------- the held breath, then the explosion ---------- */
 
-  function finish() {
-    if (done) return;
-    done = true;
+  function suspense() {
+    if (done || committed) return;
+    committed = true;
     charging = false;
     if (chargeFrame) cancelAnimationFrame(chargeFrame);
+    if (chargeRing) chargeRing.style.strokeDashoffset = "0";
     el.classList.remove("is-charging");
-    paint(100);
+    el.classList.add("is-suspense");
+    el.style.setProperty("--charge", "1");
+    if (word) word.textContent = "NOW";
+    if (cue) cue.removeAttribute("aria-hidden");
+    announce("intro:suspense");
+    suspenseTone();
+    igniteTimer = window.setTimeout(function () {
+      igniteTimer = 0;
+      if (done || !el.classList.contains("is-suspense")) return;
+      el.classList.add("is-igniting");
+      if (word) word.textContent = "LISTEN";
+    }, Math.max(0, SUSPENSE_MS - IGNITE_LEAD));
+    window.setTimeout(ignite, SUSPENSE_MS);
+  }
+
+  function ignite() {
+    if (done) return;
+    done = true;
+    committed = true;
+    if (igniteTimer) {
+      clearTimeout(igniteTimer);
+      igniteTimer = 0;
+    }
+    el.classList.remove("is-suspense", "is-igniting");
     el.classList.add("is-burst");
+    if (burstUi) burstUi.classList.add("is-on");
+    paint(100);
     burst();
+    boomTone();
     unlock();
     lockBackground(false);
     announce("intro:burst");
@@ -253,19 +475,22 @@
   /* ---------- hold to open ---------- */
 
   function startCharge() {
-    if (done || charging) return;
+    if (done || charging || committed) return;
     charging = true;
     chargeStart = performance.now();
     el.classList.add("is-charging");
+    el.style.setProperty("--charge", "0");
     if (word) word.textContent = "OPEN";
+    holdTone();
     announce("intro:hold");
 
     function step(now) {
       if (!charging) return;
       var t = Math.min(1, (now - chargeStart) / HOLD_MS);
       if (chargeRing) chargeRing.style.strokeDashoffset = String(100 - t * 100);
+      el.style.setProperty("--charge", t.toFixed(3));
       if (t >= 1) {
-        finish();
+        suspense();
         return;
       }
       chargeFrame = requestAnimationFrame(step);
@@ -274,12 +499,14 @@
   }
 
   function cancelCharge() {
-    if (done || !charging) return;
+    if (done || committed || !charging) return;
     charging = false;
     if (chargeFrame) cancelAnimationFrame(chargeFrame);
     el.classList.remove("is-charging");
+    el.style.setProperty("--charge", "0");
     if (chargeRing) chargeRing.style.strokeDashoffset = "100";
     if (word) word.textContent = "HOLD";
+    holdToneStop(true);
     announce("intro:cancel");
   }
 

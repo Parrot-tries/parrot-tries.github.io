@@ -777,6 +777,8 @@
 
   /* ---------- discord presence ---------- */
 
+  var discordTick = null;
+
   function discordSetup() {
     var card = $("discordCard");
     if (!card) return;
@@ -791,6 +793,7 @@
     var activity = $("discordActivity");
     var statusText = $("discordStatusText");
     var open = $("discordProfileLink");
+    var liveBox = $("discordLive");
 
     if (mono && d.initials) mono.textContent = d.initials;
     if (display && d.display) display.textContent = d.display;
@@ -812,6 +815,10 @@
 
     if (!id || !window.fetch) return;
 
+    var live = false;
+
+    var KINDS = { 0: "Playing", 1: "Streaming", 2: "Listening to", 3: "Watching", 5: "Competing in" };
+
     function faceUrl(user) {
       if (!user || !user.id || !user.avatar) return "";
       var ext = user.avatar.indexOf("a_") === 0 ? "gif" : "png";
@@ -826,7 +833,269 @@
       );
     }
 
+    function initialsOf(name) {
+      var parts = String(name || "")
+        .replace(/[^A-Za-z0-9 ]/g, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+      if (!parts.length) return "";
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+    }
+
+    function safeUrl(raw) {
+      if (!raw) return "";
+      var s = String(raw).trim();
+      if (/^https?:\/\//i.test(s)) return s.replace(/^http:\/\//i, "https://");
+      return "";
+    }
+
+    function safeHref(raw) {
+      var s = String(raw || "").trim();
+      return /^https?:\/\//i.test(s) ? s : "";
+    }
+
+    /* Lanyard assets arrive as cdn ids, spotify image ids, external
+       media-proxy paths (mp:external/<hash>/https/...) or plain URLs. */
+    function assetUrl(act, key) {
+      var assets = act && act.assets;
+      if (!assets) return "";
+      var raw = assets[key];
+      if (!raw) return "";
+      var s = String(raw).trim();
+      if (/^mp:external\//i.test(s)) {
+        var m = s.match(/^mp:external\/[^/]+\/(https?)\/(.+)$/i);
+        return m ? "https://" + m[2] : "";
+      }
+      if (/^spotify:/i.test(s)) {
+        var sid = s.slice(s.indexOf(":") + 1).replace(/[^A-Za-z0-9_-]/g, "");
+        return sid ? "https://i.scdn.co/image/" + sid : "";
+      }
+      if (/^https?:\/\//i.test(s)) return s.replace(/^http:\/\//i, "https://");
+      if (/^\d+$/.test(s) && act.application_id) {
+        return (
+          "https://cdn.discordapp.com/app-assets/" +
+          encodeURIComponent(String(act.application_id)) +
+          "/" +
+          s +
+          ".png"
+        );
+      }
+      return "";
+    }
+
+    function normMs(v) {
+      var n = Number(v);
+      if (!isFinite(n) || n <= 0) return 0;
+      return n < 1e11 ? n * 1000 : n;
+    }
+
+    function clockMs(ms) {
+      if (!isFinite(ms) || ms < 0) ms = 0;
+      var total = Math.floor(ms / 1000);
+      var h = Math.floor(total / 3600);
+      var m = Math.floor((total % 3600) / 60);
+      var s = total % 60;
+      return (h > 0 ? h + ":" + (m < 10 ? "0" : "") + m : String(m)) + ":" + (s < 10 ? "0" : "") + s;
+    }
+
+    function customHtml(act) {
+      if (!act) return "";
+      var state = act.state ? String(act.state) : "";
+      var emoji = act.emoji || {};
+      var emojiHtml = "";
+      if (emoji.id) {
+        var eid = String(emoji.id).replace(/[^0-9]/g, "");
+        if (eid) {
+          emojiHtml =
+            '<img class="dc-custom-emoji" src="https://cdn.discordapp.com/emojis/' +
+            eid +
+            (emoji.animated ? ".gif" : ".png") +
+            '?size=32" alt="" loading="lazy" decoding="async" />';
+        }
+      } else if (emoji.name) {
+        emojiHtml = '<span class="dc-custom-emoji" aria-hidden="true">' + esc(emoji.name) + "</span>";
+      }
+      if (!state && !emojiHtml) return "";
+      return (
+        '<p class="dc-custom">' +
+        emojiHtml +
+        (state ? '<span class="dc-custom-text">' + esc(state) + "</span>" : "") +
+        "</p>"
+      );
+    }
+
+    function spotifyHtml(sp) {
+      if (!sp || !sp.song) return "";
+      var art = safeUrl(sp.album_art_url);
+      var start = normMs(sp.timestamps && sp.timestamps.start);
+      var end = normMs(sp.timestamps && sp.timestamps.end);
+      if (start && end && end <= start) end = 0;
+      var trackId = sp.track_id ? String(sp.track_id).replace(/[^A-Za-z0-9]/g, "") : "";
+      var trackUrl = trackId ? "https://open.spotify.com/track/" + encodeURIComponent(trackId) : "";
+      var title = trackUrl
+        ? '<a class="dc-act-link" href="' + esc(trackUrl) + '" target="_blank" rel="noopener noreferrer">' +
+          esc(sp.song) + " ↗</a>"
+        : esc(sp.song);
+      var now = Date.now();
+      var prog = "";
+      var timer = "";
+      if (start && end) {
+        var frac = Math.max(0, Math.min(1, (now - start) / (end - start)));
+        prog =
+          '<span class="dc-bar" aria-hidden="true"><i data-dc-bar="' +
+          start + ":" + end + '" style="transform:scaleX(' + frac.toFixed(3) + ')"></i></span>';
+        timer =
+          '<span class="dc-timer dc-timer-sp">' +
+          '<b data-dc-sp-elapsed="' + start + ":" + end + '">' + clockMs(now - start) + "</b>" +
+          '<span class="dc-timer-sep">/</span>' +
+          '<span class="dc-timer-total">' + clockMs(end - start) + "</span></span>";
+      } else if (start) {
+        timer =
+          '<span class="dc-timer"><span class="dc-timer-bit"><b data-dc-start="' +
+          start + '">' + clockMs(now - start) + "</b></span></span>";
+      }
+      var artEl = art
+        ? '<a class="dc-art" href="' + esc(trackUrl || "https://open.spotify.com/") +
+          '" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">' +
+          '<img class="dc-art-img" src="' + esc(art) +
+          '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></a>'
+        : '<span class="dc-art dc-art-ph" aria-hidden="true">♪</span>';
+      return (
+        '<article class="dc-act dc-spotify">' +
+        artEl +
+        '<div class="dc-act-body">' +
+        '<span class="dc-kicker"><span class="dc-sp-kicker"><i class="dc-sp-dot" aria-hidden="true"></i>Spotify</span></span>' +
+        '<span class="dc-act-name">' + title + "</span>" +
+        (sp.artist ? '<span class="dc-line">' + esc(sp.artist) + "</span>" : "") +
+        (sp.album ? '<span class="dc-line dc-line-soft">' + esc(sp.album) + "</span>" : "") +
+        prog +
+        timer +
+        "</div></article>"
+      );
+    }
+
+    function activityHtml(a) {
+      var t = Number(a.type);
+      var kind = KINDS[t] || "Activity";
+      var name = String(a.name || "").trim() || "Activity";
+      var href = safeHref(a.url);
+      var large = assetUrl(a, "large_image");
+      var small = assetUrl(a, "small_image");
+      var details = a.details ? String(a.details) : "";
+      var state = a.state ? String(a.state) : "";
+      var largeText = a.assets && a.assets.large_text ? String(a.assets.large_text) : "";
+      var smallText = a.assets && a.assets.small_text ? String(a.assets.small_text) : "";
+      var start = a.timestamps ? normMs(a.timestamps.start) : 0;
+      var end = a.timestamps ? normMs(a.timestamps.end) : 0;
+      if (start && end && end <= start) end = 0;
+
+      var art = large
+        ? '<span class="dc-art">' +
+          '<img class="dc-art-img" src="' + esc(large) +
+          '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />' +
+          (small
+            ? '<img class="dc-art-badge" src="' + esc(small) +
+              '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />'
+            : "") +
+          "</span>"
+        : '<span class="dc-art dc-art-ph" aria-hidden="true">' + esc(name.slice(0, 1).toUpperCase()) + "</span>";
+
+      var nameHtml = href
+        ? '<a class="dc-act-link" href="' + esc(href) +
+          '" target="_blank" rel="noopener noreferrer">' + esc(name) + " ↗</a>"
+        : esc(name);
+
+      var sub = "";
+      if (details) sub += '<span class="dc-line">' + esc(details) + "</span>";
+      if (state) sub += '<span class="dc-line">' + esc(state) + "</span>";
+      var extra = [largeText, smallText].filter(Boolean).join(" · ");
+      if (extra && extra !== details && extra !== state && extra !== name) {
+        sub += '<span class="dc-line dc-line-soft">' + esc(extra) + "</span>";
+      }
+
+      var plat = a.platform ? String(a.platform).toLowerCase().replace(/[^a-z]/g, "") : "";
+      var platTag = plat ? '<span class="dc-act-where">' + esc(plat) + "</span>" : "";
+
+      var timer = "";
+      var prog = "";
+      if (start || end) {
+        var now = Date.now();
+        timer = '<span class="dc-timer">';
+        if (start) {
+          timer +=
+            '<span class="dc-timer-bit"><i>for</i> <b data-dc-start="' + start + '">' +
+            clockMs(now - start) + "</b></span>";
+        }
+        if (end) {
+          timer +=
+            '<span class="dc-timer-bit"><i>left</i> <b data-dc-end="' + end + '">' +
+            clockMs(end - now) + "</b></span>";
+        }
+        timer += "</span>";
+      }
+      if (start && end) {
+        var frac = Math.max(0, Math.min(1, (Date.now() - start) / (end - start)));
+        prog =
+          '<span class="dc-bar" aria-hidden="true"><i data-dc-bar="' +
+          start + ":" + end + '" style="transform:scaleX(' + frac.toFixed(3) + ')"></i></span>';
+      }
+
+      return (
+        '<article class="dc-act">' +
+        art +
+        '<div class="dc-act-body">' +
+        '<span class="dc-kicker"><span>' + esc(kind) + "</span>" + platTag + "</span>" +
+        '<span class="dc-act-name">' + nameHtml + "</span>" +
+        sub +
+        timer +
+        prog +
+        "</div></article>"
+      );
+    }
+
+    function tickLive() {
+      if (!live || !liveBox || liveBox.hidden) return;
+      var now = Date.now();
+      var list = liveBox.querySelectorAll("[data-dc-start]");
+      var i, node, txt;
+      for (i = 0; i < list.length; i += 1) {
+        node = list[i];
+        txt = clockMs(now - Number(node.getAttribute("data-dc-start")));
+        if (node.textContent !== txt) node.textContent = txt;
+      }
+      list = liveBox.querySelectorAll("[data-dc-end]");
+      for (i = 0; i < list.length; i += 1) {
+        node = list[i];
+        txt = clockMs(Number(node.getAttribute("data-dc-end")) - now);
+        if (node.textContent !== txt) node.textContent = txt;
+      }
+      list = liveBox.querySelectorAll("[data-dc-sp-elapsed]");
+      for (i = 0; i < list.length; i += 1) {
+        node = list[i];
+        var bits = node.getAttribute("data-dc-sp-elapsed").split(":");
+        var s0 = Number(bits[0]);
+        var e0 = Number(bits[1]);
+        txt = clockMs(Math.max(0, Math.min(e0 - s0, now - s0)));
+        if (node.textContent !== txt) node.textContent = txt;
+      }
+      list = liveBox.querySelectorAll("[data-dc-bar]");
+      for (i = 0; i < list.length; i += 1) {
+        node = list[i];
+        var barBits = node.getAttribute("data-dc-bar").split(":");
+        var bs = Number(barBits[0]);
+        var be = Number(barBits[1]);
+        if (!isFinite(bs) || !isFinite(be) || be <= bs) continue;
+        var frac = Math.max(0, Math.min(1, (now - bs) / (be - bs)));
+        node.style.transform = "scaleX(" + frac.toFixed(3) + ")";
+      }
+    }
+
+    discordTick = tickLive;
+
     function paint(p) {
+      live = true;
       var user = p.discord_user || {};
       var state = p.discord_status || "offline";
       var where = p.active_on_discord_desktop
@@ -840,16 +1109,39 @@
       card.setAttribute("data-state", "live");
       card.setAttribute("data-status", state);
 
-      if (display) display.textContent = user.global_name || user.username || display.textContent;
+      var shownName = user.global_name || user.username || (display ? display.textContent : "");
+      if (display && shownName) display.textContent = shownName;
 
-      var src = faceUrl(user);
-      if (face && src) {
-        if (!face.src || face.getAttribute("src") !== src) face.src = src;
+      var src = faceUrl(user) || safeUrl(d.avatar);
+      if (src && face) {
+        if (face.getAttribute("src") !== src) face.src = src;
         face.hidden = false;
         if (mono) mono.hidden = true;
+      } else {
+        if (face) face.hidden = true;
+        if (mono) {
+          mono.hidden = false;
+          mono.textContent = initialsOf(shownName) || d.initials || "IH";
+        }
       }
 
-      var line =
+      var acts = Array.isArray(p.activities) ? p.activities : [];
+      var customAct = null;
+      var rich = [];
+      var hasSpotify = !!(p.spotify && p.spotify.song);
+      acts.forEach(function (a) {
+        if (!a || typeof a !== "object") return;
+        var t = Number(a.type);
+        if (t === 4) {
+          if (!customAct && (a.state || a.emoji)) customAct = a;
+          return;
+        }
+        if (t === 2 && hasSpotify && /^spotify$/i.test(String(a.name || "").trim())) return;
+        if (KINDS[t] == null && !a.name) return;
+        rich.push(a);
+      });
+
+      var statusLabel =
         state === "online"
           ? "Online now"
           : state === "idle"
@@ -858,52 +1150,84 @@
           ? "Do not disturb"
           : "Offline";
 
-      if (p.listening_to_spotify && p.spotify) {
-        line = "Listening to " + p.spotify.song + " — " + p.spotify.artist;
-      } else if (p.activities && p.activities.length) {
-        var playing = p.activities.filter(function (a) {
-          return a.type === 0;
-        })[0];
-        var act = playing || p.activities[0];
-        if (act && act.name) {
-          line = act.name;
-          if (act.details) line += " — " + act.details;
-          else if (act.state) line += " — " + act.state;
+      var line = statusLabel;
+      if (hasSpotify) {
+        line = "Listening to " + p.spotify.song + (p.spotify.artist ? " — " + p.spotify.artist : "");
+      } else if (rich.length) {
+        var a0 = rich[0];
+        var k0 = KINDS[Number(a0.type)] || "";
+        line = (k0 ? k0 + " " : "") + (a0.name || statusLabel);
+        if (a0.details) line += " — " + a0.details;
+        else if (a0.state) line += " — " + a0.state;
+      }
+      if (activity) activity.textContent = line;
+
+      if (liveBox) {
+        var html = customHtml(customAct);
+        if (hasSpotify) html += spotifyHtml(p.spotify);
+        rich.forEach(function (a) {
+          html += activityHtml(a);
+        });
+        if (html) {
+          liveBox.innerHTML = html;
+          liveBox.hidden = false;
+        } else {
+          liveBox.innerHTML = "";
+          liveBox.hidden = true;
         }
       }
 
-      if (activity) activity.textContent = line;
       if (statusText) {
-        statusText.textContent =
-          (d.note ? d.note : "Kathmandu time") + (where ? " · " + where : "");
+        statusText.textContent = (d.note ? d.note : "Kathmandu time") + (where ? " · " + where : "");
       }
+
+      tickLive();
     }
 
     function quiet() {
+      if (live) return;
       card.setAttribute("data-state", "static");
       card.setAttribute("data-status", "unknown");
       if (activity) activity.textContent = "Say hi on Discord.";
       if (statusText && d.note) statusText.textContent = d.note;
+      if (liveBox) {
+        liveBox.innerHTML = "";
+        liveBox.hidden = true;
+      }
     }
 
     var url = "https://api.lanyard.rest/v1/users/" + encodeURIComponent(id);
+    var inFlight = false;
 
     function pull() {
-      fetch(url)
+      if (inFlight || !window.fetch) return;
+      inFlight = true;
+      fetch(url, { cache: "no-store" })
         .then(function (r) {
-          return r.json();
+          return r.json().catch(function () {
+            return null;
+          });
         })
         .then(function (j) {
           if (!j || !j.success || !j.data) throw new Error("no presence");
           paint(j.data);
         })
-        .catch(quiet);
+        .catch(function () {
+          quiet();
+        })
+        .then(function () {
+          inFlight = false;
+        });
     }
 
     pull();
     window.setInterval(function () {
       if (!document.hidden) pull();
     }, 30000);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) pull();
+    });
+    window.addEventListener("online", pull);
   }
 
   /* ---------- clocks ---------- */
@@ -952,6 +1276,7 @@
         Math.floor(mins / 60) + "h " + (mins % 60) + "m into the day · " +
         Math.floor(left / 60) + "h " + (left % 60) + "m left";
     }
+    if (discordTick) discordTick();
   }
 
   /* ---------- nav, progress, header ---------- */
@@ -1522,6 +1847,9 @@
 
     if (s.audio) audio.src = s.audio;
     if ($("soundLabel")) $("soundLabel").textContent = s.label || "Sound";
+    if ($("loaderCue") && intro.title) {
+      $("loaderCue").textContent = intro.title + (intro.artist ? " · " + intro.artist : "");
+    }
 
     var play = $("soundPlay");
     var label = $("soundPlayLabel");
@@ -1962,6 +2290,11 @@
         return;
       }
       var token = ++yt.token;
+      if (yt.player) {
+        try {
+          if (typeof yt.player.destroy === "function") yt.player.destroy();
+        } catch (err) {}
+      }
       yt.ready = false;
       yt.player = null;
       yt.host.innerHTML = '<div id="ytPlayerNode"></div>';

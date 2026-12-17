@@ -107,8 +107,13 @@ const SITE_CONFIG = {
     ],
     /* The presence card reads live status from Lanyard once the numeric
        Discord user id is filled in. With id empty it stays a quiet copy
-       card: handle, local time, no invented "online" claim. `avatar` is the
-       fallback face shown until Lanyard answers (and if it never does). */
+       card: handle, local time, no invented "online" claim. When Lanyard
+       answers, the card renders the live status, custom status, Spotify
+       (art, track, progress) and other rich activities, refreshed every
+       30s while visible. The account must join the Lanyard Discord server
+       (https://discord.gg/UrXF2cfJ7F) for the API to monitor it. `avatar`
+       is the fallback face shown until Lanyard answers (and if it never
+       does). */
     discord: {
       handle: "itzhermit_",
       display: "ItzHermit_",
@@ -636,11 +641,14 @@ const SITE_CONFIG = {
         "and a last chord left ringing."
       ]
     ],
-    /* First-loader sequence: after the burst, wait one second, play the
-       Reflections run from "We were too close to the stars" through the
-       second chorus (1:43) through YouTube's embed player, then switch to
-       Side Street. Repeat visits and reduced-motion visits go straight to
-       Side Street. */
+    /* First-loader sequence: hold fills the ring, a short held-breath
+       suspense tightens and darkens the screen, the burst fires, then
+       one second later the Reflections run plays from "We were too close
+       to the stars" through the second chorus (1:43) via YouTube's embed
+       player, before switching to Side Street. The loader's hold, riser
+       and knock are synthesised with WebAudio inside the gesture (silent
+       if audio is blocked). Repeat and reduced-motion visits skip the
+       loader and go straight to Side Street. */
     intro: {
       waitMs: 1000,
       excerpt: 103,

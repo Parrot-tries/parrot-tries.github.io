@@ -46,9 +46,17 @@ Both the dossier and the presence card are driven by `config.js`:
   Leave `id` empty and the card is a quiet handle-and-clock card. Put the
   numeric Discord user ID in `id` to pull live status from Lanyard
   (`api.lanyard.rest`, no token, refreshed every 30 seconds while the tab is
-  visible). The account must be in the Lanyard server for live data to answer;
-  `avatar` is the fallback face shown until then (currently
-  `itzhermit_` / `1536744353131929731`).
+  visible, plus on tab focus and reconnect). The card then shows the live
+  status, custom status (text and emoji), Spotify track with album art and
+  a ticking progress bar, and every other rich activity (Playing, Streaming,
+  Listening, Watching, Competing) with its art, details, elapsed/remaining
+  timers, progress and platform. Duplicate Spotify activities are folded
+  into the one Spotify card, and a transient Lanyard miss keeps the last
+  live card on screen instead of flashing back to the static copy. The
+  account must be in the Lanyard server for live data to answer
+  (`https://discord.gg/UrXF2cfJ7F`, with activity sharing on); until then
+  `avatar` is the fallback face and the card stays on its static copy
+  (currently `itzhermit_` / `1536744353131929731`).
 
 ## Fonts
 
