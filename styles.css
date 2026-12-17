@@ -6389,8 +6389,11 @@ a.dc-art:hover {
     display: flex;
     align-items: center;
     gap: 10px;
-    position: fixed;
-    left: calc((100vw - min(var(--shell), 100vw - var(--pad) * 2)) / 2);
+    /* Bound to the sticky stage so the phase meter only exists while the
+       work reel is on screen instead of floating over other sections. */
+    position: absolute;
+    z-index: 11;
+    left: calc((100% - min(var(--shell), 100vw - var(--pad) * 2)) / 2);
     bottom: calc(clamp(12px, 2vh, 18px) + 41px);
     font-family: var(--mono);
     font-size: 0.5rem;
