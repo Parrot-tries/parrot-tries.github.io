@@ -1392,28 +1392,20 @@
     var mini = $("soundMini");
     var parking = $("soundPark");
 
+    var intro = s.intro || {};
+    var introActive =
+      !!intro.videoIds &&
+      intro.videoIds.length > 0 &&
+      document.documentElement.classList.contains("is-loading") &&
+      !!$("loader");
+    var introWaitMs = Math.max(0, Number(intro.waitMs) || 0);
+    var refTotal = Math.max(1, Number(intro.excerpt) || 30);
+    var refStartAt = Math.max(0, Number(intro.startAt) || 0);
+    var refVideoIds = (intro.videoIds || []).slice();
+    var mode = introActive ? "reflections" : "side";
+
     if (s.audio) audio.src = s.audio;
     if ($("soundLabel")) $("soundLabel").textContent = s.label || "Sound";
-    if ($("soundTitle")) $("soundTitle").textContent = s.title || "";
-    if ($("soundMiniTitle")) $("soundMiniTitle").textContent = s.title || "";
-    if ($("soundCredit")) $("soundCredit").textContent = s.credit || "";
-    if ($("soundNote")) $("soundNote").textContent = s.note || "";
-
-    if ($("soundLyrics")) {
-      $("soundLyrics").innerHTML = (s.lyrics || [])
-        .map(function (stanza) {
-          return (
-            "<li>" +
-            stanza
-              .map(function (line) {
-                return "<span>" + esc(line) + "</span>";
-              })
-              .join("") +
-            "</li>"
-          );
-        })
-        .join("");
-    }
 
     var play = $("soundPlay");
     var label = $("soundPlayLabel");
@@ -1424,8 +1416,160 @@
     var scrim = $("soundScrim");
     var speed = $("soundSpeed");
     var speedOut = $("soundSpeedOut");
+    var reelEl = $("lyricReel");
     var colliding = false;
     var manual = false;
+
+    var refPhase = introActive ? "armed" : "done";
+    /* The reel and the clock run on the YouTube player's own playback
+       time, eased between samples so the highlight never steps or
+       drifts when the stream buffers. refClock is that eased cursor. */
+    var refElapsed = 0;
+    var refClock = { t: 0, at: 0, run: false, synced: false };
+    var refYtState = -1;
+    var refWaitStart = 0;
+    var refStallTimer = 0;
+    var refSwitchTimer = 0;
+    var refGuardTimer = 0;
+    var sideFrame = 0;
+    var reelFrame = 0;
+    var reelBuilt = false;
+    var reelLines = [];
+    var reelLineNow = -1;
+    var reelRule = null;
+    var reelStart = Math.max(0, Number(intro.reel && intro.reel.startAt) || 0);
+    var yt = {
+      player: null,
+      ready: false,
+      apiAsked: false,
+      index: 0,
+      token: 0,
+      host: $("ytPlayer"),
+      dead: false
+    };
+    var introPrimed = false;
+    var introDone = false;
+    var primeToken = 0;
+
+    function fillTrack(which) {
+      var m = which === "reflections" ? intro : s;
+      if ($("soundTitle")) $("soundTitle").textContent = m.title || "";
+      if ($("soundMiniTitle")) $("soundMiniTitle").textContent = m.title || "";
+      if ($("soundCredit")) $("soundCredit").textContent = m.credit || "";
+      if ($("soundNote")) $("soundNote").textContent = m.note || "";
+      if ($("soundLyrics")) {
+        $("soundLyrics").innerHTML = (m.lyrics || [])
+          .map(function (stanza) {
+            return (
+              "<li>" +
+              stanza
+                .map(function (line) {
+                  return "<span>" + esc(line) + "</span>";
+                })
+                .join("") +
+              "</li>"
+            );
+          })
+          .join("");
+      }
+      if (speed) {
+        speed.disabled = which === "reflections";
+        if (speed.parentElement) speed.parentElement.classList.toggle("is-locked", which === "reflections");
+      }
+      panel.setAttribute("data-track", which);
+    }
+
+    function setRefPhase(next) {
+      refPhase = next;
+      panel.setAttribute("data-ref-phase", next);
+    }
+
+    function nowMs() {
+      return window.performance && performance.now ? performance.now() : Date.now();
+    }
+
+    function clampRef(v) {
+      return Math.max(0, Math.min(refTotal, v));
+    }
+
+    /* Seconds into the Reflections excerpt as reported by the player
+       itself. Null until the player can answer; negative while a
+       pre-roll or the seek is still settling before the chorus line. */
+    function readYtElapsed() {
+      if (!yt.player || !yt.ready) return null;
+      try {
+        var t = yt.player.getCurrentTime();
+        if (typeof t !== "number" || !isFinite(t)) return null;
+        return t - refStartAt;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    /* One sample per frame: extrapolate at real speed between player
+       readings, and nudge the anchor toward each new reading instead of
+       jumping, so the lyric cursor moves smoothly and still stays on
+       the sung line. */
+    function refSample() {
+      var now = nowMs();
+      var raw = readYtElapsed();
+      if (raw == null) {
+        if (!refClock.run) {
+          refClock.t = clampRef(refElapsed);
+          refClock.at = now;
+          refClock.run = true;
+        }
+        return;
+      }
+      if (raw < -0.25) {
+        /* Pre-roll or still parked before the chorus: hold at zero. */
+        refClock.run = false;
+        refClock.t = 0;
+        refClock.at = now;
+        refElapsed = 0;
+        return;
+      }
+      var rawC = clampRef(raw);
+      if (!refClock.run || !refClock.synced) {
+        refClock.t = rawC;
+        refClock.at = now;
+        refClock.run = true;
+        refClock.synced = true;
+        refElapsed = rawC;
+        return;
+      }
+      var pred = refClock.t + (now - refClock.at) / 1000;
+      var err = rawC - pred;
+      if (Math.abs(err) > 0.55) {
+        refClock.t = rawC;
+      } else {
+        refClock.t = pred + err * 0.16;
+      }
+      refClock.at = now;
+      refElapsed = refClock.t;
+    }
+
+    /* Stop the cursor where it is (pause or mid-play buffer). */
+    function refHold() {
+      var now = nowMs();
+      if (refClock.run) {
+        refElapsed = clampRef(refClock.t + (now - refClock.at) / 1000);
+      } else {
+        refElapsed = clampRef(refElapsed);
+      }
+      refClock.t = refElapsed;
+      refClock.at = now;
+      refClock.run = false;
+      refClock.synced = false;
+    }
+
+    function refElapsedNow() {
+      if (mode !== "reflections") return clampRef(refElapsed);
+      if (refPhase === "playing" && refClock.run) {
+        return clampRef(refClock.t + (nowMs() - refClock.at) / 1000);
+      }
+      return clampRef(refElapsed);
+    }
 
     function isOpen() {
       return panel.classList.contains("is-open");
@@ -1461,14 +1605,42 @@
     }
 
     function sync() {
+      if (mode === "reflections") {
+        var rt = refElapsedNow();
+        var timeText = clock(rt) + " / " + clock(refTotal);
+        if (time && time.textContent !== timeText) time.textContent = timeText;
+        if (bar) bar.style.transform = "scaleX(" + Math.min(1, rt / refTotal).toFixed(4) + ")";
+        return;
+      }
       var total = audio.duration;
       if (time) {
-        time.textContent = isFinite(total)
+        var sideText = isFinite(total)
           ? clock(audio.currentTime) + " / " + clock(total)
           : clock(audio.currentTime);
+        if (time.textContent !== sideText) time.textContent = sideText;
       }
       if (bar && isFinite(total) && total > 0) {
-        bar.style.transform = "scaleX(" + audio.currentTime / total + ")";
+        bar.style.transform = "scaleX(" + (audio.currentTime / total).toFixed(4) + ")";
+      }
+    }
+
+    /* Smooth progress while Side Street plays: timeupdate alone only
+       steps a few times a second, so the bar follows rAF instead. */
+    function sideTick() {
+      sideFrame = 0;
+      if (mode !== "side") return;
+      sync();
+      if (!audio.paused && !audio.ended) sideFrame = requestAnimationFrame(sideTick);
+    }
+
+    function sideKick() {
+      if (mode === "side" && !audio.paused && !sideFrame) sideFrame = requestAnimationFrame(sideTick);
+    }
+
+    function sideHalt() {
+      if (sideFrame) {
+        cancelAnimationFrame(sideFrame);
+        sideFrame = 0;
       }
     }
 
@@ -1492,6 +1664,458 @@
     if (speed) {
       speed.addEventListener("input", applyRate);
       applyRate();
+    }
+
+    /* ---------- post-burst lyric reel (mid-right, per-word pop) ---------- */
+
+    function buildReel() {
+      if (!reelEl || reelBuilt) return;
+      var spec = (intro.reel && intro.reel.lines) || [];
+      if (!spec.length) return;
+      reelBuilt = true;
+      var html = [
+        '<span class="lr-light" aria-hidden="true"><i></i></span>',
+        '<span class="lr-rule" aria-hidden="true"><i></i></span>'
+      ];
+      spec.forEach(function (line, li) {
+        var words = String(line.text || "").trim().split(/\s+/).filter(Boolean);
+        if (!words.length) return;
+        var parts = words.map(function (word, wi) {
+          var chars = word.split("").map(function (ch, ci) {
+            return '<span class="kc" style="--i:' + ci + '">' + esc(ch) + "</span>";
+          }).join("");
+          var hook = Number(line.hook) === wi;
+          return (
+            '<span class="kw' + (hook ? " kw-hook" : "") + '"' +
+            (hook ? ' data-hook=""' : "") + ">" +
+            '<span class="kw-size" aria-hidden="true">' + esc(word) + "</span>" +
+            '<span class="kw-ink">' + chars + "</span></span>" +
+            (wi < words.length - 1 ? " " : "")
+          );
+        }).join("");
+        reelLines.push({
+          at: Math.max(0, Number(line.at) || 0),
+          pop: Math.max(0.2, Number(line.pop) || 1.2),
+          chars: words.map(function (w) { return w.replace(/[^A-Za-z0-9]/g, "").length || 1; }),
+          el: null,
+          wordEls: [],
+          wordAt: []
+        });
+        html.push(
+          '<p class="kl" data-role="far" data-index="' + li + '">' +
+          '<span class="kl-body">' + parts + "</span></p>"
+        );
+      });
+      if (!reelLines.length) return;
+      reelEl.innerHTML = html.join("");
+      var nodes = reelEl.querySelectorAll(".kl");
+      reelRule = reelEl.querySelector(".lr-rule i");
+      reelLines.forEach(function (line, li) {
+        line.el = nodes[li] || null;
+        line.wordEls = line.el ? line.el.querySelectorAll(".kw") : [];
+        var sum = line.chars.reduce(function (a, b) { return a + b; }, 0) || 1;
+        var acc = 0;
+        line.wordAt = line.chars.map(function (n) {
+          var start = acc;
+          acc += n;
+          return start / sum;
+        });
+      });
+    }
+
+    function reelSetLine(index) {
+      reelLineNow = index;
+      reelLines.forEach(function (line, li) {
+        if (!line.el) return;
+        var role =
+          li === index ? "current" :
+          li === index + 1 ? "next" :
+          li === index - 1 ? "prev" : "far";
+        if (line.el.getAttribute("data-role") === role) return;
+        line.el.setAttribute("data-role", role);
+        if (role !== "current") {
+          for (var w = 0; w < line.wordEls.length; w += 1) {
+            line.wordEls[w].removeAttribute("data-on");
+          }
+        }
+      });
+    }
+
+    function reelTick() {
+      reelFrame = 0;
+      if (mode !== "reflections") return;
+      if (refPhase !== "playing") {
+        sync();
+        return;
+      }
+      if (refYtState === 1 || refYtState === -1) refSample();
+      var nowRef = refElapsedNow();
+      if (nowRef >= refTotal - 0.02) {
+        refElapsed = refTotal;
+        switchToSide();
+        return;
+      }
+      var t = Math.max(0, nowRef - reelStart);
+      if (reelEl && reelLines.length) {
+        var idx = 0;
+        for (var i = 0; i < reelLines.length; i += 1) {
+          if (t >= reelLines[i].at) idx = i;
+          else break;
+        }
+        if (idx !== reelLineNow) reelSetLine(idx);
+        var line = reelLines[idx];
+        if (line && line.el) {
+          var local = t - line.at;
+          for (var w = 0; w < line.wordEls.length; w += 1) {
+            var on = local >= line.wordAt[w] * line.pop;
+            if (on !== line.wordEls[w].hasAttribute("data-on")) {
+              if (on) line.wordEls[w].setAttribute("data-on", "");
+              else line.wordEls[w].removeAttribute("data-on");
+            }
+          }
+          if (reelRule) {
+            var nextAt = idx + 1 < reelLines.length ? reelLines[idx + 1].at : refTotal;
+            var prog = Math.max(0, Math.min(1, local / Math.max(0.4, nextAt - line.at)));
+            reelRule.style.transform = "scaleX(" + prog.toFixed(3) + ")";
+          }
+        }
+      }
+      sync();
+      if (mode === "reflections" && refPhase === "playing") reelFrame = requestAnimationFrame(reelTick);
+    }
+
+    function reelShow() {
+      buildReel();
+      if (reelEl && reelLines.length) {
+        reelEl.setAttribute("data-playing", "true");
+        reelEl.classList.add("is-live");
+      }
+      if (!reelFrame) reelFrame = requestAnimationFrame(reelTick);
+    }
+
+    function reelPlaying(on) {
+      if (!reelEl || !reelLines.length) return;
+      reelEl.setAttribute("data-playing", on ? "true" : "false");
+      if (on && !reelFrame && refPhase === "playing") reelFrame = requestAnimationFrame(reelTick);
+    }
+
+    function reelHide() {
+      if (reelFrame) {
+        cancelAnimationFrame(reelFrame);
+        reelFrame = 0;
+      }
+      reelLineNow = -1;
+      if (reelEl) {
+        reelEl.classList.remove("is-live");
+        reelEl.setAttribute("data-playing", "false");
+      }
+    }
+
+    /* ---------- reflections excerpt via YouTube embed ---------- */
+
+    function preloadReflections() {
+      if (!introActive || !refVideoIds.length || yt.dead) return;
+      if (window.YT && window.YT.Player) {
+        if (!yt.player && !yt.ready) ytInit();
+        return;
+      }
+      if (yt.apiAsked) return;
+      yt.apiAsked = true;
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (typeof prev === "function") {
+          try { prev(); } catch (err) {}
+        }
+        if (mode === "reflections" && !yt.dead && !yt.player) ytInit();
+      };
+      var tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      tag.async = true;
+      tag.onerror = function () {
+        yt.dead = true;
+        if (refPhase === "starting" || refPhase === "buffering") switchToSide();
+      };
+      document.head.appendChild(tag);
+    }
+
+    function ytInit() {
+      if (!yt.host || !window.YT || !window.YT.Player) return;
+      var vid = refVideoIds[yt.index];
+      if (!vid) {
+        yt.dead = true;
+        return;
+      }
+      var token = ++yt.token;
+      yt.ready = false;
+      yt.player = null;
+      yt.host.innerHTML = '<div id="ytPlayerNode"></div>';
+      try {
+        yt.player = new YT.Player("ytPlayerNode", {
+          width: 320,
+          height: 180,
+          videoId: vid,
+          playerVars: {
+            autoplay: 0,
+            controls: 0,
+            disablekb: 1,
+            playsinline: 1,
+            rel: 0,
+            modestbranding: 1,
+            iv_load_policy: 3,
+            fs: 0,
+            start: Math.floor(refStartAt)
+          },
+          events: {
+            onReady: function () {
+              if (token !== yt.token) return;
+              yt.ready = true;
+              /* Park the player on the chorus line while the loader is
+                 still up, so playback starts as soon as the call comes. */
+              if (mode === "reflections" && refPhase === "armed") {
+                try {
+                  yt.player.cueVideoById({ videoId: vid, startSeconds: refStartAt });
+                } catch (err) {}
+              }
+              if (mode === "reflections" && (refPhase === "starting" || refPhase === "buffering")) tryStartYt();
+            },
+            onStateChange: function (e) {
+              if (token !== yt.token) return;
+              ytState(e.data);
+            },
+            onError: function () {
+              if (token !== yt.token) return;
+              ytFailed();
+            }
+          }
+        });
+      } catch (err) {
+        ytFailed();
+      }
+    }
+
+    function armRefGuard() {
+      if (refGuardTimer) clearTimeout(refGuardTimer);
+      refGuardTimer = setTimeout(function () {
+        refGuardTimer = 0;
+        if (refPhase !== "starting" && refPhase !== "buffering") return;
+        /* Do not sit in silence through every fallback: if nothing has
+           played 16s after the call, let Side Street take over. */
+        if (refElapsed <= 0 && refWaitStart && nowMs() - refWaitStart > 16000) {
+          yt.dead = true;
+          switchToSide();
+          return;
+        }
+        ytFailed();
+      }, 10000);
+    }
+
+    function tryStartYt() {
+      if (mode !== "reflections" || (refPhase !== "starting" && refPhase !== "buffering")) return;
+      preloadReflections();
+      if (yt.dead) {
+        switchToSide();
+        return;
+      }
+      if (!yt.ready || !yt.player) return;
+      setRefPhase("buffering");
+      armRefGuard();
+      try {
+        yt.player.seekTo(refStartAt, true);
+        yt.player.unMute();
+        yt.player.setVolume(100);
+        yt.player.playVideo();
+      } catch (err) {
+        ytFailed();
+      }
+    }
+
+    function ytFailed() {
+      if (mode !== "reflections" || refPhase === "done") return;
+      if (refPhase === "playing" || refPhase === "paused" || refElapsed > 0) {
+        switchToSide();
+        return;
+      }
+      yt.index += 1;
+      if (yt.index >= refVideoIds.length || !window.YT || !window.YT.Player || !yt.host) {
+        yt.dead = true;
+        if (refPhase === "starting" || refPhase === "buffering") switchToSide();
+        return;
+      }
+      ytInit();
+    }
+
+    /* If the stream stalls mid-excerpt without erroring, hand over to
+       Side Street after eight seconds instead of sitting on a frozen line. */
+    function clearRefStall() {
+      if (refStallTimer) {
+        clearTimeout(refStallTimer);
+        refStallTimer = 0;
+      }
+    }
+
+    function armRefStall() {
+      if (refStallTimer) clearTimeout(refStallTimer);
+      refStallTimer = setTimeout(function () {
+        refStallTimer = 0;
+        if (mode === "reflections" && refPhase === "playing" && !refClock.run) switchToSide();
+      }, 8000);
+    }
+
+    function refBeganPlaying() {
+      if (mode !== "reflections" || refPhase === "done") return;
+      if (refPhase === "playing") {
+        /* Back from a mid-play buffer: re-lock to the player clock. */
+        if (!refClock.run) {
+          clearRefStall();
+          refSample();
+          scheduleRefSwitch();
+        }
+        return;
+      }
+      if (refPhase !== "starting" && refPhase !== "buffering" && refPhase !== "paused") return;
+      if (refGuardTimer) {
+        clearTimeout(refGuardTimer);
+        refGuardTimer = 0;
+      }
+      clearRefStall();
+      setRefPhase("playing");
+      refClock.synced = false;
+      refSample();
+      setPlaying(true);
+      reelShow();
+      scheduleRefSwitch();
+      sync();
+    }
+
+    function refPausedByYt() {
+      if (mode !== "reflections" || refPhase !== "playing") return;
+      clearRefStall();
+      pauseRefClock();
+      setRefPhase("paused");
+      setPlaying(false);
+      reelPlaying(false);
+      if (!audio.paused) audio.pause();
+      sync();
+    }
+
+    function ytState(state) {
+      if (mode !== "reflections") return;
+      refYtState = state;
+      if (state === 1) refBeganPlaying();
+      else if (state === 2) refPausedByYt();
+      else if (state === 3) {
+        if (refPhase === "starting" || refPhase === "buffering") armRefGuard();
+        else if (refPhase === "playing") {
+          refHold();
+          armRefStall();
+        }
+      } else if (state === 0 && (refPhase === "playing" || refPhase === "paused" || refPhase === "buffering")) {
+        switchToSide();
+      }
+    }
+
+    function pauseRefClock() {
+      refHold();
+      if (refSwitchTimer) {
+        clearTimeout(refSwitchTimer);
+        refSwitchTimer = 0;
+      }
+    }
+
+    /* Backstop for the frame loop: if the tab was in the background the
+       rAF switch may be late, so a timer checks the same playback cursor. */
+    function scheduleRefSwitch() {
+      if (refSwitchTimer) clearTimeout(refSwitchTimer);
+      var remain = Math.max(0, refTotal - refElapsedNow());
+      refSwitchTimer = setTimeout(function () {
+        refSwitchTimer = 0;
+        if (mode !== "reflections" || refPhase === "done" || refPhase !== "playing") return;
+        if (refElapsedNow() < refTotal - 0.05) {
+          scheduleRefSwitch();
+          return;
+        }
+        refElapsed = refTotal;
+        switchToSide();
+      }, remain * 1000 + 30);
+    }
+
+    function startReflections() {
+      if (mode !== "reflections" || refPhase !== "armed") return;
+      setRefPhase("starting");
+      preloadReflections();
+      if (yt.dead) {
+        switchToSide();
+        return;
+      }
+      refWaitStart = nowMs();
+      armRefGuard();
+      tryStartYt();
+    }
+
+    function switchToSide() {
+      if (mode === "side") return;
+      if (refGuardTimer) {
+        clearTimeout(refGuardTimer);
+        refGuardTimer = 0;
+      }
+      if (refSwitchTimer) {
+        clearTimeout(refSwitchTimer);
+        refSwitchTimer = 0;
+      }
+      if (refPhase === "playing") refElapsed = refElapsedNow();
+      refClock.run = false;
+      refClock.synced = false;
+      refYtState = -1;
+      clearRefStall();
+      setRefPhase("done");
+      mode = "side";
+      reelHide();
+      try {
+        if (yt.player && yt.ready) {
+          yt.player.stopVideo();
+          yt.player.mute();
+        }
+      } catch (err) {}
+      fillTrack("side");
+      applyRate();
+      audio.muted = false;
+      audio.volume = 1;
+      try {
+        audio.currentTime = 0;
+      } catch (err) {}
+      var started = audio.play();
+      if (started && started.catch) {
+        started.catch(function () {
+          if (time) time.textContent = "Press Play";
+          setPlaying(false);
+        });
+      }
+      setPlaying(true);
+      sideKick();
+      sync();
+    }
+
+    function toggleReflections() {
+      if (mode !== "reflections") return;
+      if (refPhase === "playing") {
+        if (!audio.paused) audio.pause();
+        try {
+          if (yt.player && yt.ready) yt.player.pauseVideo();
+        } catch (err) {}
+        return;
+      }
+      if (refPhase === "paused") {
+        audio.muted = true;
+        if (audio.paused) {
+          var started = audio.play();
+          if (started && started.catch) started.catch(function () {});
+        }
+        try {
+          if (yt.player && yt.ready) yt.player.playVideo();
+        } catch (err) {}
+        return;
+      }
+      if (refPhase === "starting" || refPhase === "buffering") tryStartYt();
     }
 
     /* ---------- drag the player anywhere ---------- */
@@ -1627,6 +2251,10 @@
 
     if (play) {
       play.addEventListener("click", function () {
+        if (mode === "reflections") {
+          toggleReflections();
+          return;
+        }
         if (audio.paused) {
           var started = audio.play();
           if (started && started.catch) {
@@ -1641,27 +2269,42 @@
     }
 
     audio.addEventListener("play", function () {
+      if (mode !== "side") return;
       setPlaying(true);
+      sideKick();
+    });
+    audio.addEventListener("playing", function () {
+      if (mode !== "side") return;
+      setPlaying(true);
+      sideKick();
     });
     audio.addEventListener("pause", function () {
+      if (mode !== "side") return;
       setPlaying(false);
+      sideHalt();
     });
-    audio.addEventListener("timeupdate", sync);
-    audio.addEventListener("loadedmetadata", sync);
+    audio.addEventListener("ended", function () {
+      sideHalt();
+      sync();
+    });
+    audio.addEventListener("timeupdate", function () {
+      if (mode === "side") sync();
+    });
+    audio.addEventListener("loadedmetadata", function () {
+      if (mode === "side") sync();
+    });
     audio.addEventListener("error", function () {
-      if (time) time.textContent = "The audio did not load";
+      if (mode === "side" && time) time.textContent = "The audio did not load";
     });
 
-    /* The opening screen's hold is the first gesture on the page, so the
-       track is primed inaudible while the ring charges and comes in at the
-       burst. A released hold rewinds it; the Play button still works as
-       before, on this visit and on repeat visits without the loader. */
-    var introPrimed = false;
-    var introDone = false;
-    var primeToken = 0;
-
+    /* The opening screen's hold is the first gesture on the page. Side
+       Street is primed inaudible and kept looping silently so the switch
+       at thirty seconds can unmute without a new gesture. The reveal
+       itself waits one second after the burst, then plays the Reflections
+       excerpt. A released hold rewinds Side Street. Repeat visits skip
+       all of this and play Side Street from the Play button. */
     function primeIntro() {
-      if (introDone || introPrimed || !audio.paused) return;
+      if (!introActive || introDone || introPrimed) return;
       introPrimed = true;
       var token = ++primeToken;
       audio.muted = true;
@@ -1673,10 +2316,11 @@
           audio.muted = false;
         });
       }
+      preloadReflections();
     }
 
     function cancelIntro() {
-      if (introDone || !introPrimed) return;
+      if (!introActive || introDone || !introPrimed) return;
       primeToken += 1;
       introPrimed = false;
       audio.pause();
@@ -1689,31 +2333,37 @@
     }
 
     function startIntro() {
-      if (introDone) return;
+      if (!introActive || introDone) return;
       introDone = true;
       primeToken += 1;
-      var wasPrimed = introPrimed;
       introPrimed = false;
-      audio.muted = false;
-      try {
-        if (!wasPrimed || audio.currentTime > 0.05) audio.currentTime = 0;
-      } catch (err) {}
-      var started = audio.play();
-      if (started && started.then) {
-        started.then(function () {
-          setPlaying(true);
-          sync();
-        }).catch(function () {
-          setPlaying(false);
-        });
-      } else {
-        setPlaying(true);
+      audio.muted = true;
+      if (audio.paused) {
+        try {
+          audio.currentTime = 0;
+        } catch (err) {}
+        var started = audio.play();
+        if (started && started.catch) started.catch(function () {});
       }
+      setPlaying(false);
+      fillTrack("reflections");
+      sync();
+      setRefPhase("armed");
+      if (refSwitchTimer) clearTimeout(refSwitchTimer);
+      refSwitchTimer = setTimeout(function () {
+        refSwitchTimer = 0;
+        startReflections();
+      }, introWaitMs);
     }
 
     window.addEventListener("intro:hold", primeIntro);
     window.addEventListener("intro:cancel", cancelIntro);
     window.addEventListener("intro:burst", startIntro);
+
+    fillTrack(mode);
+    setRefPhase(refPhase);
+    sync();
+    preloadReflections();
 
     function setOpen(on) {
       panel.classList.toggle("is-open", on);

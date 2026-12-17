@@ -46,8 +46,9 @@
         <p class="section-num">Guestbook · private</p>
         <h1>Moderation</h1>
         <p class="lead">
-          Notes stay hidden until you approve them. Paste your moderation key below. The key is
-          saved in this tab only and is sent to the Worker as a header, never in the page.
+          New notes show up on the wall right away. Paste your moderation key below to take one
+          down or delete it. The key is saved in this tab only and is sent to the Worker as a
+          header, never in the page.
         </p>
 
         <div class="mod-key">
@@ -58,7 +59,7 @@
         </div>
         <p class="mod-status" id="status" role="status" aria-live="polite"></p>
 
-        <h2 class="mod-sub">Waiting for approval</h2>
+        <h2 class="mod-sub">Hidden from the wall</h2>
         <div class="mod-list" id="pending"></div>
 
         <h2 class="mod-sub">On the wall</h2>
@@ -101,7 +102,7 @@
             "<p>" + esc(n.message) + "</p>" +
             '<div class="row">' +
             (isPending
-              ? '<button class="btn btn-solid" data-act="approve">Approve</button>' +
+              ? '<button class="btn btn-solid" data-act="approve">Put back</button>' +
                 '<button class="btn" data-act="delete">Delete</button>'
               : '<button class="btn" data-act="hide">Remove</button>') +
             "</div></article>"
@@ -141,9 +142,9 @@
               }
               var p = out.body.pending || [];
               var a = out.body.approved || [];
-              pendingEl.innerHTML = p.length ? p.map(function (n) { return card(n, true); }).join("") : '<p class="wall-empty">Nothing waiting.</p>';
+              pendingEl.innerHTML = p.length ? p.map(function (n) { return card(n, true); }).join("") : '<p class="wall-empty">Nothing hidden.</p>';
               approvedEl.innerHTML = a.length ? a.map(function (n) { return card(n, false); }).join("") : '<p class="wall-empty">The wall is empty.</p>';
-              say(p.length + " waiting · " + a.length + " on the wall");
+              say(p.length + " hidden · " + a.length + " on the wall");
             })
             .catch(function () {
               say("The Worker did not answer.", true);

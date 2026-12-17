@@ -465,7 +465,7 @@ const SITE_CONFIG = {
         did: [
           "The main copy, work, links and clocks come from one config file",
           "Country borders from Natural Earth, cut down to 154 KB and turned into points",
-          "A guestbook with a Worker and a small database; a note waits for my check before it shows",
+          "A guestbook with a Worker and a small database; notes go straight to the wall and I can hide spam",
           "Keyboard focus, a skip link, and a calmer page when reduced motion is on"
         ],
         stats: [
@@ -576,7 +576,7 @@ const SITE_CONFIG = {
   },
   guestbook: {
     heading: "Guestbook",
-    intro: "Say what you are building, or a bug you found here. Every note waits for my check before it hits the wall.",
+    intro: "Say what you are building, or a bug you found here. Notes go up right away; I take down spam when I see it.",
     maxLength: 140,
     nameMaxLength: 40,
     empty: "The wall is empty. You could be the first."
@@ -600,7 +600,61 @@ const SITE_CONFIG = {
         "a bridge that drops back to piano,",
         "and a last chord left ringing."
       ]
-    ]
+    ],
+    /* First-loader sequence: after the burst, wait one second, play the
+       Reflections chorus from "We were too close to the stars" for thirty
+       seconds through YouTube's embed player, then switch to Side Street.
+       Repeat visits and reduced-motion visits go straight to Side Street. */
+    intro: {
+      waitMs: 1000,
+      excerpt: 30,
+      startAt: 41.77,
+      title: "Reflections",
+      artist: "The Neighbourhood",
+      credit:
+        "The Neighbourhood \u2014 \u201cReflections\u201d, from Hard To Imagine The Neighbourhood Ever Changing, streamed through YouTube. Side Street follows after 30 seconds.",
+      note:
+        "The 30-second chorus excerpt opens at \u201cWe were too close to the stars\u201d one second after the loader bursts, then switches to the full Side Street instrumental.",
+      videoIds: ["GJNdR_MKuDM", "NqyJFJpvlTA", "JB0zDhfsiWM", "am9qs3HrPvw"],
+      lyrics: [
+        [
+          "We were too close to the stars",
+          "I never knew somebody like you, somebody",
+          "Falling just as hard"
+        ],
+        [
+          "I'd rather lose somebody than use somebody",
+          "Maybe it's a blessing in disguise",
+          "(I see myself in you)",
+          "I see my reflection in your eyes"
+        ]
+      ],
+      /* `at` is seconds after the Reflections excerpt starts (original
+         track time minus startAt 41.77). `pop` is how long the line takes
+         to arrive; `hook` is the accented word index. */
+      reel: {
+        startAt: 0,
+        lines: [
+          { at: 0, pop: 3.5, text: "We were too close to the stars", hook: 6 },
+          {
+            at: 4.13,
+            pop: 4.4,
+            text: "I never knew somebody like you, somebody",
+            hook: 6
+          },
+          { at: 9.43, pop: 2.8, text: "Falling just as hard", hook: 3 },
+          {
+            at: 12.73,
+            pop: 4.4,
+            text: "I'd rather lose somebody than use somebody",
+            hook: 6
+          },
+          { at: 17.96, pop: 4.6, text: "Maybe it's a blessing in disguise", hook: 5 },
+          { at: 23.66, pop: 1.8, text: "I see myself in you", hook: 4 },
+          { at: 25.92, pop: 3.4, text: "I see my reflection in your eyes", hook: 6 }
+        ]
+      }
+    }
   },
 
   contact: {

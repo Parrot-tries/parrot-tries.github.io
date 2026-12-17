@@ -123,12 +123,15 @@ With Wrangler, `wrangler pages dev .` serves the Worker and assets together.
 ## Guestbook and database
 
 Notes live in a D1 database (binding `DB`). A new note is saved with
-`approved = 0`, so it stays hidden until you approve it.
+`approved = 1` and shows on the wall right away; the wall never sits empty
+waiting for a key. On the first request after the update, a one-time migration
+in `ensureSchema` approves notes that were stuck at `approved = 0` and records
+that in a `meta` table, so a note hidden later stays hidden.
 
-1. Add `MODERATE_KEY` as a secret (a long random value).
+1. Add `MODERATE_KEY` as a secret (a long random value) to turn on the private page.
 2. Add `IP_SALT` as a secret (any long random value). IP hashes are salted with it.
 3. Open `/moderate`, paste the key, and load the notes.
-4. Approve, Remove (hide, with Undo) or Delete (confirmed, permanent).
+4. Remove (hide, with Undo), Put back (restore) or Delete (confirmed, permanent).
 
 Limits in the Worker: name up to 40 characters, note up to 140, five notes per
 IP per hour, a hidden field for bots, moderation calls capped at 30 per IP per
@@ -189,11 +192,23 @@ the small dot list on the left.
 The intro loader runs once per tab. The count fills, then the screen waits:
 holding the primary pointer (or Space / Enter) charges the ring and bursts it.
 A quick click cancels. The hold also opens the first gesture the browser needs
-for sound: the Side Street track is primed inaudible while the ring charges,
-rewound if the hold is released, and comes in from the top at the burst, with
-the player switching to Pause so it can be stopped at any time. It is removed entirely when JS is off or reduced motion
-is requested, and the page content is visible without JavaScript (`<noscript>`
-fallbacks for about, work and guestbook).
+for sound: Side Street is primed inaudible and looping while the ring charges,
+and rewound if the hold is released early. When the ring bursts, the player
+waits one second, then switches to the 30-second "Reflections" excerpt (The
+Neighbourhood, streamed through the YouTube IFrame embed) while the lyric reel
+runs on the right and the panel shows the excerpt's lyrics. The excerpt clock
+is read from the player's own playback time and eased between samples, so the
+words, the progress rule and the player clock stay on the sung line even if
+the stream buffers. After thirty seconds of playback the embedded player stops
+and mutes, Side Street restarts at 0:00 unmuted and loops the full 1:33, the
+speed slider unlocks and the panel returns to Side Street's notes. If YouTube
+fails, is blocked or stalls, the page hands over to Side Street at the next
+moment instead of sitting in silence. Repeat visits (sessionStorage
+`intro-seen`) and reduced-motion visits skip the loader, the embed and all of
+this, landing on Side Street at 0:00 with a Play button. The overlay is removed
+entirely when JS is off or reduced motion is requested, and the page content is
+visible without JavaScript (`<noscript>` fallbacks for about, work and
+guestbook).
 
 Outside deck mode, section links use the View Transitions API: the current
 section title travels to the next section while the page dissolves. In deck
@@ -240,6 +255,21 @@ near the top edge, and a double-click (or Enter on the handle) puts it back in
 the bottom-right corner. Arrow keys nudge it 18px, or 48px with Shift.
 
 Audio is served as MP3 (2.2 MB, 93 seconds) with `preload="none"`.
+
+### First-visit intro excerpt
+
+`config.js` keeps the excerpt under `song.intro`: `waitMs` (1000 ms after the
+loader burst), `excerpt` (30 s), `startAt` (41.77 s into the YouTube upload,
+the line "We were too close to the stars"), four embeddable `videoIds` tried in
+order, the panel's Reflections text, and the reel lines with their `at` times
+and word-pop durations. `app.js` drives the reel from
+`yt.player.getCurrentTime()` minus `startAt`, using a smoothed clock that eases
+toward each player sample and holds still while the player is buffering; the
+switch to Side Street also fires from that playback cursor, with a timer as a
+backstop for background tabs. Absolute times in `song.intro.reel.lines` are
+seconds after the excerpt starts (original track time minus 41.77). The embed
+host is the hidden `.yt-audio` container, and `worker.js` allows the YouTube
+script and frame hosts in the CSP.
 
 ## Demo pages
 

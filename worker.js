@@ -2,13 +2,14 @@
    Serves the static site and runs the guestbook API.
 
    API
-   GET  /api/guestbook                  approved notes, newest first
-   POST /api/guestbook                  add a note (waits for approval)
-   POST /api/guestbook/moderate         list, approve or delete a note
+   GET  /api/guestbook                  notes on the wall, newest first
+   POST /api/guestbook                  add a note (shows on the wall right away)
+   POST /api/guestbook/moderate         list, hide, restore or delete a note
                                         header: x-key: <MODERATE_KEY>
 
    Storage: D1 binding DB. The tables are made on the first request.
-   Set a secret named MODERATE_KEY in Sites to turn on moderation.
+   Notes publish themselves; set MODERATE_KEY in Sites to take one down
+   later or delete it.
 ------------------------------------------------------------------ */
 
 const MAX_NAME = 40;
@@ -18,7 +19,7 @@ const MOD_PER_HOUR = 30;
 
 const SECURITY_HEADERS = {
   "content-security-policy":
-    "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; worker-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.open-meteo.com https://archive-api.open-meteo.com https://air-quality-api.open-meteo.com https://api.lanyard.rest https://cloudflareinsights.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+    "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://www.youtube.com https://s.ytimg.com; worker-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https://api.open-meteo.com https://archive-api.open-meteo.com https://air-quality-api.open-meteo.com https://api.lanyard.rest https://cloudflareinsights.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
   "strict-transport-security": "max-age=31536000; includeSubDomains",
   "x-content-type-options": "nosniff",
   "x-frame-options": "DENY",
@@ -76,15 +77,28 @@ const SCHEMA = [
      ip TEXT NOT NULL DEFAULT ''
    )`,
   `CREATE INDEX IF NOT EXISTS notes_approved ON notes (approved, id DESC)`,
-  `CREATE INDEX IF NOT EXISTS notes_ip ON notes (ip, created_at)`
+  `CREATE INDEX IF NOT EXISTS notes_ip ON notes (ip, created_at)`,
+  `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)`
 ];
 
 let schemaReady = false;
+
+/* Notes used to wait for an approval key that was never set, so the wall
+   stayed empty. Publish them once, then let new notes publish on write. */
+const MIGRATION = "auto_publish_v1";
 
 async function ensureSchema(db) {
   if (schemaReady) return;
   for (const sql of SCHEMA) {
     await db.prepare(sql).run();
+  }
+  const done = await db.prepare("SELECT v FROM meta WHERE k = ?").bind(MIGRATION).first();
+  if (!done) {
+    await db.prepare("UPDATE notes SET approved = 1 WHERE approved = 0").run();
+    await db
+      .prepare("INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)")
+      .bind(MIGRATION, new Date().toISOString())
+      .run();
   }
   schemaReady = true;
 }
@@ -199,14 +213,14 @@ async function addHandler(request, db, env) {
 
   const createdAt = new Date().toISOString();
   const out = await db
-    .prepare("INSERT INTO notes (name, message, created_at, approved, ip) VALUES (?, ?, ?, 0, ?)")
+    .prepare("INSERT INTO notes (name, message, created_at, approved, ip) VALUES (?, ?, ?, 1, ?)")
     .bind(name, message, createdAt, key)
     .run();
 
   return json(
     {
       ok: true,
-      message: "Thank you. Your note waits for approval.",
+      message: "Thanks. Your note is on the wall.",
       note: {
         id: out.meta && out.meta.last_row_id,
         name,

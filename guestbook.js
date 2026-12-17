@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------------
    Guestbook client.
-   GET  /api/guestbook  -> approved notes
-   POST /api/guestbook  -> save a note (it waits for approval)
+   GET  /api/guestbook  -> notes on the wall
+   POST /api/guestbook  -> save a note (it shows on the wall right away)
    If the API is not there, the page says so and shows a demo note
    that is not saved.
 ------------------------------------------------------------------ */
@@ -49,22 +49,17 @@
     return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   }
 
-  /* state: "live" (approved), "pending" (saved, waiting for a yes) or
-     "demo" (no database, so nothing was saved) */
+  /* state: "live" (saved on the wall) or "demo" (no database, nothing saved) */
   function noteHTML(n, state) {
-    var flag =
-      state === "pending"
-        ? '<span class="note-flag">waiting for approval</span>'
-        : state === "demo"
-        ? '<span class="note-flag">not saved</span>'
-        : "";
+    var demo = state === "demo";
+    var flag = demo ? '<span class="note-flag">not saved</span>' : "";
     return (
-      '<article class="note' + (state && state !== "live" ? " is-pending" : "") + '">' +
+      '<article class="note' + (demo ? " is-pending" : "") + '">' +
       '<div class="note-head"><span class="note-name">' +
       esc(n.name || "Anonymous") +
       flag +
       '</span><span class="note-time">' +
-      esc(state && state !== "live" ? "just now" : timeAgo(n.created_at)) +
+      esc(demo ? "just now" : timeAgo(n.created_at)) +
       "</span></div>" +
       '<p class="note-text">' +
       esc(n.message) +
@@ -169,13 +164,13 @@
       })
       .then(function (out) {
         if (out.ok) {
-          setStatus(out.body.message || "Thank you. Your note waits for approval.", "ok");
+          setStatus(out.body.message || "Thanks. Your note is on the wall.", "ok");
           form.reset();
           if (count) count.textContent = "0";
           if (out.body.note) {
             var empty = list.querySelector(".wall-empty");
             if (empty) empty.remove();
-            list.insertAdjacentHTML("afterbegin", noteHTML(out.body.note, "pending"));
+            list.insertAdjacentHTML("afterbegin", noteHTML(out.body.note, "live"));
           }
           return;
         }
