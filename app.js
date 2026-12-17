@@ -1387,6 +1387,11 @@
         raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.15 ? requestAnimationFrame(loop) : 0;
       }
 
+      function hide() {
+        document.documentElement.classList.remove("has-custom-cursor");
+        dot.classList.remove("is-on", "is-hot");
+      }
+
       document.addEventListener("pointermove", function (e) {
         tx = e.clientX;
         ty = e.clientY;
@@ -1398,10 +1403,11 @@
         dot.classList.toggle("is-hot", !!hot);
         if (!raf) raf = requestAnimationFrame(loop);
       });
-      document.addEventListener("pointerleave", function () {
-        document.documentElement.classList.remove("has-custom-cursor");
-        dot.classList.remove("is-on");
-      });
+      document.addEventListener("pointerleave", hide);
+      /* The page moves under a parked pointer while scrolling, so the ring
+         would sit over unrelated content. Park it and hand the system
+         pointer back until the mouse moves again. */
+      window.addEventListener("scroll", hide, { passive: true });
 
       loop();
     }
