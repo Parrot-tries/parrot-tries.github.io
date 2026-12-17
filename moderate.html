@@ -145,14 +145,14 @@
               var a = out.body.approved || [];
               pendingEl.innerHTML = p.length ? p.map(function (n) { return card(n, true); }).join("") : '<p class="wall-empty">Nothing hidden.</p>';
               approvedEl.innerHTML = a.length ? a.map(function (n) { return card(n, false); }).join("") : '<p class="wall-empty">The wall is empty.</p>';
-              say(done || (p.length + " hidden · " + a.length + " on the wall"));
+              say(typeof done === "string" && done ? done : (p.length + " hidden · " + a.length + " on the wall"));
             })
             .catch(function () {
               say("The Worker did not answer.", true);
             });
         }
 
-        document.getElementById("load").addEventListener("click", load);
+        document.getElementById("load").addEventListener("click", function () { load(); });
         keyEl.addEventListener("keydown", function (e) {
           if (e.key === "Enter") load();
         });
