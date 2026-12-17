@@ -524,6 +524,7 @@
   });
 
   window.addEventListener("keydown", function (e) {
+    if (done || committed) return;
     if (e.key !== " " && e.key !== "Spacebar" && e.key !== "Enter") return;
     if (e.repeat) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;

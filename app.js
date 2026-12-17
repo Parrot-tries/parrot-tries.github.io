@@ -2234,11 +2234,38 @@
       if (mode === "reflections" && refPhase === "playing") reelFrame = requestAnimationFrame(reelTick);
     }
 
+    var reelAway = false;
+    var reelAwayQueued = false;
+
+    function syncReelAway() {
+      var y = window.scrollY || window.pageYOffset || 0;
+      var away = y > 56;
+      var changed = away !== reelAway;
+      reelAway = away;
+      if (reelEl && changed) reelEl.classList.toggle("is-away", away);
+    }
+
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (reelAwayQueued) return;
+        reelAwayQueued = true;
+        requestAnimationFrame(function () {
+          reelAwayQueued = false;
+          syncReelAway();
+        });
+      },
+      { passive: true }
+    );
+    window.addEventListener("resize", syncReelAway);
+
     function reelShow() {
       buildReel();
       if (reelEl && reelLines.length) {
         reelEl.setAttribute("data-playing", "true");
         reelEl.classList.add("is-live");
+        syncReelAway();
+        if (reelAway) reelEl.classList.add("is-away");
       }
       if (!reelFrame) reelFrame = requestAnimationFrame(reelTick);
     }
@@ -2831,6 +2858,7 @@
 
     fillTrack(mode);
     setRefPhase(refPhase);
+    syncReelAway();
     sync();
     preloadReflections();
 
