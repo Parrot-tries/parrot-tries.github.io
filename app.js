@@ -38,36 +38,127 @@
     });
   }
 
-  /* Work titles are split into masked words so the deck can lift each
-     one into place. Outside the deck they sit inline as normal text. */
-  function titleWords(title) {
-    return String(title || "")
-      .split(/\s+/)
-      .filter(Boolean)
-      .map(function (word, i) {
+  /* Work titles are split into masked letters so the reel can lift each
+     word out of its own line box, letter by letter. The aria-label on
+     the heading carries the intact name for readers. */
+  function splitWords(title) {
+    return String(title || "").split(/\s+/).filter(Boolean);
+  }
+
+  function charSpans(word, wordIndex) {
+    return Array.from(String(word))
+      .map(function (ch, ci) {
         return (
-          '<span class="tw"><span class="tw-in" style="--o:' +
-          (0.05 + i * 0.055).toFixed(3) +
-          ";--s:0.24;--rz:" +
-          (i % 2 ? -3 : 4) +
-          'deg">' +
-          esc(word) +
+          '<span class="ch" style="--wi:' + wordIndex + ";--ci:" + ci + '">' +
+          esc(ch) +
+          "</span>"
+        );
+      })
+      .join("");
+  }
+
+  function titleWords(title) {
+    return splitWords(title)
+      .map(function (word, wi) {
+        return (
+          '<span class="tw" style="--wi:' + wi + '">' +
+          '<span class="tw-in" aria-hidden="true">' + charSpans(word, wi) + "</span></span>"
+        );
+      })
+      .join(" ");
+  }
+
+  /* Immersive overlay title: same letter masks, timed by the slide's
+     own progress (--p) instead of the text-reveal progress (--q). */
+  function immTitle(title) {
+    return splitWords(title)
+      .map(function (word, wi) {
+        return (
+          '<span class="iw"><span class="iw-in" aria-hidden="true">' +
+          charSpans(word, wi) +
           "</span></span>"
         );
       })
       .join(" ");
   }
 
-  /* Immersive overlay title: same word-mask idea, timed by the slide's
-     own progress (--p) instead of the text-reveal progress (--q). */
-  function immTitle(title) {
-    return String(title || "")
+  /* Paragraph copy arrives as a curtain of words, one small lift each. */
+  function wordCurtain(text) {
+    return String(text || "")
       .split(/\s+/)
       .filter(Boolean)
-      .map(function (word, i) {
-        return '<span class="iw"><span class="iw-in" style="--ii:' + i + '">' + esc(word) + "</span></span>";
+      .map(function (word, wi) {
+        return '<span class="wd" style="--wi:' + wi + '">' + esc(word) + "</span>";
       })
       .join(" ");
+  }
+
+  function outcomeItems(text) {
+    return String(text || "")
+      .split(/\s*·\s*/)
+      .filter(Boolean)
+      .map(function (part, i) {
+        return '<span class="out-item" style="--oi:' + i + '"><i></i>' + esc(part) + "</span>";
+      })
+      .join(" ");
+  }
+
+  /* Numbers in a stat keep their sign, unit and punctuation; the digits
+     themselves are tagged so the frame loop can count them up in place. */
+  function statValue(v) {
+    var raw = String(v == null ? "" : v);
+    var out = "";
+    var re = /\d+(?:,\d{3})*(?:\.\d+)?/g;
+    var last = 0;
+    var m;
+    while ((m = re.exec(raw))) {
+      out += esc(raw.slice(last, m.index));
+      var text = m[0];
+      var comma = text.indexOf(",") >= 0 ? "1" : "0";
+      out +=
+        '<span class="cnt" data-to="' + esc(text.replace(/,/g, "")) +
+        '" data-comma="' + comma + '">' + esc(text) + "</span>";
+      last = m.index + text.length;
+    }
+    out += esc(raw.slice(last));
+    return out;
+  }
+
+  function slideCounts(slide) {
+    if (slide.__counts) return slide.__counts;
+    var list = [];
+    Array.prototype.forEach.call(slide.querySelectorAll(".case-stats > div"), function (row) {
+      var o = parseFloat(row.style.getPropertyValue("--o")) || 0.34;
+      var s = parseFloat(row.style.getPropertyValue("--s")) || 0.24;
+      Array.prototype.forEach.call(row.querySelectorAll(".cnt"), function (el) {
+        list.push({
+          el: el,
+          to: Number(el.getAttribute("data-to")) || 0,
+          comma: el.getAttribute("data-comma") === "1",
+          o: o + 0.02,
+          s: Math.max(0.08, s * 0.82),
+          shown: el.textContent
+        });
+      });
+    });
+    slide.__counts = list;
+    return list;
+  }
+
+  function setSlideCounts(slide, prog) {
+    var list = slideCounts(slide);
+    var p = Math.max(0, Math.min(1, prog));
+    for (var i = 0; i < list.length; i += 1) {
+      var c = list[i];
+      var t = Math.max(0, Math.min(1, (p - c.o) / c.s));
+      var eased = 1 - Math.pow(1 - t, 3);
+      var n = Math.round(c.to * eased);
+      var str = c.comma ? n.toLocaleString("en-US") : String(n);
+      if (str !== c.shown) {
+        c.shown = str;
+        c.el.textContent = str;
+      }
+    }
   }
 
   /* Project accent: one hex sampled from the demo's own stylesheet, turned
@@ -208,16 +299,25 @@
     if ($("workList") && C.work) {
       $("workList").innerHTML = (C.work.items || [])
         .map(function (w, i) {
+          var items = C.work.items || [];
           var n = String(i + 1).padStart(2, "0");
-          var total = String((C.work.items || []).length).padStart(2, "0");
+          var total = String(items.length).padStart(2, "0");
           var cover = COVERS[w.id];
           var coverHref = w.live || w.repo || "";
           var coverImg =
             '<img src="' + cover + '" alt="Screenshot of ' + esc(w.title) + '" width="1280" height="800" loading="lazy" decoding="async">';
+          var firstStat = (w.stats || [])[0] || null;
+          var overlayTags = (w.tags || [])
+            .slice(0, 3)
+            .map(function (t) {
+              return "<span>" + esc(t) + "</span>";
+            })
+            .join("<i></i>");
           var coverHTML = cover
-            ? '<figure class="work-cover reveal">' +
+            ? '<figure class="work-cover">' +
               '<div class="work-cover-bar" aria-hidden="true"><i></i><i></i><i></i>' +
-              "<span>" + esc(String(w.live || w.repo || "parrot-tries.github.io").replace(/^https?:\/\//, "")) + "</span></div>" +
+              "<span>" + esc(String(w.live || w.repo || "parrot-tries.github.io").replace(/^https?:\/\//, "")) + "</span>" +
+              '<b class="work-cover-live"><i></i>Live capture</b></div>' +
               '<div class="work-cover-frame">' +
               (coverHref
                 ? '<a class="work-cover-hit" href="' + esc(coverHref) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(w.title) + ' in a new tab">' +
@@ -226,17 +326,19 @@
                 : coverImg) +
               '<div class="imm-overlay" aria-hidden="true">' +
               '<span class="imm-ghost">' + n + "</span>" +
+              '<span class="imm-rail imm-rail-l"></span><span class="imm-rail imm-rail-r"></span>' +
               '<div class="imm-body">' +
-              '<p class="imm-meta"><span class="imm-index">' + n + " / " + total + "</span><i></i><span class=\"imm-kind\">" + esc(w.kind || "") + " · " + esc(w.year || "") + "</span>" +
-              '<span class="imm-hint"><span>' + (i === (C.work.items || []).length - 1 ? "End of the reel" : "Keep scrolling") + "</span><i></i></span></p>" +
+              '<p class="imm-meta"><span class="imm-index">' + n + ' <i>/ ' + total + '</i></span><i class="imm-line"></i><span class="imm-kind">' + esc(w.kind || "") + " · " + esc(w.year || "") + "</span>" +
+              '<span class="imm-hint"><span>' + (i === items.length - 1 ? "End of the reel" : "Scroll to open the case") + "</span><i></i></span></p>" +
               '<p class="imm-title">' + immTitle(w.title) + "</p>" +
+              '<p class="imm-tags"><span class="imm-idx">Case ' + n + "</span>" + overlayTags + "</p>" +
               "</div></div></div></figure>"
             : "";
           var tags = (w.tags || [])
             .map(function (t, ti) {
               return (
-                '<li class="rv" style="--o:' + (0.49 + ti * 0.035).toFixed(3) +
-                ";--s:0.22;--rx:0px;--ry:10px;--sc:0.14;--rz:" + (ti % 2 ? -3 : 3) + 'deg">' +
+                '<li class="rv" style="--o:' + (0.54 + ti * 0.022).toFixed(3) +
+                ";--s:0.18;--rx:0px;--ry:14px;--sc:0.18;--rz:" + (ti % 2 ? -4 : 4) + 'deg">' +
                 esc(t) + "</li>"
               );
             })
@@ -249,49 +351,62 @@
           var did = (w.did || [])
             .map(function (d, di) {
               return (
-                '<li class="rv" style="--o:' + (0.50 + di * 0.015).toFixed(3) +
-                ';--s:0.36;--rx:-12px;--ry:8px">' + esc(d) + "</li>"
+                '<li class="rv" style="--o:' + (0.47 + di * 0.022).toFixed(3) +
+                ';--s:0.28;--rx:-18px;--ry:10px">' + esc(d) + "</li>"
               );
             })
             .join("");
           var stats = (w.stats || [])
             .map(function (s, si) {
               return (
-                '<div class="rv" style="--o:' + (0.34 + si * 0.05).toFixed(3) +
-                ';--s:0.26;--rx:0px;--ry:18px;--sc:0.06"><dt>' + esc(s.k) + "</dt><dd>" + esc(s.v) + "</dd></div>"
+                '<div class="rv" style="--o:' + (0.34 + si * 0.045).toFixed(3) +
+                ';--s:0.24;--rx:0px;--ry:22px;--sc:0.08"><dt>' + esc(s.k) + "</dt><dd>" + statValue(s.v) + "</dd></div>"
               );
             })
             .join("");
+          var slotHTML = cover
+            ? '<div class="work-slot" aria-hidden="true">' +
+              '<span class="work-halo"></span>' +
+              '<span class="work-plate work-plate-a"></span>' +
+              '<span class="work-plate work-plate-b"></span>' +
+              '<span class="work-seal"><b>' + n + "</b><i>" + esc(w.year || "") + "</i></span>" +
+              (firstStat
+                ? '<span class="work-orbit work-orbit-a"><i></i><b>' + esc(firstStat.v) + "</b><em>" + esc(firstStat.k) + "</em></span>"
+                : "") +
+              '<span class="work-orbit work-orbit-b"><i></i><b>' + esc(w.kind || "") + "</b><em>" + esc(w.year || "") + "</em></span>" +
+              "</div>"
+            : "";
           return (
             '<article class="work-row work-case work-slide reveal" data-slide="' + i + '" style="' + accVars(w.acc) + '">' +
+            '<div class="work-atmo" aria-hidden="true"><span class="atmo-orb atmo-orb-a"></span><span class="atmo-orb atmo-orb-b"></span><span class="atmo-grid"></span><span class="atmo-sweep"></span></div>' +
             '<span class="work-ghost" aria-hidden="true">' + n + "</span>" +
             '<div class="shell slide-grid">' +
             '<div class="slide-copy">' +
-            '<p class="work-index rv" style="--o:0.03;--s:0.26;--rx:-18px;--ry:10px;--sc:0.06">' + n + ' <i>/ ' + total + "</i></p>" +
+            '<p class="work-index rv" style="--o:0.02;--s:0.2;--rx:-22px;--ry:0px;--sc:0.04">' + n + ' <i>/ ' + total + "</i></p>" +
             '<div class="work-head"><div>' +
-            "<h3>" + titleWords(w.title) + "</h3>" +
-            '<p class="work-kind rv" style="--o:0.16;--s:0.22;--rx:-10px;--ry:8px">' + esc(w.kind || "") + " · " + esc(w.role || "") + "</p>" +
+            '<h3 aria-label="' + esc(w.title) + '">' + titleWords(w.title) + "</h3>" +
+            '<p class="work-kind rv" style="--o:0.12;--s:0.2;--rx:-12px;--ry:8px">' + esc(w.kind || "") + " · " + esc(w.role || "") + "</p>" +
             "</div>" +
-            '<div class="work-side rv" style="--o:0.16;--s:0.24;--rx:16px;--ry:0px"><span class="work-year">' + esc(w.year) + "</span>" + link + "</div></div>" +
-            (w.outcome ? '<p class="work-outcome rv" style="--o:0.21;--s:0.24;--rx:0px;--ry:14px;--sc:0.08">' + esc(w.outcome) + "</p>" : "") +
-            (w.lede ? '<p class="work-lede rv" style="--o:0.28;--s:0.26;--rx:0px;--ry:22px">' + esc(w.lede) + "</p>" : "") +
+            '<div class="work-side rv" style="--o:0.14;--s:0.2;--rx:18px;--ry:0px"><span class="work-year">' + esc(w.year) + "</span>" + link + "</div></div>" +
+            (w.outcome ? '<p class="work-outcome rv" style="--o:0.10;--s:0.18;--rx:-18px;--ry:14px">' + outcomeItems(w.outcome) + "</p>" : "") +
+            (w.lede ? '<p class="work-lede">' + wordCurtain(w.lede) + "</p>" : "") +
             (stats ? '<dl class="case-stats">' + stats + "</dl>" : "") +
-            (w.next ? '<p class="case-next rv" style="--o:0.44;--s:0.26;--rx:-12px;--ry:12px"><span>Next</span> ' + esc(w.next) + "</p>" : "") +
+            (w.next ? '<p class="case-next rv" style="--o:0.42;--s:0.2;--rx:-14px;--ry:14px"><span>Next</span> ' + esc(w.next) + "</p>" : "") +
             '<div class="work-foot"><ul class="work-tags">' + tags + "</ul></div>" +
             "</div>" +
             '<div class="slide-visual">' +
-            (cover ? '<div class="work-slot" aria-hidden="true"></div>' : "") +
+            slotHTML +
             coverHTML +
             '<div class="case-grid">' +
             (w.problem
-              ? '<div class="case-block rv" style="--o:0.40;--s:0.26;--rx:0px;--ry:22px"><p class="case-k">The problem</p><p>' + esc(w.problem) + "</p></div>"
+              ? '<div class="case-block rv" style="--o:0.29;--s:0.22;--rx:0px;--ry:30px"><p class="case-k"><i>01</i><span>The problem</span></p><p>' + esc(w.problem) + "</p></div>"
               : "") +
             (w.hard
-              ? '<div class="case-block rv" style="--o:0.455;--s:0.26;--rx:0px;--ry:22px"><p class="case-k">The hard part</p><p>' + esc(w.hard) + "</p></div>"
+              ? '<div class="case-block rv" style="--o:0.33;--s:0.22;--rx:0px;--ry:30px"><p class="case-k"><i>02</i><span>The hard part</span></p><p>' + esc(w.hard) + "</p></div>"
               : "") +
             "</div>" +
             (did
-              ? '<div class="case-block case-did"><p class="case-k rv" style="--o:0.48;--s:0.24;--rx:-10px;--ry:8px">What I did</p><ul class="case-list">' + did + "</ul></div>"
+              ? '<div class="case-block case-did"><p class="case-k rv" style="--o:0.44;--s:0.18;--rx:-14px;--ry:8px"><i>03</i><span>What I did</span></p><ul class="case-list">' + did + "</ul></div>"
               : "") +
             "</div>" +
             "</div>" +
@@ -2719,7 +2834,12 @@
       Array.prototype.forEach.call(twin.querySelectorAll("img"), function (img) {
         img.removeAttribute("loading");
       });
-      cine.appendChild(twin);
+      /* An inner rig carries the mid-flight 3D swing and sheen, while the
+         outer layer keeps the exact translate/scale mapping to the slot. */
+      var rig = document.createElement("div");
+      rig.className = "work-cine-rig";
+      rig.appendChild(twin);
+      cine.appendChild(rig);
       cover.parentNode.insertBefore(cine, cover);
       return cine;
     });
@@ -2740,19 +2860,39 @@
     if (totalEl) totalEl.textContent = String(slides.length).padStart(2, "0");
 
     /* The local timeline for every project, in scroll units:
-       0.00 - 0.24  the capture holds full-bleed, overlay title rises
-       0.24 - 0.54  the capture folds into the case slot on the right
-       0.38 - 0.70  title, copy, stats, tags and case notes stagger in
-       0.70 - 0.84  the opened case holds, fully readable
-       0.84 - 1.00  the reel moves to the next full-bleed capture
+       0.00 - 0.03  the capture arrives full-bleed, clean
+       0.03 - 0.25  overlay title lifts letter by letter
+       0.25 - 0.57  the capture folds through 3D into the case slot
+       0.40 - 0.71  title, copy, stats, tags and case notes choreograph in
+       0.71 - 0.845 the opened case holds, fully readable, chips bobbing
+       0.845- 1.00 the case recedes in depth as the next cover sweeps in
        The last project stops at 0.88, then the section releases. */
     var SPAN = 1.6;
     var P_LAST = 0.88;
-    var P_MIN_A = 0.24;
-    var P_MIN_B = 0.54;
-    var P_TXT_A = 0.38;
-    var P_TXT_B = 0.7;
-    var P_EXIT = 0.84;
+    var P_MIN_A = 0.25;
+    var P_MIN_B = 0.57;
+    var P_TXT_A = 0.4;
+    var P_TXT_B = 0.71;
+    var P_EXIT = 0.845;
+    var phaseEl = $("workDeckPhase");
+    var meterEl = $("workDeckMeter");
+    var lean = document.documentElement.classList.contains("is-lean");
+    var accs = slides.map(function (s) {
+      var m = /^#([0-9a-f]{6})$/i.exec(s.style.getPropertyValue("--acc").trim());
+      if (!m) return [242, 239, 232];
+      var n = parseInt(m[1], 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    });
+    var lastTint = "";
+    var lastPhase = "";
+
+    function mixAccent(a, b, t) {
+      return (
+        "rgb(" + Math.round(a[0] + (b[0] - a[0]) * t) +
+        "," + Math.round(a[1] + (b[1] - a[1]) * t) +
+        "," + Math.round(a[2] + (b[2] - a[2]) * t) + ")"
+      );
+    }
 
     function seg(v, a, b) {
       return Math.max(0, Math.min(1, (v - a) / (b - a)));
@@ -2801,8 +2941,8 @@
       ticksEl.innerHTML = titles
         .map(function (t, i) {
           return (
-            '<button type="button" class="deck-tick" data-go="' + i + '" aria-label="Go to ' +
-            esc(t) + '"><i></i></button>'
+            '<button type="button" class="deck-tick" data-go="' + i + '" data-label="' +
+            esc(t) + '" aria-label="Go to ' + esc(t) + '"><i></i></button>'
           );
         })
         .join("");
@@ -2858,19 +2998,21 @@
         s.style.setProperty("--ty", (rr.top - hr.top).toFixed(2) + "px");
         s.style.setProperty("--tw", rr.width.toFixed(2) + "px");
         s.style.setProperty("--th", rr.height.toFixed(2) + "px");
-        /* The card parks at the slot; the flying still lands on the
-           frame inside it, one fixed bar (31px) below the slot top.
-           Deriving it from the slot keeps the twin exact without a
-           second layout read. */
+        /* The twin is the capture frame only (no browser bar), so it
+           parks on the frame rect, not the whole card. Measure the frame
+           while the card itself is hidden so the rect is real. */
+        var frameEl = s.querySelector(".work-cover .work-cover-frame");
+        var fr = frameEl ? frameEl.getBoundingClientRect() : rr;
+        if (fr.width < 4 || fr.height < 4) fr = rr;
         geoms[i] = {
           fx: sr.left - hr.left,
           fy: sr.top - hr.top,
           fw: sr.width,
           fh: sr.height,
-          tx: rr.left - hr.left,
-          ty: rr.top - hr.top + 31,
-          tw: rr.width,
-          th: Math.max(0, rr.height - 31)
+          tx: fr.left - hr.left,
+          ty: fr.top - hr.top,
+          tw: fr.width,
+          th: fr.height
         };
       });
       topAbs = sectionTop();
@@ -2900,10 +3042,6 @@
       }
       if (prevBtn) prevBtn.disabled = idx === 0;
       if (nextBtn) nextBtn.disabled = idx === slides.length - 1;
-      if (hudEl) {
-        var acc = slides[idx].style.getPropertyValue("--acc").trim();
-        hudEl.style.setProperty("--dacc", acc || "var(--paper)");
-      }
       ticks.forEach(function (b, i) {
         b.classList.toggle("is-on", i === idx);
         b.classList.toggle("is-past", i < idx);
@@ -2923,17 +3061,20 @@
       if (i === slides.length - 1 && p > P_LAST) p = P_LAST;
       var m = ease(seg(p, P_MIN_A, P_MIN_B));
       var q = seg(p, P_TXT_A, P_TXT_B);
+      var sw = Math.sin(Math.PI * m);
       el.style.setProperty("--p", p.toFixed(4));
       el.style.setProperty("--m", m.toFixed(4));
       el.style.setProperty("--q", q.toFixed(4));
+      el.style.setProperty("--sw", sw.toFixed(4));
       el.classList.toggle("is-text", q > 0.004);
       el.classList.toggle("is-parked", q > 0.995);
+      setSlideCounts(el, lean ? 1 : q);
       var cine = cines[i];
       var gm = geoms[i];
       if (cine && gm && gm.fw && gm.fh) {
         var nat = nats[i] || { w: 1280, h: 800 };
         var dx = m * (gm.tx - gm.fx);
-        var dy = m * (gm.ty - gm.fy);
+        var dy = m * (gm.ty - gm.fy) - sw * 18;
         var sx = 1 + m * (gm.tw / gm.fw - 1);
         var sy = 1 + m * (gm.th / gm.fh - 1);
         /* Reproduce object-fit: cover inside the shrinking box. The
@@ -2967,6 +3108,10 @@
          parked, everything ahead is still full-bleed, so those slides
          are written once when the lead changes, not every frame. */
       if (leadNow !== lead) {
+        for (var j = 0; j < slides.length; j += 1) {
+          slides[j].style.setProperty("--exit", "0");
+          slides[j].style.setProperty("--in", "1");
+        }
         for (var i = 0; i < slides.length; i += 1) {
           if (i < leadNow) writeState(i, 1);
           else if (i > leadNow) writeState(i, 0);
@@ -2974,6 +3119,26 @@
         lead = leadNow;
       }
       writeState(leadNow, pl);
+      slides[leadNow].style.setProperty("--exit", exit.toFixed(4));
+      if (leadNow < maxIndex) slides[leadNow + 1].style.setProperty("--in", exit.toFixed(4));
+
+      /* The HUD accent blends into the next project's colour while the
+         reel is already travelling, instead of snapping on arrival. */
+      var nextAcc = accs[leadNow + 1] || accs[leadNow];
+      var tint = mixAccent(accs[leadNow], nextAcc, exit);
+      if (tint !== lastTint) {
+        lastTint = tint;
+        section.style.setProperty("--dacc", tint);
+        if (hudEl) hudEl.style.setProperty("--dacc", tint);
+      }
+      if (phaseEl) {
+        var ph = pl < P_MIN_A ? "Capture" : pl < P_MIN_B ? "Folding" : pl < P_EXIT ? "Case open" : "Next project";
+        if (ph !== lastPhase) {
+          lastPhase = ph;
+          phaseEl.textContent = ph;
+        }
+      }
+      if (meterEl) meterEl.style.setProperty("--wm", (leadNow === maxIndex ? pl / P_LAST : pl).toFixed(4));
 
       var v = Math.max(1, Math.min(slides.length, reels + 1));
       if (odoTens) odoTens.style.setProperty("--odo", (Math.floor(v / 10) % 10).toFixed(3));
@@ -3008,6 +3173,9 @@
       section.classList.toggle("is-work-deck", on);
       if (rafId) cancelAnimationFrame(rafId);
       rafId = 0;
+      if (pRaf) cancelAnimationFrame(pRaf);
+      pRaf = 0;
+      pTx = pTy = pX = pY = 0;
       if (on) {
         measure();
         lead = -1;
@@ -3017,10 +3185,20 @@
       } else {
         section.style.height = "";
         track.style.transform = "";
+        section.style.removeProperty("--dacc");
+        section.style.removeProperty("--px");
+        section.style.removeProperty("--py");
+        if (hudEl) hudEl.style.removeProperty("--dacc");
+        if (meterEl) meterEl.style.removeProperty("--wm");
+        lastTint = "";
+        lastPhase = "";
         slides.forEach(function (s) {
           s.style.removeProperty("--p");
           s.style.removeProperty("--m");
           s.style.removeProperty("--q");
+          s.style.removeProperty("--sw");
+          s.style.removeProperty("--exit");
+          s.style.removeProperty("--in");
           s.style.removeProperty("--fx");
           s.style.removeProperty("--fy");
           s.style.removeProperty("--fw");
@@ -3031,17 +3209,61 @@
           s.style.removeProperty("--th");
           s.classList.remove("is-active", "is-text", "is-parked");
           s.inert = false;
+          setSlideCounts(s, 1);
         });
         cines.forEach(function (c) {
-          if (c) c.style.transform = "";
+          if (c) {
+            c.style.transform = "";
+            c.style.removeProperty("--ix");
+            c.style.removeProperty("--iy");
+          }
         });
         ticks.forEach(function (b) {
           b.style.removeProperty("--fill");
+          b.classList.remove("is-on", "is-past");
+          b.removeAttribute("aria-current");
         });
+        if (srEl) srEl.textContent = "";
         current = -1;
         lead = -1;
       }
     }
+
+    /* Pointer parallax: a small per-frame lerp writes two custom
+       properties on the section; the active slide's plates, orbit chips,
+       ambient orbs and capture tilt against each other in CSS. */
+    var pRaf = 0;
+    var pTx = 0;
+    var pTy = 0;
+    var pX = 0;
+    var pY = 0;
+
+    function writeTilt() {
+      pRaf = 0;
+      if (!on) return;
+      pX += (pTx - pX) * 0.2;
+      pY += (pTy - pY) * 0.2;
+      if (Math.abs(pTx - pX) < 0.002) pX = pTx;
+      if (Math.abs(pTy - pY) < 0.002) pY = pTy;
+      section.style.setProperty("--px", pX.toFixed(4));
+      section.style.setProperty("--py", pY.toFixed(4));
+      if (pX !== pTx || pY !== pTy) pRaf = requestAnimationFrame(writeTilt);
+    }
+
+    section.addEventListener("pointermove", function (e) {
+      if (!on || lean || e.pointerType === "touch") return;
+      var r = stage.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      pTx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+      pTy = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+      if (!pRaf) pRaf = requestAnimationFrame(writeTilt);
+    });
+    section.addEventListener("pointerleave", function () {
+      if (!on) return;
+      pTx = 0;
+      pTy = 0;
+      if (!pRaf) pRaf = requestAnimationFrame(writeTilt);
+    });
 
     window.addEventListener(
       "scroll",
@@ -3113,10 +3335,90 @@
 
     setMode(mq.matches);
   }
+
+  /* ---------- work stack: scroll-driven motion for phones and tablets ---------- */
+
+  function workStackSetup() {
+    var section = $("work");
+    var track = $("workList");
+    if (!section || !track) return;
+    var slides = Array.prototype.slice.call(track.querySelectorAll(".work-slide"));
+    if (!slides.length) return;
+    var mq = window.matchMedia("(max-width: 1023px) and (prefers-reduced-motion: no-preference)");
+    var on = false;
+    var raf = 0;
+
+    function reset() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      slides.forEach(function (s) {
+        s.style.removeProperty("--v");
+        setSlideCounts(s, 1);
+      });
+      section.classList.remove("is-work-motion");
+    }
+
+    /* Each slide gets one 0..1 value tied to where it sits in the
+       viewport. Everything inside reads that single variable, so a
+       finger drag and a fling produce the same continuous motion. */
+    function draw() {
+      raf = 0;
+      if (!on) return;
+      var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+      var sr = section.getBoundingClientRect();
+      if (sr.bottom < -vh * 0.4 || sr.top > vh * 1.4) return;
+      for (var i = 0; i < slides.length; i += 1) {
+        var s = slides[i];
+        var r = s.getBoundingClientRect();
+        var start = vh * 0.94;
+        /* Reveals finish by the time the slide's first screen settles.
+           Tall slides shouldn't stretch the reveal across several screenfuls. */
+        var dist = Math.max(1, Math.min(r.height * 0.58 + vh * 0.16, vh * 1.05));
+        var v = (start - r.top) / dist;
+        if (v < 0) v = 0;
+        else if (v > 1) v = 1;
+        s.style.setProperty("--v", v.toFixed(4));
+        setSlideCounts(s, Math.max(0, Math.min(1, (v - 0.1) / 0.78)));
+      }
+    }
+
+    function queue() {
+      if (!on || raf) return;
+      raf = requestAnimationFrame(draw);
+    }
+
+    function setOn(enable) {
+      if (enable === on) return;
+      on = enable;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      if (on) {
+        section.classList.add("is-work-motion");
+        draw();
+      } else {
+        reset();
+      }
+    }
+
+    function onChange() {
+      setOn(mq.matches && !document.documentElement.classList.contains("is-lean"));
+    }
+
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", function () {
+      onChange();
+      queue();
+    });
+    if (mq.addEventListener) mq.addEventListener("change", onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+    onChange();
+  }
+
   /* ---------- start ---------- */
 
   renderText();
   workDeckSetup();
+  workStackSetup();
 
   /* The sections are drawn after the browser handles the #anchor, so
      an incoming link can land on the wrong spot. Fix it once here. */

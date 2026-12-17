@@ -5385,26 +5385,30 @@ textarea {
     }
   }
 }
-/* =================================================================
-   Work deck: each case is a full screen slide. Native scroll drives
-   the reel; nothing intercepts the wheel. Vertical stack on mobile
-   and under reduced motion.
 
-   Each slide carries its own local progress --p (0..1). The capture
-   holds full-bleed while --m is 0, then folds into the case slot as
-   --m runs to 1. Text hangs off --q through .rv, each part with its
-   own offset and span, so the copy, stats, tags and case notes
-   stagger in only after the image has made room. The overlay title
-   is timed off --p through .iw-in. The last 16% of --p slides the
-   reel to the next full-bleed capture; scrolling back reverses it.
+/* =================================================================
+   Work motion: scroll-driven reel and stacked reveals.
+
+   Desktop (>=1024px, motion allowed): native scroll drives a sticky
+   reel. Each slide carries its own local progress --p (0..1), fold --m,
+   text --q, exit --exit and arrival --in. The HUD blends --dacc per
+   frame so the chrome moves between project colours.
+
+   Phones and tablets: one continuous --v per slide, measured from its
+   place in the viewport. Every part reads that single value.
+
+   The plain stacked layout stays the base for no-JS, reduced motion
+   and lean devices.
    ================================================================= */
 
 .work-stage { width: 100%; }
-.work-deck-ui { display: none; }
-.work-ghost { display: none; }
-.work-slot { display: none; }
-.imm-overlay { display: none; }
-.work-cine { display: none; }
+.work-deck-ui,
+.work-deck-meter,
+.work-ghost,
+.work-slot,
+.imm-overlay,
+.work-cine,
+.work-atmo { display: none; }
 
 .deck-sr {
   position: absolute;
@@ -5419,9 +5423,11 @@ textarea {
   border: 0;
 }
 
+/* --- stacked base ------------------------------------------------- */
+
 .work-row.work-slide {
   display: block;
-  padding: clamp(24px, 3.4vw, 34px) 0;
+  padding: clamp(28px, 4.4vw, 44px) 0;
   border-bottom: 1px solid var(--line);
   position: relative;
   transition: none;
@@ -5439,7 +5445,6 @@ textarea {
 .work-slide .slide-visual { display: contents; }
 
 .work-slide .work-index { align-self: flex-start; margin-bottom: 4px; }
-
 .work-slide .work-outcome { align-self: flex-start; }
 
 .work-slide .work-cover,
@@ -5449,14 +5454,11 @@ textarea {
 .work-slide .case-next,
 .work-slide .work-foot { width: 100%; }
 
-.work-slide .work-index i {
-  font-style: normal;
-  opacity: 0.65;
-}
+.work-slide .work-index i { font-style: normal; opacity: 0.65; }
 
-/* The project keeps its own colour in the plain stacked layout too. */
 .work-slide .work-index,
-.work-slide .case-next span { color: var(--acc, var(--accent)); }
+.work-slide .case-next span,
+.work-slide .case-k i { color: var(--acc, var(--accent)); }
 
 .work-slide h3 {
   margin: 0 0 6px;
@@ -5468,7 +5470,248 @@ textarea {
   transition: color 0.3s ease;
 }
 
-.work-slide:hover h3 { color: var(--accent); }
+.work-slide:hover h3 { color: var(--acc, var(--accent)); }
+
+.work-slide .case-k {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.work-slide .case-k i { font-style: normal; }
+
+.work-slide .case-stats dd,
+.work-slide .cnt { font-variant-numeric: tabular-nums; }
+
+.work-slide .work-outcome .out-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.work-slide .work-outcome .out-item i {
+  flex: 0 0 auto;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--acc, var(--accent));
+}
+
+.work-cover-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 0.5rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--acc, var(--accent)) 74%, #fff);
+}
+
+.work-cover-live i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--acc, var(--accent));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc, var(--accent)) 22%, transparent);
+}
+
+/* --- stacked motion: tablets and phones ---------------------------- */
+
+#work.is-work-motion .work-row.work-slide.reveal {
+  opacity: 1;
+  transform: none;
+  clip-path: none;
+  transition: none;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+#work.is-work-motion .work-row.work-slide > .shell { z-index: 1; }
+
+#work.is-work-motion .work-atmo {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#work.is-work-motion .work-atmo .atmo-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+#work.is-work-motion .atmo-orb-a {
+  width: 82vw;
+  height: 82vw;
+  max-width: 580px;
+  max-height: 580px;
+  right: -34vw;
+  top: 5%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--acc, #f2efe8) 28%, transparent) 0%,
+    transparent 68%
+  );
+  opacity: calc(0.35 + var(--v, 1) * 0.65);
+  transform: translate3d(0, calc((1 - var(--v, 1)) * 46px), 0);
+}
+
+#work.is-work-motion .atmo-orb-b {
+  width: 58vw;
+  height: 58vw;
+  max-width: 430px;
+  max-height: 430px;
+  left: -28vw;
+  bottom: 7%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--acc, #f2efe8) 18%, transparent) 0%,
+    transparent 70%
+  );
+  opacity: calc(0.2 + var(--v, 1) * 0.6);
+  transform: translate3d(0, calc((1 - var(--v, 1)) * -36px), 0);
+}
+
+#work.is-work-motion .atmo-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(242, 239, 232, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(242, 239, 232, 0.05) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(92% 62% at 82% 14%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(92% 62% at 82% 14%, #000 0%, transparent 72%);
+  opacity: calc(var(--v, 1) * 0.8);
+}
+
+#work.is-work-motion .work-slide .rv {
+  --t: clamp(0, calc((var(--v, 1) - var(--o, 0)) / var(--s, 0.24)), 1);
+  --te: calc(1 - (1 - var(--t)) * (1 - var(--t)));
+  opacity: var(--t);
+  transform: translate3d(
+      calc(var(--rx, 0px) * (1 - var(--te))),
+      calc(var(--ry, 18px) * (1 - var(--te))),
+      0
+    )
+    scale(calc(1 - var(--sc, 0) * (1 - var(--te))))
+    rotate(calc(var(--rz, 0deg) * (1 - var(--te))));
+}
+
+#work.is-work-motion .work-slide h3 .tw {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.1em 0.04em 0.18em;
+  margin: -0.1em -0.04em -0.18em;
+}
+
+#work.is-work-motion .work-slide h3 .ch {
+  display: inline-block;
+  --ct: clamp(
+    0,
+    calc((var(--v, 1) - 0.04 - var(--wi, 0) * 0.06 - var(--ci, 0) * 0.016) / 0.26),
+    1
+  );
+  --cte: calc(1 - (1 - var(--ct)) * (1 - var(--ct)));
+  opacity: var(--ct);
+  transform: translate3d(0, calc((1 - var(--cte)) * 118%), 0)
+    rotate(calc((1 - var(--ct)) * 6deg));
+  transform-origin: left bottom;
+}
+
+#work.is-work-motion .work-slide .work-lede .wd {
+  display: inline-block;
+  --wt: clamp(
+    0,
+    calc((var(--v, 1) - 0.12 - var(--wi, 0) * 0.008) / 0.24),
+    1
+  );
+  opacity: var(--wt);
+  transform: translate3d(0, calc((1 - var(--wt)) * 0.6em), 0);
+}
+
+#work.is-work-motion .work-slide .work-outcome {
+  position: relative;
+  overflow: hidden;
+}
+
+#work.is-work-motion .work-slide .work-outcome::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 65%
+  );
+  transform: translate3d(calc((var(--v, 0) - 0.5) * 230%), 0, 0);
+  opacity: clamp(0, calc((0.78 - var(--v, 0)) * 4), 0.9);
+  pointer-events: none;
+}
+
+#work.is-work-motion .work-slide .work-outcome .out-item {
+  --ot: clamp(
+    0,
+    calc((var(--v, 1) - 0.07 - var(--oi, 0) * 0.05) / 0.2),
+    1
+  );
+  --ote: calc(1 - (1 - var(--ot)) * (1 - var(--ot)));
+  opacity: var(--ot);
+  transform: translate3d(calc((1 - var(--ote)) * -16px), 0, 0);
+}
+
+#work.is-work-motion .work-slide .work-outcome .out-item i {
+  transform: scale(var(--ote));
+}
+
+#work.is-work-motion .work-slide .work-cover {
+  --vc: clamp(0, calc((var(--v, 1) - 0.07) / 0.42), 1);
+  --vce: calc(1 - (1 - var(--vc)) * (1 - var(--vc)));
+  clip-path: inset(0 0 calc((1 - var(--vce)) * 100%) 0);
+  transform: translate3d(0, calc((1 - var(--vce)) * 22px), 0);
+  border-color: color-mix(
+    in srgb,
+    var(--acc, #f2efe8) 26%,
+    var(--line-strong)
+  );
+  box-shadow:
+    0 34px 70px -48px rgba(0, 0, 0, 0.95),
+    0 0 70px -40px color-mix(in srgb, var(--acc, #f2efe8) 28%, transparent);
+}
+
+#work.is-work-motion .work-slide .work-cover-frame img {
+  transform: scale(calc(1.16 - 0.16 * var(--vce)))
+    translate3d(0, calc((1 - var(--vce)) * 16px), 0);
+  transition: none;
+  will-change: transform;
+}
+
+#work.is-work-motion .work-slide:hover .work-cover-frame img {
+  transform: scale(calc(1.16 - 0.16 * var(--vce)))
+    translate3d(0, calc((1 - var(--vce)) * 16px), 0);
+}
+
+#work.is-work-motion .work-slide .work-index {
+  padding-left: 10px;
+  border-left: 2px solid var(--acc, var(--accent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #work.is-work-motion .work-row.work-slide.reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- desktop reel -------------------------------------------------- */
 
 @media (min-width: 1024px) {
   #work.is-work-deck {
@@ -5489,37 +5732,47 @@ textarea {
     background: var(--ink);
   }
 
-  /* Chrome scrims: the fixed bar and section head sit over the capture,
-     as does the dock/HUD rail. Both need a floor to land on. */
   #work.is-work-deck .work-stage::before,
   #work.is-work-deck .work-stage::after {
     content: "";
     position: absolute;
     left: 0;
     right: 0;
-    z-index: 5;
+    z-index: 8;
     pointer-events: none;
   }
 
   #work.is-work-deck .work-stage::before {
     top: 0;
-    height: clamp(112px, 17vh, 168px);
-    background: linear-gradient(to bottom, rgba(10, 10, 12, 0.78) 0%, rgba(10, 10, 12, 0.38) 52%, rgba(10, 10, 12, 0) 100%);
+    height: clamp(108px, 16vh, 164px);
+    background: linear-gradient(
+      to bottom,
+      rgba(10, 10, 12, 0.8) 0%,
+      rgba(10, 10, 12, 0.4) 52%,
+      rgba(10, 10, 12, 0) 100%
+    );
   }
 
   #work.is-work-deck .work-stage::after {
     bottom: 0;
-    height: clamp(64px, 9vh, 84px);
-    background: linear-gradient(to top, rgba(10, 10, 12, 0.88) 0%, rgba(10, 10, 12, 0.45) 55%, rgba(10, 10, 12, 0) 100%);
+    height: clamp(64px, 9vh, 86px);
+    background: linear-gradient(
+      to top,
+      rgba(10, 10, 12, 0.9) 0%,
+      rgba(10, 10, 12, 0.48) 55%,
+      rgba(10, 10, 12, 0) 100%
+    );
   }
+
+  /* --- fixed chapter head over the reel --- */
 
   #work.is-work-deck .work-head-wrap {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
-    z-index: 6;
-    padding-top: clamp(64px, 8vh, 82px);
+    z-index: 10;
+    padding-top: clamp(74px, 8.2vh, 86px);
     pointer-events: none;
     text-shadow: 0 1px 16px rgba(0, 0, 0, 0.55);
   }
@@ -5546,9 +5799,6 @@ textarea {
   }
 
   #work.is-work-deck .section-title br { display: none; }
-
-  /* Once the line break is gone, keep the words apart: the serif "I"
-     leans straight into "made" without an explicit gap. */
   #work.is-work-deck .section-title em::before { content: " "; }
   #work.is-work-deck .section-title { word-spacing: 0.04em; }
 
@@ -5566,6 +5816,48 @@ textarea {
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+
+  #work.is-work-deck .work-deck-meter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: fixed;
+    left: calc((100vw - min(var(--shell), 100vw - var(--pad) * 2)) / 2);
+    bottom: calc(clamp(12px, 2vh, 18px) + 41px);
+    font-family: var(--mono);
+    font-size: 0.5rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(242, 239, 232, 0.56);
+    pointer-events: none;
+  }
+
+  #work.is-work-deck .deck-phase {
+    min-width: 96px;
+    text-align: right;
+    color: var(--dacc, var(--paper));
+    transition: color 0.2s linear;
+  }
+
+  #work.is-work-deck .deck-meter-track {
+    position: relative;
+    display: block;
+    width: clamp(84px, 9vw, 144px);
+    height: 2px;
+    background: rgba(242, 239, 232, 0.14);
+    overflow: hidden;
+  }
+
+  #work.is-work-deck .deck-meter-track b {
+    position: absolute;
+    inset: 0;
+    background: var(--dacc, var(--paper));
+    transform-origin: left center;
+    transform: scaleX(var(--wm, 0));
+    will-change: transform;
+  }
+
+  /* --- viewport and slide shells --- */
 
   #work.is-work-deck .work-viewport {
     position: absolute;
@@ -5594,38 +5886,134 @@ textarea {
     border: 0;
     display: block;
     overflow: hidden;
+    position: relative;
+    isolation: isolate;
     background: var(--ink);
-    /* Each project tints its own stage: the bloom sits behind the capture
-       and only shows once the frame starts folding into its slot. */
-    background:
-      radial-gradient(
-        64% 58% at 72% 46%,
-        color-mix(in srgb, var(--acc, #f2efe8) 11%, transparent) 0%,
-        transparent 70%
-      ),
-      var(--ink);
+    transition: none;
   }
 
-  /* Oversized editorial index behind each case. */
+  #work.is-work-deck .work-slide.reveal {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    transition: none;
+  }
+
+  /* --- ambient stage: orbs, grid, sweep --- */
+
+  #work.is-work-deck .work-atmo {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  #work.is-work-deck .atmo-orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  #work.is-work-deck .atmo-orb-a {
+    width: min(74vw, 1080px);
+    height: min(74vw, 1080px);
+    right: -17vw;
+    top: 2%;
+    background: radial-gradient(
+      circle at 50% 50%,
+      color-mix(in srgb, var(--acc, #f2efe8) 22%, transparent) 0%,
+      color-mix(in srgb, var(--acc, #f2efe8) 7%, transparent) 36%,
+      transparent 68%
+    );
+    opacity: calc(0.18 + var(--q, 0) * 0.82);
+    transform: translate3d(
+        calc(var(--px, 0) * -28px + var(--q, 0) * -3%),
+        calc(var(--py, 0) * -20px + (1 - var(--q, 0)) * 5%),
+        0
+      )
+      scale(calc(0.84 + var(--q, 0) * 0.2));
+  }
+
+  #work.is-work-deck .atmo-orb-b {
+    width: min(48vw, 700px);
+    height: min(48vw, 700px);
+    left: 25%;
+    bottom: -26%;
+    background: radial-gradient(
+      circle at 50% 50%,
+      color-mix(in srgb, var(--acc, #f2efe8) 16%, transparent) 0%,
+      transparent 68%
+    );
+    opacity: calc(var(--q, 0) * 0.85);
+    transform: translate3d(calc(var(--px, 0) * 22px), calc(var(--py, 0) * 18px), 0)
+      scale(calc(0.7 + var(--q, 0) * 0.3));
+  }
+
+  #work.is-work-deck .atmo-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(242, 239, 232, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(242, 239, 232, 0.055) 1px, transparent 1px);
+    background-size: 72px 72px;
+    -webkit-mask-image: radial-gradient(62% 74% at 70% 46%, #000 0%, transparent 76%);
+    mask-image: radial-gradient(62% 74% at 70% 46%, #000 0%, transparent 76%);
+    opacity: calc(var(--q, 0) * 0.75);
+    transform: translate3d(calc(var(--px, 0) * -10px), calc(var(--py, 0) * -8px), 0);
+  }
+
+  #work.is-work-deck .atmo-sweep {
+    position: absolute;
+    inset: -20% -10%;
+    background: linear-gradient(
+      112deg,
+      transparent 34%,
+      color-mix(in srgb, var(--acc, #f2efe8) 9%, transparent) 49%,
+      transparent 62%
+    );
+    opacity: calc(0.3 + var(--q, 0) * 0.7);
+    transform: translate3d(
+      calc((1 - var(--q, 0)) * 16% + var(--px, 0) * -18px),
+      calc(var(--py, 0) * -12px),
+      0
+    );
+  }
+
+  #work.is-work-deck .work-slide.is-parked .atmo-sweep {
+    animation: workSweepDrift 7.5s ease-in-out infinite alternate;
+  }
+
+  /* --- oversized outline index --- */
+
   #work.is-work-deck .work-slide .work-ghost {
     display: block;
     position: absolute;
-    z-index: 0;
-    right: clamp(18px, 4vw, 70px);
+    z-index: 1;
+    right: clamp(10px, 3vw, 54px);
     top: 50%;
     font-family: var(--serif);
     font-weight: 400;
     font-size: clamp(17rem, 34vw, 40rem);
     line-height: 0.8;
     letter-spacing: -0.06em;
-    color: rgba(242, 239, 232, 0.042);
+    color: color-mix(in srgb, var(--acc, #f2efe8) 4%, transparent);
+    -webkit-text-stroke: 1px rgba(242, 239, 232, 0.075);
     pointer-events: none;
     user-select: none;
     white-space: nowrap;
-    opacity: calc(0.3 + var(--q, 0) * 0.7);
-    transform: translate3d(calc((1 - var(--q, 0)) * 7%), -50%, 0);
+    opacity: calc(0.2 + var(--q, 0) * 0.8);
+    transform: translate3d(
+      calc((1 - var(--q, 0)) * 8% + var(--px, 0) * 16px),
+      calc(-50% + var(--py, 0) * 12px),
+      0
+    );
     will-change: transform;
   }
+
+  /* --- the two-column case grid --- */
 
   #work.is-work-deck .work-slide .slide-grid {
     display: grid;
@@ -5634,11 +6022,11 @@ textarea {
     align-items: center;
     align-content: center;
     height: 100%;
-    padding-top: clamp(118px, 15vh, 150px);
-    padding-bottom: clamp(78px, 10vh, 96px);
+    padding-top: clamp(104px, 14.5vh, 146px);
+    padding-bottom: clamp(72px, 9.6vh, 94px);
     box-sizing: border-box;
     position: relative;
-    z-index: 1;
+    z-index: 2;
   }
 
   #work.is-work-deck .slide-copy {
@@ -5646,6 +6034,14 @@ textarea {
     flex-direction: column;
     align-items: flex-start;
     min-width: 0;
+    will-change: transform, opacity;
+    transform: translate3d(
+        calc(var(--exit, 0) * -34px + var(--px, 0) * -6px),
+        calc(var(--exit, 0) * -8px + var(--py, 0) * -4px),
+        0
+      )
+      scale(calc(1 - var(--exit, 0) * 0.035));
+    opacity: calc(1 - var(--exit, 0) * 0.88);
   }
 
   #work.is-work-deck .slide-visual {
@@ -5656,62 +6052,226 @@ textarea {
     align-self: center;
   }
 
-  /* Invisible placeholder the capture folds down onto. JS measures it
-     and writes --tx/--ty/--tw/--th on the slide. */
+  /* --- slot: plates, halo, seal and orbit chips behind/around the card --- */
+
   #work.is-work-deck .work-slide .work-slot {
     display: block;
+    position: relative;
     width: 100%;
-    height: clamp(232px, calc(27vh + 5vw + 31px), 400px);
-    visibility: hidden;
+    height: clamp(210px, calc(21vh + 4.4vw + 22px), 350px);
     pointer-events: none;
   }
 
-  #work.is-work-deck .work-slide.reveal {
-    opacity: 1;
-    transform: none;
-    clip-path: none;
-    transition: none;
+  #work.is-work-deck .work-slot .work-halo {
+    position: absolute;
+    z-index: 0;
+    inset: -24% -16% -28% -16%;
+    border-radius: 50%;
+    background: radial-gradient(
+      50% 50% at 50% 50%,
+      color-mix(in srgb, var(--acc, #f2efe8) 36%, transparent) 0%,
+      color-mix(in srgb, var(--acc, #f2efe8) 11%, transparent) 42%,
+      transparent 72%
+    );
+    opacity: clamp(0, calc((var(--m, 0) - 0.28) / 0.5), 1);
+    transform: translate3d(calc(var(--px, 0) * -12px), calc(var(--py, 0) * -10px), 0)
+      scale(calc(0.72 + var(--m, 0) * 0.36));
+    pointer-events: none;
   }
 
-  /* Until the capture has folded away, the case text stays out of the
-     tab order and out of the reader. */
-  #work.is-work-deck .work-slide:not(.is-text) .slide-copy,
-  #work.is-work-deck .work-slide:not(.is-text) .case-grid,
-  #work.is-work-deck .work-slide:not(.is-text) .case-did {
-    visibility: hidden;
+  #work.is-work-deck .work-slot .work-plate {
+    position: absolute;
+    border-radius: 14px;
+    pointer-events: none;
+    opacity: clamp(0, calc((var(--m, 0) - 0.42) / 0.36), 1);
   }
 
-  /* Generic reveal: offset o, span s, start travel rx/ry, scale, tilt. */
+  #work.is-work-deck .work-slot .work-plate-a {
+    z-index: 1;
+    inset: 15px 20px -18px -16px;
+    border: 1px solid color-mix(in srgb, var(--acc, #f2efe8) 32%, rgba(242, 239, 232, 0.1));
+    background: linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--acc, #f2efe8) 11%, rgba(20, 20, 25, 0.6)) 0%,
+      rgba(13, 13, 17, 0.35) 60%
+    );
+    box-shadow: 0 30px 70px -46px rgba(0, 0, 0, 0.9);
+    transform: translate3d(
+        calc((1 - var(--m, 1)) * 54px + var(--px, 0) * -12px),
+        calc((1 - var(--m, 1)) * 32px + var(--py, 0) * -8px),
+        0
+      )
+      rotate(calc(-2.4deg - (1 - var(--m, 1)) * 5deg));
+  }
+
+  #work.is-work-deck .work-slot .work-plate-b {
+    z-index: 2;
+    inset: 24px -18px -10px 22px;
+    border: 1px solid rgba(242, 239, 232, 0.11);
+    background: linear-gradient(160deg, rgba(28, 28, 34, 0.86) 0%, rgba(12, 12, 16, 0.5) 100%);
+    box-shadow: 0 30px 70px -46px rgba(0, 0, 0, 0.9);
+    transform: translate3d(
+        calc((1 - var(--m, 1)) * -46px + var(--px, 0) * 16px),
+        calc((1 - var(--m, 1)) * 24px + var(--py, 0) * 12px),
+        0
+      )
+      rotate(calc(2.2deg + (1 - var(--m, 1)) * 4deg));
+  }
+
+  #work.is-work-deck .work-slot .work-seal {
+    position: absolute;
+    z-index: 6;
+    top: -18px;
+    right: -16px;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    background: radial-gradient(
+      circle at 35% 30%,
+      color-mix(in srgb, var(--acc, #f2efe8) 22%, #121216) 0%,
+      #0b0b0e 72%
+    );
+    border: 1px solid color-mix(in srgb, var(--acc, #f2efe8) 48%, rgba(242, 239, 232, 0.14));
+    box-shadow:
+      0 18px 40px -18px rgba(0, 0, 0, 0.9),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    opacity: clamp(0, calc((var(--m, 0) - 0.58) / 0.24), 1);
+    transform: translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -12px), 0)
+      scale(calc(0.4 + var(--m, 0) * 0.6))
+      rotate(calc((1 - var(--m, 0)) * -40deg));
+    will-change: transform;
+  }
+
+  #work.is-work-deck .work-slot .work-seal::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 1px dashed color-mix(in srgb, var(--acc, #f2efe8) 48%, transparent);
+  }
+
+  #work.is-work-deck .work-slide.is-parked .work-slot .work-seal::before {
+    animation: workSealSpin 22s linear infinite;
+  }
+
+  #work.is-work-deck .work-slot .work-seal b {
+    display: block;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 1.55rem;
+    line-height: 0.9;
+    color: var(--paper);
+  }
+
+  #work.is-work-deck .work-slot .work-seal i {
+    display: block;
+    margin-top: 3px;
+    font-family: var(--mono);
+    font-style: normal;
+    font-size: 0.44rem;
+    letter-spacing: 0.16em;
+    color: var(--acc, var(--paper));
+  }
+
+  #work.is-work-deck .work-slot .work-orbit {
+    position: absolute;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px 8px 11px;
+    border-radius: 99px;
+    border: 1px solid color-mix(in srgb, var(--acc, #f2efe8) 28%, rgba(242, 239, 232, 0.12));
+    background: rgba(11, 11, 15, 0.84);
+    box-shadow:
+      0 18px 38px -22px rgba(0, 0, 0, 0.9),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    white-space: nowrap;
+    opacity: clamp(0, calc((var(--m, 0) - 0.66) / 0.22), 1);
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  #work.is-work-deck .work-slot .work-orbit i {
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--acc, var(--paper));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc, #f2efe8) 20%, transparent);
+  }
+
+  #work.is-work-deck .work-slot .work-orbit b {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--paper);
+  }
+
+  #work.is-work-deck .work-slot .work-orbit em {
+    font-family: var(--mono);
+    font-style: normal;
+    font-size: 0.48rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(242, 239, 232, 0.58);
+  }
+
+  #work.is-work-deck .work-slot .work-orbit-a {
+    top: -14px;
+    left: -18px;
+    transform: translate3d(
+        calc((1 - var(--m, 1)) * 36px + var(--px, 0) * -22px),
+        calc((1 - var(--m, 1)) * 20px + var(--py, 0) * -16px),
+        0
+      )
+      rotate(-2.5deg);
+  }
+
+  #work.is-work-deck .work-slot .work-orbit-b {
+    right: -20px;
+    bottom: 16px;
+    transform: translate3d(
+        calc((1 - var(--m, 1)) * -30px + var(--px, 0) * 20px),
+        calc((1 - var(--m, 1)) * 16px + var(--py, 0) * 14px),
+        0
+      )
+      rotate(2deg);
+  }
+
+  #work.is-work-deck .work-slide.is-text .work-slot .work-orbit-a {
+    animation: workOrbitA 5.6s ease-in-out infinite alternate;
+  }
+
+  #work.is-work-deck .work-slide.is-text .work-slot .work-orbit-b {
+    animation: workOrbitB 6.8s 0.6s ease-in-out infinite alternate;
+  }
+
+  /* --- copy column --- */
+
   #work.is-work-deck .rv {
     --t: clamp(0, calc((var(--q, 1) - var(--o, 0)) / var(--s, 0.24)), 1);
+    --te: calc(1 - (1 - var(--t)) * (1 - var(--t)));
     opacity: var(--t);
-    transform: translate3d(calc(var(--rx, 0px) * (1 - var(--t))), calc(var(--ry, 18px) * (1 - var(--t))), 0)
-      scale(calc(1 - var(--sc, 0) * (1 - var(--t))))
-      rotate(calc(var(--rz, 0deg) * (1 - var(--t))));
-  }
-
-  /* Title: each word lifts out of its own mask. */
-  #work.is-work-deck .work-slide h3 .tw {
-    display: inline-block;
-    overflow: hidden;
-    vertical-align: bottom;
-    padding: 0.12em 0.05em 0.2em;
-    margin: -0.12em -0.05em -0.2em;
-  }
-
-  #work.is-work-deck .work-slide h3 .tw-in {
-    display: inline-block;
-    --t: clamp(0, calc((var(--q, 1) - var(--o, 0.05)) / var(--s, 0.24)), 1);
-    opacity: var(--t);
-    transform: translate3d(0, calc((1 - var(--t)) * 135%), 0) rotate(calc((1 - var(--t)) * var(--rz, 4deg)));
-    transform-origin: left bottom;
+    transform: translate3d(
+        calc(var(--rx, 0px) * (1 - var(--te))),
+        calc(var(--ry, 18px) * (1 - var(--te))),
+        0
+      )
+      scale(calc(1 - var(--sc, 0) * (1 - var(--te))))
+      rotate(calc(var(--rz, 0deg) * (1 - var(--te))));
   }
 
   #work.is-work-deck .work-slide .work-index {
     margin: 0 0 12px;
-    padding: 0;
+    padding: 3px 0 3px 11px;
+    border-left: 2px solid var(--acc, var(--accent));
     align-self: flex-start;
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     letter-spacing: 0.18em;
     color: var(--acc, var(--accent));
   }
@@ -5727,7 +6287,7 @@ textarea {
 
   #work.is-work-deck .work-slide h3 {
     margin: 0 0 8px;
-    font-size: clamp(2.1rem, 3.4vw + 1.2vh, 4.6rem);
+    font-size: clamp(2rem, 3.2vw + 1.1vh, 4.4rem);
     line-height: 0.95;
     letter-spacing: -0.03em;
     transition: none;
@@ -5735,34 +6295,99 @@ textarea {
 
   #work.is-work-deck .work-slide:hover h3 { color: inherit; }
 
+  #work.is-work-deck .work-slide h3 .tw {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding: 0.12em 0.05em 0.2em;
+    margin: -0.12em -0.05em -0.2em;
+  }
+
+  #work.is-work-deck .work-slide h3 .ch {
+    display: inline-block;
+    --ct: clamp(
+      0,
+      calc((var(--q, 1) - var(--wi, 0) * 0.05 - var(--ci, 0) * 0.018) / 0.28),
+      1
+    );
+    --cte: calc(1 - (1 - var(--ct)) * (1 - var(--ct)));
+    opacity: var(--ct);
+    transform: translate3d(0, calc((1 - var(--cte)) * 126%), 0)
+      rotate(calc((1 - var(--ct)) * 5deg));
+    transform-origin: left bottom;
+  }
+
   #work.is-work-deck .work-slide .work-kind {
-    font-size: 0.6rem;
+    font-size: 0.58rem;
     line-height: 1.4;
+    color: rgba(242, 239, 232, 0.56);
   }
 
   #work.is-work-deck .work-slide .work-side {
     flex-direction: row;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     padding-top: 10px;
     flex: 0 0 auto;
   }
 
+  #work.is-work-deck .work-slide .work-year {
+    font-size: 0.58rem;
+    color: rgba(242, 239, 232, 0.52);
+  }
+
+  #work.is-work-deck .work-slide .work-link {
+    padding: 6px 11px;
+    border: 1px solid color-mix(in srgb, var(--acc, #f2efe8) 34%, var(--line-strong));
+    background: color-mix(in srgb, var(--acc, #f2efe8) 6%, rgba(255, 255, 255, 0.02));
+    color: var(--paper);
+    transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+  }
+
+  #work.is-work-deck .work-slide .work-link:hover {
+    border-color: var(--acc, var(--accent));
+    color: var(--acc, var(--accent));
+  }
+
   #work.is-work-deck .work-slide .work-outcome {
     margin: 14px 0 0;
-    padding: 6px 10px;
+    padding: 7px 12px;
+    gap: 6px 13px;
     align-self: flex-start;
-    font-size: 0.6rem;
-    border-color: color-mix(in srgb, var(--acc, #f2efe8) 26%, var(--line));
-    background: color-mix(in srgb, var(--acc, #f2efe8) 4%, rgba(255, 255, 255, 0.022));
+    font-size: 0.56rem;
+    letter-spacing: 0.11em;
+    border-color: color-mix(in srgb, var(--acc, #f2efe8) 28%, var(--line));
+    background: color-mix(in srgb, var(--acc, #f2efe8) 5%, rgba(255, 255, 255, 0.022));
+  }
+
+  #work.is-work-deck .work-slide .work-outcome .out-item {
+    --ot: clamp(0, calc((var(--q, 1) - 0.08 - var(--oi, 0) * 0.045) / 0.2), 1);
+    --ote: calc(1 - (1 - var(--ot)) * (1 - var(--ot)));
+    opacity: var(--ot);
+    transform: translate3d(calc((1 - var(--ote)) * -10px), 0, 0);
+  }
+
+  #work.is-work-deck .work-slide .work-outcome .out-item i {
+    transform: scale(var(--ote));
   }
 
   #work.is-work-deck .work-slide .work-lede {
     margin: 14px 0 0;
-    max-width: 42ch;
-    font-size: clamp(0.86rem, 0.72vw + 0.6vh, 1.02rem);
+    max-width: 44ch;
+    font-size: clamp(0.84rem, 0.7vw + 0.55vh, 1rem);
     line-height: 1.55;
     color: #ddd7cc;
+  }
+
+  #work.is-work-deck .work-slide .work-lede .wd {
+    display: inline-block;
+    --wt: clamp(
+      0,
+      calc((var(--q, 1) - 0.1 - var(--wi, 0) * 0.007) / 0.34),
+      1
+    );
+    opacity: var(--wt);
+    transform: translate3d(0, calc((1 - var(--wt)) * 0.62em), 0);
   }
 
   #work.is-work-deck .work-slide .case-stats {
@@ -5775,8 +6400,6 @@ textarea {
     border-bottom: 0;
   }
 
-  /* Rules under the stats draw across as the row arrives, with the
-     project colour picking out the left end of the top rule. */
   #work.is-work-deck .work-slide .case-stats::before,
   #work.is-work-deck .work-slide .case-stats::after {
     content: "";
@@ -5785,7 +6408,7 @@ textarea {
     right: 0;
     height: 1px;
     background: var(--line);
-    --tl: clamp(0, calc((var(--q, 1) - 0.3) / 0.34), 1);
+    --tl: clamp(0, calc((var(--q, 1) - 0.28) / 0.34), 1);
     transform: scaleX(var(--tl));
     transform-origin: left center;
     pointer-events: none;
@@ -5803,24 +6426,31 @@ textarea {
   #work.is-work-deck .work-slide .case-stats::after { bottom: 0; }
 
   #work.is-work-deck .work-slide .case-stats dt {
-    font-size: 0.52rem;
+    font-size: 0.5rem;
+    min-height: 2.5em;
+    color: rgba(242, 239, 232, 0.5);
   }
 
   #work.is-work-deck .work-slide .case-stats dd {
     margin-top: 5px;
-    font-size: clamp(1.4rem, 1.5vw + 0.85vh, 2.15rem);
+    font-size: clamp(1.35rem, 1.4vw + 0.8vh, 2.05rem);
     line-height: 1;
     letter-spacing: -0.01em;
+  }
+
+  #work.is-work-deck .work-slide .case-stats > div:first-child dd {
+    color: var(--acc, var(--paper));
   }
 
   #work.is-work-deck .work-slide .case-next {
     margin: 14px 0 0;
     max-width: 48ch;
-    font-size: clamp(0.74rem, 0.45vw + 0.6vh, 0.86rem);
-    line-height: 1.5;
+    font-size: clamp(0.72rem, 0.45vw + 0.55vh, 0.85rem);
+    line-height: 1.48;
   }
 
   #work.is-work-deck .work-slide .case-next span {
+    font-size: 0.52rem;
     color: var(--acc, var(--accent));
   }
 
@@ -5836,17 +6466,93 @@ textarea {
   }
 
   #work.is-work-deck .work-slide .work-tags li {
-    font-size: 0.52rem;
+    font-size: 0.5rem;
     padding: 3px 6px;
-    border-color: color-mix(in srgb, var(--acc, #f2efe8) 18%, var(--line));
+    border-color: color-mix(in srgb, var(--acc, #f2efe8) 20%, var(--line));
+    background: rgba(255, 255, 255, 0.018);
   }
 
-  /* The capture parks in its slot; a twin still (.work-cine) carries the
-     fold. One moves with transform, one sits still, they cross-fade on
-     arrival. Nothing writes layout while the deck scrolls. */
+  /* --- case notes column: cards and the list panel --- */
+
+  #work.is-work-deck .work-slide:not(.is-text) .slide-copy,
+  #work.is-work-deck .work-slide:not(.is-text) .case-grid,
+  #work.is-work-deck .work-slide:not(.is-text) .case-did {
+    visibility: hidden;
+  }
+
+  #work.is-work-deck .work-slide .case-grid {
+    margin-top: 4px;
+    gap: clamp(12px, 1.5vw, 20px);
+    width: 100%;
+    position: relative;
+    z-index: 3;
+  }
+
+  #work.is-work-deck .work-slide .case-grid .case-block {
+    margin-top: 0;
+    min-width: 0;
+    padding: 10px 12px 11px;
+    border: 1px solid rgba(242, 239, 232, 0.09);
+    border-radius: 4px;
+    background: linear-gradient(158deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  }
+
+  #work.is-work-deck .work-slide .case-k {
+    margin-bottom: 5px;
+    gap: 6px;
+    font-size: 0.5rem;
+    letter-spacing: 0.16em;
+    color: rgba(242, 239, 232, 0.55);
+  }
+
+  #work.is-work-deck .work-slide .case-block p {
+    font-size: clamp(0.7rem, 0.55vw + 0.4vh, 0.84rem);
+    line-height: 1.48;
+    color: #b9b3a8;
+  }
+
+  #work.is-work-deck .work-slide .case-grid .case-block p:last-child {
+    margin: 0;
+  }
+
+  #work.is-work-deck .work-slide .case-did {
+    margin-top: 2px;
+    padding: 10px 13px 12px;
+    position: relative;
+    z-index: 3;
+    border: 1px solid rgba(242, 239, 232, 0.085);
+    border-left: 2px solid color-mix(in srgb, var(--acc, #f2efe8) 56%, transparent);
+    border-radius: 4px;
+    background: linear-gradient(140deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0.008) 100%);
+  }
+
+  #work.is-work-deck .work-slide .case-did .case-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(12px, 1.5vw, 22px);
+    row-gap: 4px;
+    margin-top: 4px;
+  }
+
+  #work.is-work-deck .work-slide .case-list li {
+    font-size: clamp(0.66rem, 0.5vw + 0.36vh, 0.8rem);
+    line-height: 1.42;
+    padding-left: 14px;
+    color: #b0aa9f;
+  }
+
+  #work.is-work-deck .work-slide .case-list li::before {
+    left: 1px;
+    top: 0.66em;
+    width: 5px;
+    background: var(--acc, var(--accent));
+  }
+
+  /* --- parked capture card --- */
+
   #work.is-work-deck .work-slide .work-cover {
     position: absolute;
-    z-index: 3;
+    z-index: 4;
     pointer-events: none;
     left: var(--tx, 0px);
     top: var(--ty, 0px);
@@ -5855,104 +6561,80 @@ textarea {
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: 12px;
+    border-radius: 13px;
     background: #0b0b0f;
     box-shadow:
       inset 0 0 0 1px rgba(242, 239, 232, 0.2),
-      0 34px 80px -44px rgba(0, 0, 0, 0.95),
-      0 0 74px -32px color-mix(in srgb, var(--acc, #f2efe8) 20%, transparent);
+      0 40px 90px -46px rgba(0, 0, 0, 0.96),
+      0 0 90px -34px color-mix(in srgb, var(--acc, #f2efe8) 34%, transparent);
     overflow: hidden;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    opacity: clamp(0, calc((var(--p, 0) - 0.55) / 0.12), 1);
+    opacity: calc(
+      clamp(0, calc((var(--p, 0) - 0.555) / 0.02), 1) * (1 - var(--exit, 0) * 0.8)
+    );
+    transform: translate3d(
+        calc(var(--exit, 0) * 28px + var(--px, 0) * -5px),
+        calc(var(--exit, 0) * 12px + var(--py, 0) * -4px),
+        0
+      )
+      scale(calc(1 - var(--exit, 0) * 0.04))
+      rotate(calc(var(--exit, 0) * 1.4deg));
     clip-path: none;
     contain: layout paint style;
+    will-change: transform, opacity;
   }
 
-  #work.is-work-deck .work-slide.is-parked .work-cover {
-    pointer-events: auto;
-  }
-
-  /* The flying still: full-bleed at the top of the scroll, folded onto
-     the slot by a transform written per frame. */
-  #work.is-work-deck .work-slide .work-cine {
-    display: block;
+  #work.is-work-deck .work-slide .work-cover::before {
+    content: "";
     position: absolute;
-    z-index: 2;
+    inset: -30%;
+    z-index: 3;
     pointer-events: none;
-    left: var(--fx, 0px);
-    top: var(--fy, 0px);
-    width: var(--fw, 100vw);
-    height: var(--fh, 100vh);
-    transform-origin: 0 0;
-    background: #0b0b0f;
-    overflow: hidden;
-    contain: paint;
-    will-change: transform;
-    border-radius: calc(var(--m, 0) * 12px);
-    opacity: clamp(0, calc((0.67 - var(--p, 0)) / 0.12), 1);
+    background: linear-gradient(
+      112deg,
+      transparent 42%,
+      rgba(255, 255, 255, 0.07) 50%,
+      transparent 58%
+    );
+    transform: translate3d(calc(var(--px, 0) * 14%), calc(var(--py, 0) * 10%), 0);
+    opacity: clamp(0, calc((var(--p, 0) - 0.56) / 0.06), 1);
   }
 
-  #work.is-work-deck .work-slide.is-parked .work-cine {
-    visibility: hidden;
-  }
-
-  #work.is-work-deck .work-slide .work-cine .work-cover-frame {
-    width: 100%;
-    height: 100%;
-    aspect-ratio: auto;
-  }
-
-  #work.is-work-deck .work-slide .work-cine .work-cover-hit,
-  #work.is-work-deck .work-slide .work-cine .work-cover-hit img {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  /* The twin is already in motion; a second transform or a zoom on its
-     image would repaint inside every frame. The inner scale is the
-     object-fit compensation written by the frame loop. */
-  #work.is-work-deck .work-slide .work-cine .work-cover-frame > * {
-    transform-origin: 0 0;
-    transform: scale(var(--ix, 1), var(--iy, 1));
-    will-change: transform;
-  }
-
-  #work.is-work-deck .work-slide .work-cine .work-cover-hit img {
-    transform: none;
-    scale: 1;
-    transition: none;
-    will-change: auto;
-  }
-
-  /* The parked card shows the chrome, never the immersive overlay. */
-  #work.is-work-deck .work-slide .work-cover .imm-overlay {
-    display: none;
-  }
+  #work.is-work-deck .work-slide.is-parked .work-cover { pointer-events: auto; }
 
   #work.is-work-deck .work-slide .work-cover.reveal {
     clip-path: none;
     transition: none;
   }
 
-  /* The first browser dot carries the project colour. */
-  #work.is-work-deck .work-slide .work-cover-bar i:first-child {
-    background: rgba(242, 239, 232, 0.3);
-    background: color-mix(in srgb, var(--acc, #f2efe8) 62%, rgba(242, 239, 232, 0.3));
-  }
+  #work.is-work-deck .work-slide .work-cover .imm-overlay { display: none; }
 
   #work.is-work-deck .work-slide .work-cover-bar {
     flex: 0 0 auto;
     height: 31px;
     padding: 0 11px;
+    gap: 6px;
     border-bottom: 1px solid rgba(242, 239, 232, 0.11);
     overflow: hidden;
     opacity: 1;
     box-sizing: border-box;
     pointer-events: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
   }
+
+  #work.is-work-deck .work-slide .work-cover-bar span {
+    margin-left: 4px;
+    font-size: 0.52rem;
+  }
+
+  #work.is-work-deck .work-slide .work-cover-bar i:first-child {
+    background: rgba(242, 239, 232, 0.3);
+    background: color-mix(in srgb, var(--acc, #f2efe8) 66%, rgba(242, 239, 232, 0.3));
+  }
+
+  #work.is-work-deck .work-slide .work-cover-live { font-size: 0.46rem; }
 
   #work.is-work-deck .work-slide .work-cover-frame {
     position: relative;
@@ -5992,12 +6674,88 @@ textarea {
     font-size: 0.56rem;
   }
 
-  /* Immersive overlay: scrim, meta row, masked title and the cue.
-     The scrim and the small type are gated on --po so the capture is
-     clean at rest; they rise with the first title word, then the whole
-     layer fades as the capture folds into its slot. The scrim runs
-     darker than a simple vignette: it has to swallow the capture's own
-     lower headings so they do not double-expose under the overlay. */
+  /* --- flying twin: 3D swing, arrival depth and sheen --- */
+
+  #work.is-work-deck .work-slide .work-cine {
+    display: block;
+    position: absolute;
+    z-index: 7;
+    pointer-events: none;
+    left: var(--fx, 0px);
+    top: var(--fy, 0px);
+    width: var(--fw, 100%);
+    height: var(--fh, 100vh);
+    transform-origin: 0 0;
+    background: #08080a;
+    overflow: hidden;
+    contain: paint;
+    will-change: transform;
+    perspective: 1500px;
+    border-radius: calc(var(--m, 0) * 13px);
+    opacity: clamp(0, calc((0.575 - var(--p, 0)) / 0.025), 1);
+    box-shadow: inset 0 0 0 1px rgba(242, 239, 232, 0.08);
+  }
+
+  #work.is-work-deck .work-slide.is-parked .work-cine { visibility: hidden; }
+
+  #work.is-work-deck .work-slide .work-cine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(
+      106deg,
+      transparent 36%,
+      rgba(255, 255, 255, 0.2) 50%,
+      transparent 64%
+    );
+    transform: translate3d(calc((var(--m, 0) - 0.5) * 210%), 0, 0);
+    opacity: calc(var(--sw, 0) * 0.9);
+    mix-blend-mode: screen;
+  }
+
+  #work.is-work-deck .work-slide .work-cine-rig {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: translate3d(0, 0, calc(var(--sw, 0) * -48px))
+      rotateY(calc(var(--sw, 0) * -15deg + (1 - var(--in, 1)) * 7deg))
+      rotateX(calc(var(--sw, 0) * 5deg))
+      rotateZ(calc(var(--sw, 0) * -2.2deg))
+      scale(calc(1 - var(--sw, 0) * 0.035 + (1 - var(--in, 1)) * 0.055));
+    will-change: transform;
+  }
+
+  #work.is-work-deck .work-slide .work-cine .work-cover-frame {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  #work.is-work-deck .work-slide .work-cine .work-cover-hit,
+  #work.is-work-deck .work-slide .work-cine .work-cover-hit img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The inner scale is the object-fit compensation written each frame. */
+  #work.is-work-deck .work-slide .work-cine .work-cover-frame > * {
+    transform-origin: 0 0;
+    transform: scale(var(--ix, 1), var(--iy, 1));
+    will-change: transform;
+  }
+
+  #work.is-work-deck .work-slide .work-cine .work-cover-hit img {
+    transform: none;
+    scale: 1;
+    transition: none;
+    will-change: auto;
+  }
+
+  /* --- immersive overlay at full-bleed --- */
+
   #work.is-work-deck .work-slide .imm-overlay {
     --po: clamp(0, calc((var(--p, 0) - 0.006) / 0.05), 1);
     display: block;
@@ -6006,8 +6764,9 @@ textarea {
     z-index: 2;
     pointer-events: none;
     color: var(--paper);
-    opacity: calc(1 - clamp(0, var(--m, 0) / 0.34, 1));
+    opacity: calc(1 - clamp(0, var(--m, 0) / 0.42, 1));
     box-sizing: border-box;
+    overflow: hidden;
   }
 
   #work.is-work-deck .work-slide .imm-overlay::before {
@@ -6016,10 +6775,15 @@ textarea {
     inset: 0;
     background:
       radial-gradient(
+        74% 64% at 14% 104%,
+        color-mix(in srgb, var(--acc, #f2efe8) 16%, transparent) 0%,
+        transparent 60%
+      ),
+      radial-gradient(
         78% 62% at 18% 100%,
-        rgba(5, 5, 8, 0.92) 0%,
-        rgba(5, 5, 8, 0.66) 40%,
-        rgba(5, 5, 8, 0.18) 70%,
+        rgba(5, 5, 8, 0.94) 0%,
+        rgba(5, 5, 8, 0.68) 40%,
+        rgba(5, 5, 8, 0.2) 70%,
         rgba(5, 5, 8, 0) 88%
       ),
       linear-gradient(
@@ -6037,52 +6801,88 @@ textarea {
 
   #work.is-work-deck .work-slide .imm-ghost {
     position: absolute;
-    right: clamp(8px, 3vw, 46px);
-    top: 50%;
+    right: clamp(4px, 2.4vw, 40px);
+    top: 46%;
     font-family: var(--serif);
     font-weight: 400;
     font-size: clamp(13rem, 30vw, 32rem);
     line-height: 0.78;
     letter-spacing: -0.06em;
-    color: rgba(242, 239, 232, 0.05);
-    opacity: var(--po);
-    transform: translate3d(calc(var(--p, 0) * -5%), -50%, 0) rotate(-2deg);
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(242, 239, 232, 0.16);
+    opacity: calc(var(--po) * (0.75 + var(--p, 0) * 0.25));
+    transform: translate3d(
+        calc(var(--p, 0) * -5% + var(--px, 0) * 14px),
+        calc(-50% + var(--py, 0) * 10px),
+        0
+      )
+      rotate(-2deg);
     white-space: nowrap;
+    user-select: none;
   }
+
+  #work.is-work-deck .work-slide .imm-rail {
+    position: absolute;
+    top: 26%;
+    bottom: 26%;
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      rgba(242, 239, 232, 0.28) 22%,
+      rgba(242, 239, 232, 0.28) 78%,
+      transparent
+    );
+    opacity: var(--po);
+    transform: scaleY(calc(1 - var(--m, 0)));
+    transform-origin: center top;
+  }
+
+  #work.is-work-deck .work-slide .imm-rail-l { left: clamp(12px, 2.2vw, 32px); }
+  #work.is-work-deck .work-slide .imm-rail-r { right: clamp(12px, 2.2vw, 32px); }
 
   #work.is-work-deck .work-slide .imm-body {
     position: absolute;
-    left: clamp(22px, 5vw, 66px);
-    right: clamp(22px, 5vw, 66px);
-    bottom: clamp(124px, 17vh, 156px);
-    transform: translate3d(0, calc((1 - var(--po)) * 20px + var(--m, 0) * 26px), 0);
+    left: clamp(26px, 5.4vw, 74px);
+    right: clamp(26px, 5.4vw, 74px);
+    bottom: clamp(118px, 16vh, 150px);
+    transform: translate3d(
+        calc(var(--px, 0) * -10px),
+        calc((1 - var(--po)) * 22px + var(--m, 0) * 30px + var(--py, 0) * -6px),
+        0
+      );
   }
 
   #work.is-work-deck .work-slide .imm-meta {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin: 0 0 clamp(18px, 2.6vh, 30px);
+    margin: 0 0 clamp(16px, 2.4vh, 28px);
     font-family: var(--mono);
     font-size: 0.58rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: rgba(242, 239, 232, 0.82);
     opacity: var(--po);
+    transform: translate3d(0, calc((1 - var(--po)) * 12px), 0);
   }
 
-  #work.is-work-deck .work-slide .imm-meta > i {
+  #work.is-work-deck .work-slide .imm-meta .imm-line {
     display: block;
     flex: 0 0 auto;
-    width: 26px;
+    width: clamp(22px, 4vw, 46px);
     height: 1px;
-    background: rgba(242, 239, 232, 0.32);
-    background: color-mix(in srgb, var(--acc, #f2efe8) 58%, rgba(242, 239, 232, 0.2));
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--acc, #f2efe8) 72%, rgba(242, 239, 232, 0.2)),
+      rgba(242, 239, 232, 0.14)
+    );
+    transform-origin: left center;
+    transform: scaleX(var(--po));
   }
 
-  #work.is-work-deck .work-slide .imm-index {
-    color: var(--acc, var(--paper));
-  }
+  #work.is-work-deck .work-slide .imm-index { color: var(--acc, var(--paper)); }
+  #work.is-work-deck .work-slide .imm-index i { font-style: normal; opacity: 0.6; }
 
   #work.is-work-deck .work-slide .imm-title {
     margin: 0;
@@ -6090,7 +6890,7 @@ textarea {
     font-family: var(--serif);
     font-weight: 400;
     font-size: clamp(2.6rem, 5.8vw + 1.1vh, 7.2rem);
-    line-height: 0.86;
+    line-height: 0.88;
     letter-spacing: -0.035em;
     text-wrap: balance;
     text-shadow:
@@ -6107,16 +6907,22 @@ textarea {
     margin: -0.12em -0.04em -0.2em;
   }
 
-  #work.is-work-deck .work-slide .iw-in {
+  #work.is-work-deck .work-slide .iw-in { display: inline-block; }
+
+  #work.is-work-deck .work-slide .iw-in .ch {
     display: inline-block;
-    --it: clamp(0, calc((var(--p, 0) - 0.015 - var(--ii, 0) * 0.03) / 0.14), 1);
+    --it: clamp(
+      0,
+      calc((var(--p, 0) - 0.008 - var(--wi, 0) * 0.03 - var(--ci, 0) * 0.013) / 0.13),
+      1
+    );
+    --ite: calc(1 - (1 - var(--it)) * (1 - var(--it)));
     opacity: var(--it);
-    transform: translate3d(0, calc((1 - var(--it)) * 128%), 0) rotate(calc((1 - var(--it)) * 3deg));
+    transform: translate3d(0, calc((1 - var(--ite)) * 128%), 0)
+      rotate(calc((1 - var(--it)) * 5deg));
     transform-origin: left bottom;
   }
 
-  /* The scroll cue rides the meta row instead of stacking under the
-     title, so the composition stays one line plus one title. */
   #work.is-work-deck .work-slide .imm-hint {
     display: inline-flex;
     align-items: center;
@@ -6144,59 +6950,43 @@ textarea {
     inset: 0;
     background: var(--paper);
     transform: translateX(-100%);
-    animation: immCue 2.4s var(--ease) infinite;
+    animation: workCue 2.4s var(--ease) infinite;
   }
 
-  @keyframes immCue {
-    0% { transform: translateX(-100%); }
-    55% { transform: translateX(0); }
-    100% { transform: translateX(100%); }
+  #work.is-work-deck .work-slide .imm-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: clamp(14px, 2vh, 22px) 0 0;
+    font-family: var(--mono);
+    font-size: 0.54rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(242, 239, 232, 0.78);
+    opacity: var(--po);
+    transform: translate3d(0, calc((1 - var(--po)) * 14px), 0);
   }
 
-  #work.is-work-deck .work-slide .case-grid {
-    margin-top: 4px;
-    gap: clamp(14px, 1.8vw, 26px);
-    width: 100%;
+  #work.is-work-deck .work-slide .imm-tags span:not(.imm-idx) {
+    padding: 4px 8px;
+    border: 1px solid rgba(242, 239, 232, 0.16);
+    background: rgba(8, 8, 11, 0.42);
   }
 
-  #work.is-work-deck .work-slide .case-block {
-    margin-top: 0;
-    min-width: 0;
+  #work.is-work-deck .work-slide .imm-tags .imm-idx {
+    color: var(--acc, var(--paper));
+    letter-spacing: 0.18em;
   }
 
-  #work.is-work-deck .work-slide .case-k {
-    margin-bottom: 5px;
-    font-size: 0.52rem;
-    letter-spacing: 0.16em;
+  #work.is-work-deck .work-slide .imm-tags i {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: rgba(242, 239, 232, 0.34);
   }
 
-  #work.is-work-deck .work-slide .case-block p {
-    font-size: clamp(0.72rem, 0.55vw + 0.42vh, 0.86rem);
-    line-height: 1.5;
-  }
-
-  #work.is-work-deck .work-slide .case-did {
-    margin-top: 2px;
-  }
-
-  #work.is-work-deck .work-slide .case-did .case-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(12px, 1.6vw, 24px);
-    row-gap: 4px;
-    margin-top: 4px;
-  }
-
-  #work.is-work-deck .work-slide .case-list li {
-    font-size: clamp(0.68rem, 0.52vw + 0.4vh, 0.8rem);
-    line-height: 1.42;
-    padding-left: 14px;
-  }
-
-  #work.is-work-deck .work-slide .case-list li::before {
-    left: 1px;
-    top: 0.66em;
-    width: 5px;
-  }
+  /* --- HUD along the bottom --- */
 
   #work.is-work-deck .work-deck-ui {
     display: flex;
@@ -6206,12 +6996,43 @@ textarea {
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 6;
+    z-index: 12;
     padding-bottom: clamp(12px, 2vh, 18px);
     padding-right: min(364px, 34vw);
     text-shadow: 0 1px 14px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+  }
+
+  #work.is-work-deck .work-deck-ui > * { pointer-events: auto; }
+  #work.is-work-deck .work-deck-ui .deck-sr { pointer-events: none; }
+
+  @keyframes workSweepDrift {
+    from { translate: -2.5% 0; }
+    to { translate: 2.5% 0; }
+  }
+
+  @keyframes workSealSpin {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes workOrbitA {
+    from { translate: 0 -4px; }
+    to { translate: 0 5px; }
+  }
+
+  @keyframes workOrbitB {
+    from { translate: 0 5px; }
+    to { translate: 0 -4px; }
+  }
+
+  @keyframes workCue {
+    0% { transform: translateX(-100%); }
+    55% { transform: translateX(0); }
+    100% { transform: translateX(100%); }
   }
 }
+
+/* --- HUD pieces ---------------------------------------------------- */
 
 .deck-count {
   margin: 0;
@@ -6228,7 +7049,7 @@ textarea {
 .deck-count b {
   display: inline-flex;
   align-items: center;
-  color: var(--paper);
+  color: var(--dacc, var(--paper));
   font-weight: 500;
   font-size: 0.82rem;
   letter-spacing: 0.08em;
@@ -6305,6 +7126,7 @@ textarea {
 .deck-tick {
   appearance: none;
   -webkit-appearance: none;
+  position: relative;
   border: 0;
   background: transparent;
   padding: 10px 0;
@@ -6320,6 +7142,7 @@ textarea {
   height: 2px;
   background: rgba(242, 239, 232, 0.16);
   overflow: hidden;
+  transition: background 0.25s ease;
 }
 
 .deck-tick i::after {
@@ -6333,13 +7156,49 @@ textarea {
   transition: transform 0.35s var(--ease);
 }
 
+.deck-tick:hover i,
+.deck-tick:focus-visible i { background: rgba(242, 239, 232, 0.3); }
+
 .deck-tick:hover i::after,
-.deck-tick:focus-visible i::after {
-  background: var(--accent);
+.deck-tick:focus-visible i::after { background: var(--accent); }
+
+.deck-tick.is-on i { background: rgba(242, 239, 232, 0.26); }
+
+.deck-tick.is-on i::after {
+  box-shadow: 0 0 12px var(--dacc, var(--paper));
 }
 
-.deck-tick.is-on i {
-  background: rgba(242, 239, 232, 0.24);
+.deck-tick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.deck-tick::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 1px);
+  z-index: 14;
+  padding: 5px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: #101014;
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-50%, 5px, 0);
+  transition: opacity 0.2s ease, transform 0.25s var(--ease);
+}
+
+.deck-tick:hover::after,
+.deck-tick:focus-visible::after {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
 }
 
 .deck-arrows {
@@ -6365,8 +7224,13 @@ textarea {
 }
 
 .deck-arrow:hover:not(:disabled) {
-  border-color: var(--paper);
+  border-color: var(--dacc, var(--paper));
   background: rgba(255, 255, 255, 0.07);
+}
+
+.deck-arrow:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .deck-arrow:disabled {
@@ -6374,21 +7238,42 @@ textarea {
   cursor: default;
 }
 
-/* Low-end devices keep the reel but drop the morph and stagger: every
-   case sits parked behind its text, no full-bleed phase. */
+/* Tighter HUD for the narrower desktop range. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  #work.is-work-deck .work-deck-ui { gap: 11px; }
+
+  #work.is-work-deck .deck-now {
+    font-size: 1.02rem;
+    max-width: 124px;
+  }
+
+  #work.is-work-deck .deck-ticks {
+    gap: 4px;
+    margin-left: 0;
+  }
+
+  #work.is-work-deck .deck-tick { width: 15px; }
+
+  #work.is-work-deck .deck-arrow {
+    width: 29px;
+    height: 28px;
+  }
+}
+
+/* Low-end devices keep the reel but drop the morph, depth and ambient
+   layers: every case sits parked behind its text, no full-bleed phase. */
 .is-lean #work.is-work-deck .work-slide {
   --p: 1 !important;
   --m: 1 !important;
   --q: 1 !important;
+  --sw: 0 !important;
+  --exit: 0 !important;
+  --in: 1 !important;
 }
 
-.is-lean #work.is-work-deck .work-slide .work-cine {
-  display: none;
-}
+.is-lean #work.is-work-deck .work-slide .work-cine { display: none; }
 
-.is-lean #work.is-work-deck .work-slide .work-cover {
-  pointer-events: auto;
-}
+.is-lean #work.is-work-deck .work-slide .work-cover { pointer-events: auto; }
 
 .is-lean #work.is-work-deck .work-slide .slide-copy,
 .is-lean #work.is-work-deck .work-slide .case-grid,
@@ -6396,45 +7281,114 @@ textarea {
   visibility: visible !important;
 }
 
-/* Below 860px tall the fixed sound dock reaches up into the stage, so
-   the slide content reserves its footprint and the capture gives ground. */
+.is-lean #work.is-work-deck .work-slide .slide-copy,
+.is-lean #work.is-work-deck .work-slide .work-cover { opacity: 1; transform: none; }
+
+.is-lean #work.is-work-deck .work-atmo,
+.is-lean #work.is-work-deck .work-ghost,
+.is-lean #work.is-work-deck .work-deck-meter { display: none; }
+
+.is-lean #work.is-work-deck .work-slide.is-parked .atmo-sweep,
+.is-lean #work.is-work-deck .work-slide.is-text .work-slot .work-orbit-a,
+.is-lean #work.is-work-deck .work-slide.is-text .work-slot .work-orbit-b,
+.is-lean #work.is-work-deck .work-slide.is-parked .work-slot .work-seal::before,
+.is-lean #work.is-work-deck .work-slide .imm-hint i::after {
+  animation: none;
+}
+
+/* --- short desktop viewports --------------------------------------- */
+
 @media (max-height: 860px) and (min-width: 1024px) {
+  #work.is-work-deck .work-head-wrap {
+    padding-top: clamp(76px, 10vh, 88px);
+  }
+
+  #work.is-work-deck .work-head-wrap .section-lede {
+    display: none;
+  }
+
   #work.is-work-deck .work-slide .slide-grid {
-    padding-bottom: 100px;
+    padding-top: clamp(94px, 12.6vh, 116px);
+    padding-bottom: 86px;
   }
 
   #work.is-work-deck .work-slide .work-slot {
-    height: clamp(191px, calc(18.5vh + 3vw + 31px), 331px);
+    height: clamp(190px, calc(18vh + 3.6vw + 22px), 292px);
   }
+
+  #work.is-work-deck .work-slide .work-lede { margin-top: 11px; }
+  #work.is-work-deck .work-slide .case-stats { margin-top: 13px; padding: 9px 0; }
+  #work.is-work-deck .work-slide .case-next { margin-top: 11px; }
+  #work.is-work-deck .work-slide .work-foot { margin-top: 12px; }
+  #work.is-work-deck .work-slide .case-grid .case-block { padding: 9px 11px 10px; }
+  #work.is-work-deck .work-slide .case-did { padding: 9px 12px 10px; }
 }
 
 @media (max-height: 720px) and (min-width: 1024px) {
-  #work.is-work-deck .work-head-wrap {
-    padding-top: 62px;
-  }
+  #work.is-work-deck .work-head-wrap { padding-top: 76px; }
 
   #work.is-work-deck .work-slide .slide-grid {
-    padding-bottom: 92px;
+    padding-top: clamp(88px, 12vh, 100px);
+    padding-bottom: 74px;
   }
 
   #work.is-work-deck .work-slide .work-slot {
-    height: clamp(181px, calc(18vh + 2.6vw + 31px), 291px);
+    height: clamp(172px, calc(16vh + 3vw + 20px), 250px);
   }
 
   #work.is-work-deck .work-slide .work-lede {
-    margin-top: 10px;
+    margin-top: 9px;
+    line-height: 1.48;
   }
 
   #work.is-work-deck .work-slide .case-stats {
-    margin-top: 12px;
-    padding: 8px 0;
-  }
-
-  #work.is-work-deck .work-slide .case-next {
     margin-top: 10px;
+    padding: 7px 0;
   }
 
-  #work.is-work-deck .work-slide .work-foot {
-    margin-top: 12px;
+  #work.is-work-deck .work-slide .case-next { margin-top: 9px; }
+  #work.is-work-deck .work-slide .work-foot { margin-top: 10px; }
+  #work.is-work-deck .work-slide .work-seal { width: 62px; height: 62px; top: -12px; right: -10px; }
+  #work.is-work-deck .work-slide .work-orbit { padding: 6px 10px 6px 9px; }
+}
+
+/* Narrow laptop: the visual column has the least width per pixel of
+   height, so the capture slot and note cards tighten together. */
+@media (min-width: 1024px) and (max-width: 1199px) and (min-height: 721px) and (max-height: 860px) {
+  #work.is-work-deck .work-slide .slide-grid {
+    padding-top: clamp(90px, 11.8vh, 112px);
+    padding-bottom: 78px;
+  }
+
+  #work.is-work-deck .work-slide .work-slot {
+    height: clamp(176px, calc(17vh + 3.4vw + 20px), 292px);
+  }
+
+  #work.is-work-deck .work-slide .case-grid {
+    gap: 10px;
+  }
+
+  #work.is-work-deck .work-slide .case-grid .case-block {
+    padding: 8px 10px 9px;
+  }
+
+  #work.is-work-deck .work-slide .case-did {
+    padding: 8px 11px 9px;
+  }
+
+  #work.is-work-deck .work-slide .case-did .case-list {
+    row-gap: 3px;
+  }
+
+  #work.is-work-deck .work-slide .case-list li {
+    line-height: 1.36;
+  }
+}
+
+/* Narrow desktop: the intro sentence would run into the capture's orbit
+   chips, so the head keeps number + title and the meter rides the HUD. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  #work.is-work-deck .work-head-wrap .section-lede {
+    display: none;
   }
 }
