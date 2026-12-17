@@ -131,7 +131,8 @@ that in a `meta` table, so a note hidden later stays hidden.
 1. Add `MODERATE_KEY` as a secret (a long random value) to turn on the private page.
 2. Add `IP_SALT` as a secret (any long random value). IP hashes are salted with it.
 3. Open `/moderate`, paste the key, and load the notes.
-4. Remove (hide, with Undo), Put back (restore) or Delete (confirmed, permanent).
+4. Approve, Remove (hide, with Undo), Put back (restore) or Delete (confirmed, permanent).
+   Approve also works on a note that is already on the wall.
 
 Limits in the Worker: name up to 40 characters, note up to 140, five notes per
 IP per hour, a hidden field for bots, moderation calls capped at 30 per IP per

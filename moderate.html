@@ -46,9 +46,9 @@
         <p class="section-num">Guestbook · private</p>
         <h1>Moderation</h1>
         <p class="lead">
-          New notes show up on the wall right away. Paste your moderation key below to take one
-          down or delete it. The key is saved in this tab only and is sent to the Worker as a
-          header, never in the page.
+          New notes show up on the wall right away. Paste your moderation key below to approve,
+          take down, put back or delete notes. The key is saved in this tab only and is sent to
+          the Worker as a header, never in the page.
         </p>
 
         <div class="mod-key">
@@ -104,7 +104,8 @@
             (isPending
               ? '<button class="btn btn-solid" data-act="approve">Put back</button>' +
                 '<button class="btn" data-act="delete">Delete</button>'
-              : '<button class="btn" data-act="hide">Remove</button>') +
+              : '<button class="btn" data-act="approve">Approve</button>' +
+                '<button class="btn" data-act="hide">Remove</button>') +
             "</div></article>"
           );
         }
@@ -127,7 +128,7 @@
           });
         }
 
-        function load() {
+        function load(done) {
           if (!keyEl.value.trim()) {
             say("Enter the key first.", true);
             return;
@@ -144,7 +145,7 @@
               var a = out.body.approved || [];
               pendingEl.innerHTML = p.length ? p.map(function (n) { return card(n, true); }).join("") : '<p class="wall-empty">Nothing hidden.</p>';
               approvedEl.innerHTML = a.length ? a.map(function (n) { return card(n, false); }).join("") : '<p class="wall-empty">The wall is empty.</p>';
-              say(p.length + " hidden · " + a.length + " on the wall");
+              say(done || (p.length + " hidden · " + a.length + " on the wall"));
             })
             .catch(function () {
               say("The Worker did not answer.", true);
@@ -176,7 +177,7 @@
                 undoBtn.disabled = false;
                 clearToast();
                 if (!out.ok) say(out.body.error || "Could not undo.", true);
-                load();
+                load(out.ok ? "Put back on the wall." : "");
               })
               .catch(function () {
                 undoBtn.disabled = false;
@@ -209,10 +210,11 @@
                 lastHidden = id;
                 if (toastText) toastText.textContent = "Removed from the wall.";
                 if (toast) toast.hidden = false;
+                load();
               } else {
                 clearToast();
+                load(act === "approve" ? "Approved. It is on the wall." : "");
               }
-              load();
             })
             .catch(function () {
               say("The Worker did not answer.", true);
