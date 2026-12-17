@@ -4523,11 +4523,33 @@ textarea {
     padding-block: 9px;
   }
 
+  .mail {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding-block: 6px;
+  }
+
+  .dc-open:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding-block: 6px;
+  }
+
+  .dc-handle {
+    min-height: 36px;
+    padding-block: 6px;
+  }
+
   .link-btn {
     padding-block: 9px;
   }
 
   .back-top {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
     padding-block: 6px;
   }
 

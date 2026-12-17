@@ -121,7 +121,7 @@ const SITE_CONFIG = {
   },
 
   receipts: [
-    { value: "6", label: "projects shipped" },
+    { value: "10", label: "projects shipped" },
     { value: "0", label: "frameworks" },
     { value: "29 KB", label: "weather page" },
     { value: "16", label: "years old · Kathmandu" }
@@ -131,7 +131,7 @@ const SITE_CONFIG = {
     lead:
       "16. Kathmandu. Self-taught. I got into computers through games, then wanted a page that was actually mine — so I learned HTML, CSS and JavaScript one broken layout at a time.",
     paragraphs: [
-      "No CS degree yet, no office badge. What I have is finished work: nine projects that run, a live guestbook backed by a real database, and a bug list I keep for myself. I build the whole thing — the layout, the code, and the place where it lives.",
+      "No CS degree yet, no office badge. What I have is finished work: ten projects that run, a live guestbook backed by a real database, and a bug list I keep for myself. I build the whole thing — the layout, the code, and the place where it lives.",
       "Everything here is plain HTML, CSS and JavaScript. It has to open on a slow phone with two bars of signal, or it does not count.",
       "I learn by building the thing badly first, then fixing it. I read the source of pages I like. I keep notes on what broke, so I do not break it twice. Most of what I know came from games, esports streams and a browser with the inspect panel open.",
       "Next, I want harder problems and real users: a live map, a form that saves, a page that survives a dropped connection. When I am not at the screen I am gaming or watching esports."
@@ -165,10 +165,45 @@ const SITE_CONFIG = {
   work: {
     heading: "Work",
     intro:
-      "Nine builds I shipped and still look after. Each one names the problem, the hard part, and what I would change next.",
+      "Ten builds I shipped and still look after. Each one names the problem, the hard part, and what I would change next.",
     /* acc is sampled from each demo's own stylesheet, so the reel takes
        on the colour the project already uses instead of a decorative one. */
     items: [
+      {
+        id: "tracezero",
+        acc: "#6ea8ff",
+        title: "Trace Zero",
+        year: "2026",
+        role: "Design and code",
+        kind: "Browser verification",
+        outcome: "60 tests · 15 actions · 5 + 2 journeys · 2 / 2 workflows",
+        lede:
+          "An evidence-first browser verification platform. You describe a user journey as versioned JSON, a real Node.js worker drives Chromium through it, and Trace Zero keeps the proof: step results, expected vs actual values, screenshots, console events, failed requests, pixel diffs and a printable report.",
+        problem:
+          "A passing unit test does not mean the checkout works. When a flow breaks, the screenshot, the console error and the failed request have to land in one place. I wanted that evidence to come from a real browser run, not a mock.",
+        hard:
+          "The hard part was making every step accountable. A worker claims a queued run, executes each action with bounded waits, captures evidence as it goes, and records a failure category instead of crashing. If the run reaches its global deadline it still reports the timeout, and a visual comparison passes only when the pixel diff stays inside the approved threshold.",
+        did: [
+          "TypeScript monorepo: Next.js 15 dashboard and API, separate Node.js worker, Prisma on SQLite, Zod-validated journey documents",
+          "15 browser actions, from goto, click, fill, select and press to waits, assertions and screenshot capture",
+          "60 automated tests, a Playwright suite, and CI and browser verification workflows",
+          "Seeded demo journeys plus intentional failing runs, all startable from the guided demo",
+          "Evidence viewer with step timelines, screenshots, console and network logs, visual baselines and downloadable JSON or print-ready HTML reports",
+          "Static landing page in plain HTML, CSS and JavaScript that holds down to 320px and opens every screenshot full screen with zoom"
+        ],
+        stats: [
+          { k: "Tests", v: "60" },
+          { k: "Actions", v: "15" },
+          { k: "Journeys", v: "5 + 2" },
+          { k: "Workflows", v: "2 / 2" }
+        ],
+        next:
+          "Host the dashboard and worker so a journey can be queued from the browser, then add scheduled runs and shareable report links.",
+        tags: ["TypeScript", "Next.js", "Playwright", "Prisma", "Zod"],
+        live: "https://parrot-tries.github.io/tracezero/",
+        repo: "https://github.com/Parrot-tries/tracezero",
+        preview: "tracezero"
+      },
       {
         id: "signal",
         acc: "#c8ff3d",
@@ -489,7 +524,7 @@ const SITE_CONFIG = {
     titleA: "Hire the kid",
     titleB: "who ships.",
     text:
-      "No framework, no fluff, no invoice surprise. I am 16, self-taught, and I have already shipped nine builds that run in the wild. Give me a small problem with a real deadline and watch what happens.",
+      "No framework, no fluff, no invoice surprise. I am 16, self-taught, and I have already shipped ten builds that run in the wild. Give me a small problem with a real deadline and watch what happens.",
     roles: ["Freelance small sites", "Remote internship", "Junior front-end", "Fixes & speed-ups"],
     copyLabel: "Copy my pitch",
     mailLabel: "Email me"

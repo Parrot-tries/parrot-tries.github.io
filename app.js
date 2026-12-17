@@ -85,6 +85,7 @@
 
   /* Real captures of the live demos, shot from the pages themselves. */
   var COVERS = {
+    tracezero: "images/tracezero.jpg",
     signal: "images/signal.jpg",
     ghostcheck: "images/ghostcheck.jpg",
     scriptguard: "images/scriptguard.jpg",
