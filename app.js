@@ -1380,6 +1380,13 @@
 
     if (dot) {
       var raf = 0;
+      var lastX = null;
+      var lastY = null;
+      var lastScroll = -1e9;
+      var idleTimer = 0;
+      var travel = 0;
+      var shown = false;
+
       function loop() {
         cx += (tx - cx) * 0.18;
         cy += (ty - cy) * 0.18;
@@ -1387,27 +1394,69 @@
         raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.15 ? requestAnimationFrame(loop) : 0;
       }
 
+      function clearIdle() {
+        if (idleTimer) {
+          clearTimeout(idleTimer);
+          idleTimer = 0;
+        }
+      }
+
       function hide() {
+        clearIdle();
         document.documentElement.classList.remove("has-custom-cursor");
         dot.classList.remove("is-on", "is-hot");
+        shown = false;
+        travel = 0;
+      }
+
+      function park() {
+        lastScroll = performance.now();
+        hide();
       }
 
       document.addEventListener("pointermove", function (e) {
+        var now = performance.now();
+        var hadLast = lastX !== null;
+        var dx = hadLast ? Math.abs(e.clientX - lastX) : 0;
+        var dy = hadLast ? Math.abs(e.clientY - lastY) : 0;
+        lastX = e.clientX;
+        lastY = e.clientY;
         tx = e.clientX;
         ty = e.clientY;
-        /* Hide the system arrow only once the custom ring can follow it.
-           Keyboard and no-JS visitors keep their normal pointer. */
+
+        /* Browsers re-fire pointermove as content slides under a parked
+           pointer and touchpads drift during a two-finger scroll. Ignore
+           that noise and require real travel after a scroll before the
+           ring comes back. */
+        if (now - lastScroll < 450) return;
+        if (!shown) {
+          if (hadLast) travel += dx + dy;
+          if (hadLast && (dx + dy < 1.5 || travel < 16)) return;
+          cx = tx;
+          cy = ty;
+          dot.style.transform = "translate3d(" + cx + "px," + cy + "px,0)";
+        } else if (hadLast && dx + dy < 1.5) {
+          return;
+        }
+
+        /* Hide the system arrow only while the custom ring is actually
+           tracking a deliberate move. It fades out again when the
+           pointer rests so it never sits over content on its own. */
         document.documentElement.classList.add("has-custom-cursor");
         dot.classList.add("is-on");
+        shown = true;
         var hot = e.target && e.target.closest ? e.target.closest("a, button, input, textarea, .work-row") : null;
         dot.classList.toggle("is-hot", !!hot);
+        clearIdle();
+        idleTimer = setTimeout(hide, 1200);
         if (!raf) raf = requestAnimationFrame(loop);
       });
       document.addEventListener("pointerleave", hide);
-      /* The page moves under a parked pointer while scrolling, so the ring
-         would sit over unrelated content. Park it and hand the system
-         pointer back until the mouse moves again. */
-      window.addEventListener("scroll", hide, { passive: true });
+      /* Any scroll input parks the ring and hands the system pointer back. */
+      window.addEventListener("scroll", park, { passive: true });
+      window.addEventListener("wheel", park, { passive: true });
+      document.addEventListener("touchmove", park, { passive: true });
+      window.addEventListener("blur", hide);
 
       loop();
     }
