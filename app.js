@@ -1399,7 +1399,7 @@
       document.documentElement.classList.contains("is-loading") &&
       !!$("loader");
     var introWaitMs = Math.max(0, Number(intro.waitMs) || 0);
-    var refTotal = Math.max(1, Number(intro.excerpt) || 30);
+    var refTotal = Math.max(1, Number(intro.excerpt) || 103);
     var refStartAt = Math.max(0, Number(intro.startAt) || 0);
     var refVideoIds = (intro.videoIds || []).slice();
     var mode = introActive ? "reflections" : "side";
@@ -2299,7 +2299,7 @@
 
     /* The opening screen's hold is the first gesture on the page. Side
        Street is primed inaudible and kept looping silently so the switch
-       at thirty seconds can unmute without a new gesture. The reveal
+       after the Reflections excerpt can unmute without a new gesture. The reveal
        itself waits one second after the burst, then plays the Reflections
        excerpt. A released hold rewinds Side Street. Repeat visits skip
        all of this and play Side Street from the Play button. */

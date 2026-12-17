@@ -195,12 +195,13 @@ holding the primary pointer (or Space / Enter) charges the ring and bursts it.
 A quick click cancels. The hold also opens the first gesture the browser needs
 for sound: Side Street is primed inaudible and looping while the ring charges,
 and rewound if the hold is released early. When the ring bursts, the player
-waits one second, then switches to the 30-second "Reflections" excerpt (The
-Neighbourhood, streamed through the YouTube IFrame embed) while the lyric reel
+waits one second, then switches to the 1:43 "Reflections" excerpt (The
+Neighbourhood, streamed through the YouTube IFrame embed), which runs from
+"We were too close to the stars" through the second chorus, while the lyric reel
 runs on the right and the panel shows the excerpt's lyrics. The excerpt clock
 is read from the player's own playback time and eased between samples, so the
 words, the progress rule and the player clock stay on the sung line even if
-the stream buffers. After thirty seconds of playback the embedded player stops
+the stream buffers. After the second chorus the embedded player stops
 and mutes, Side Street restarts at 0:00 unmuted and loops the full 1:33, the
 speed slider unlocks and the panel returns to Side Street's notes. If YouTube
 fails, is blocked or stalls, the page hands over to Side Street at the next
@@ -260,7 +261,7 @@ Audio is served as MP3 (2.2 MB, 93 seconds) with `preload="none"`.
 ### First-visit intro excerpt
 
 `config.js` keeps the excerpt under `song.intro`: `waitMs` (1000 ms after the
-loader burst), `excerpt` (30 s), `startAt` (41.77 s into the YouTube upload,
+loader burst), `excerpt` (103 s, ending just before the bridge), `startAt` (41.77 s into the YouTube upload,
 the line "We were too close to the stars"), four embeddable `videoIds` tried in
 order, the panel's Reflections text, and the reel lines with their `at` times
 and word-pop durations. `app.js` drives the reel from

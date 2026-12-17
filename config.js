@@ -602,19 +602,20 @@ const SITE_CONFIG = {
       ]
     ],
     /* First-loader sequence: after the burst, wait one second, play the
-       Reflections chorus from "We were too close to the stars" for thirty
-       seconds through YouTube's embed player, then switch to Side Street.
-       Repeat visits and reduced-motion visits go straight to Side Street. */
+       Reflections run from "We were too close to the stars" through the
+       second chorus (1:43) through YouTube's embed player, then switch to
+       Side Street. Repeat visits and reduced-motion visits go straight to
+       Side Street. */
     intro: {
       waitMs: 1000,
-      excerpt: 30,
+      excerpt: 103,
       startAt: 41.77,
       title: "Reflections",
       artist: "The Neighbourhood",
       credit:
-        "The Neighbourhood \u2014 \u201cReflections\u201d, from Hard To Imagine The Neighbourhood Ever Changing, streamed through YouTube. Side Street follows after 30 seconds.",
+        "The Neighbourhood \u2014 \u201cReflections\u201d, from Hard To Imagine The Neighbourhood Ever Changing, streamed through YouTube. Side Street follows after the second chorus.",
       note:
-        "The 30-second chorus excerpt opens at \u201cWe were too close to the stars\u201d one second after the loader bursts, then switches to the full Side Street instrumental.",
+        "The 1:43 excerpt opens at \u201cWe were too close to the stars\u201d one second after the loader bursts, runs through the second chorus, then switches to the full Side Street instrumental.",
       videoIds: ["GJNdR_MKuDM", "NqyJFJpvlTA", "JB0zDhfsiWM", "am9qs3HrPvw"],
       lyrics: [
         [
@@ -627,6 +628,30 @@ const SITE_CONFIG = {
           "Maybe it's a blessing in disguise",
           "(I see myself in you)",
           "I see my reflection in your eyes"
+        ],
+        [
+          "I know you're sick",
+          "Hoping you fix whatever's broken",
+          "Ignorant bliss",
+          "And a few sips might be the potion"
+        ],
+        [
+          "I tried to put it out for you to get",
+          "Coulda, shoulda, but you never did",
+          "Wish you wanted it a little bit",
+          "More, but it's a chore for you to give",
+          "Where have you been?",
+          "Do you know if you're comin' back?"
+        ],
+        [
+          "We were too close to the stars",
+          "I never knew somebody like you, somebody",
+          "Falling just as hard",
+          "I'd rather lose somebody than use somebody",
+          "Maybe it's a blessing in disguise",
+          "(I see myself in you)",
+          "I see my reflection in your eyes",
+          "(Tell me you see it too)"
         ]
       ],
       /* `at` is seconds after the Reflections excerpt starts (original
@@ -651,7 +676,35 @@ const SITE_CONFIG = {
           },
           { at: 17.96, pop: 4.6, text: "Maybe it's a blessing in disguise", hook: 5 },
           { at: 23.66, pop: 1.8, text: "I see myself in you", hook: 4 },
-          { at: 25.92, pop: 3.4, text: "I see my reflection in your eyes", hook: 6 }
+          { at: 25.92, pop: 3.4, text: "I see my reflection in your eyes", hook: 6 },
+          { at: 35.42, pop: 1.7, text: "I know you're sick", hook: 3 },
+          { at: 37.44, pop: 3.6, text: "Hopin' you fix whatever's broken", hook: 4 },
+          { at: 43.71, pop: 1.7, text: "Ignorant bliss", hook: 1 },
+          { at: 45.81, pop: 4.0, text: "And a few sips might be the potion", hook: 7 },
+          { at: 50.86, pop: 1.7, text: "I tried to put it out for you to get", hook: 9 },
+          { at: 53.19, pop: 1.7, text: "Coulda, shoulda, but you never did", hook: 4 },
+          { at: 55.37, pop: 1.7, text: "Wish you wanted it a little bit", hook: 6 },
+          { at: 57.43, pop: 2.6, text: "More, but it's a chore for you to give", hook: 8 },
+          { at: 60.71, pop: 1.6, text: "Where have you been?", hook: 3 },
+          { at: 62.78, pop: 3.2, text: "Do you know if you're comin' back?", hook: 6 },
+          { at: 67.45, pop: 3.5, text: "We were too close to the stars", hook: 6 },
+          {
+            at: 71.09,
+            pop: 4.4,
+            text: "I never knew somebody like you, somebody",
+            hook: 6
+          },
+          { at: 76.33, pop: 2.8, text: "Fallin' just as hard", hook: 3 },
+          {
+            at: 79.53,
+            pop: 4.4,
+            text: "I'd rather lose somebody than use somebody",
+            hook: 6
+          },
+          { at: 84.86, pop: 4.6, text: "Maybe it's a blessing in disguise", hook: 5 },
+          { at: 90.68, pop: 1.8, text: "(I see myself in you)", hook: 4 },
+          { at: 93.23, pop: 3.4, text: "I see my reflection in your eyes", hook: 6 },
+          { at: 99.19, pop: 3.4, text: "(Tell me you see it too)", hook: 5 }
         ]
       }
     }
