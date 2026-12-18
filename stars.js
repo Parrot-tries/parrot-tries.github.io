@@ -2,6 +2,10 @@
    A field of stars behind the page. It has depth: near stars move
    more than far stars when the mouse moves, and they drift away
    from the pointer. One shooting star now and then. No library.
+
+   Paint budget: around 90 dots at 20fps and DPR 1. The field only
+   animates while the hero is on screen, rests under reduced motion,
+   and drops to a sparser 15fps pass on low-end devices.
 ------------------------------------------------------------------ */
 (function () {
   "use strict";
@@ -13,17 +17,20 @@
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var lean = window.__LEAN__ === true || document.documentElement.classList.contains("is-lean");
-  var FRAME_GAP = lean ? 42 : 32;
-  var DPR_CAP = lean ? 1 : 1.5;
+
+  var FRAME_GAP = lean ? 66 : 50;
+  var DPR_CAP = 1;
+  var COOL = "#eeece6";
+  var WARM = "#f8f4eb";
 
   var W = 0;
   var H = 0;
-  var DPR = 1;
   var stars = [];
   var rock = null;
   var nextRock = 0;
   var t0 = 0;
   var running = true;
+  var inHero = true;
 
   /* pointer, smoothed */
   var tx = 0;
@@ -33,10 +40,11 @@
   var px = -9999;
   var py = -9999;
   var hasPointer = false;
+  var pointerUntil = 0;
 
   function build() {
-    var count = Math.round(Math.min(240, Math.max(120, (W * H) / 8000)));
-    if (lean) count = Math.min(120, count);
+    var count = Math.round(Math.min(96, Math.max(42, (W * H) / 20000)));
+    if (lean) count = Math.round(count * 0.62);
     stars = [];
     for (var i = 0; i < count; i += 1) {
       var z = 0.25 + Math.random() * 0.75;
@@ -44,7 +52,7 @@
         x: Math.random() * W,
         y: Math.random() * H,
         z: z,
-        r: 0.35 + z * 1.5,
+        r: 0.4 + z * 1.35,
         a: 0.22 + Math.random() * 0.55,
         p: Math.random() * Math.PI * 2,
         s: 0.4 + Math.random() * 1.3,
@@ -54,31 +62,46 @@
   }
 
   function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, DPR_CAP);
     W = canvas.clientWidth || window.innerWidth;
     H = canvas.clientHeight || window.innerHeight;
-    canvas.width = Math.round(W * DPR);
-    canvas.height = Math.round(H * DPR);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    canvas.width = Math.round(W * DPR_CAP);
+    canvas.height = Math.round(H * DPR_CAP);
+    ctx.setTransform(DPR_CAP, 0, 0, DPR_CAP, 0, 0);
     build();
-    if (reduce) draw(0);
+    draw(0);
   }
 
   var lastPaint = 0;
 
+  function wake() {
+    if (reduce || !running || !inHero) return;
+    requestAnimationFrame(draw);
+  }
+
   function draw(t) {
     t = t || 0;
-    /* 30fps is plenty for a background; less on a low-end device */
-    if (!reduce && t - lastPaint < FRAME_GAP) {
-      if (running) requestAnimationFrame(draw);
+    if (!running || !inHero) return;
+
+    /* 20fps is plenty for a background; less on a low-end device */
+    if (!reduce && lastPaint && t - lastPaint < FRAME_GAP) {
+      requestAnimationFrame(draw);
       return;
     }
     lastPaint = t;
     if (!t0) t0 = t;
     var sec = (t - t0) / 1000;
+    var magnetOn = hasPointer && !reduce && t < pointerUntil;
 
-    sx += (tx - sx) * 0.055;
-    sy += (ty - sy) * 0.055;
+    if (magnetOn) {
+      sx += (tx - sx) * 0.055;
+      sy += (ty - sy) * 0.055;
+    } else if (Math.abs(sx) > 0.002 || Math.abs(sy) > 0.002) {
+      sx *= 0.94;
+      sy *= 0.94;
+    } else {
+      sx = 0;
+      sy = 0;
+    }
 
     ctx.clearRect(0, 0, W, H);
 
@@ -92,15 +115,12 @@
       }
 
       /* depth: near stars shift more with the pointer */
-      var ox = -sx * 26 * st.z;
-      var oy = -sy * 18 * st.z;
-
-      var x = st.x + ox;
-      var y = st.y + oy;
+      var x = st.x - sx * 26 * st.z;
+      var y = st.y - sy * 18 * st.z;
 
       /* the pointer acts like a magnet: stars near it pull in and
          swing around it, then let go when the pointer moves away */
-      if (hasPointer && !reduce) {
+      if (magnetOn) {
         var dx = px - x;
         var dy = py - y;
         var d2 = dx * dx + dy * dy;
@@ -108,14 +128,12 @@
         if (d2 < reach * reach) {
           var d = Math.sqrt(d2) || 0.01;
           var k = 1 - d / reach;
-          /* a strong pull, but a star never jumps past the pointer */
           var pull = k * k * 140 * (0.45 + 0.55 * st.z);
           if (pull > d * 0.9) pull = d * 0.9;
-          x += (dx / d) * pull;
-          y += (dy / d) * pull;
-          /* a small turn so they circle in, not fall in a straight line */
-          x += (-dy / d) * pull * 0.55;
-          y += (dx / d) * pull * 0.55;
+          var ux = dx / d;
+          var uy = dy / d;
+          x += ux * pull - uy * pull * 0.55;
+          y += uy * pull + ux * pull * 0.55;
         }
       }
 
@@ -124,33 +142,24 @@
       var tw = reduce ? 1 : 0.62 + 0.38 * Math.sin(sec * st.s + st.p);
       var alpha = st.a * tw;
 
-      /* stars that answer the magnet glow a little more */
-      if (hasPointer && !reduce) {
+      if (magnetOn) {
         var hx = x - px;
         var hy = y - py;
         var near = 1 - Math.min(1, Math.sqrt(hx * hx + hy * hy) / 150);
         if (near > 0) alpha = Math.min(1, alpha + near * near * 0.45);
       }
 
+      ctx.fillStyle = st.warm ? WARM : COOL;
+      ctx.globalAlpha = alpha;
       ctx.beginPath();
-      ctx.arc(x, y, st.r, 0, Math.PI * 2);
-      ctx.fillStyle = st.warm
-        ? "rgba(248, 244, 235," + alpha + ")"
-        : "rgba(238, 236, 230," + alpha + ")";
+      ctx.arc(x, y, st.r, 0, 6.2832);
       ctx.fill();
-
-      /* a soft halo on the brightest few */
-      if (!lean && st.z > 0.9) {
-        ctx.beginPath();
-        ctx.arc(x, y, st.r * 3.2, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(246, 242, 233," + alpha * 0.08 + ")";
-        ctx.fill();
-      }
     }
+    ctx.globalAlpha = 1;
 
     if (!reduce && !lean) drawRock(sec);
 
-    if (running && !reduce) requestAnimationFrame(draw);
+    if (running && inHero && !reduce) requestAnimationFrame(draw);
   }
 
   function drawRock(sec) {
@@ -196,18 +205,32 @@
     hasPointer = true;
     px = e.clientX;
     py = e.clientY;
-    tx = (e.clientX / W - 0.5) * 2;
-    ty = (e.clientY / H - 0.5) * 2;
+    tx = (px / W - 0.5) * 2;
+    ty = (py / H - 0.5) * 2;
+    pointerUntil = performance.now() + 900;
   }
 
   if (fine && !reduce) {
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerleave", function () {
       hasPointer = false;
-      tx = 0;
-      ty = 0;
     });
   }
+
+  /* The field sits behind the opening screens; once the reader is deep
+     in the work grid there is nothing to repaint every frame. */
+  function checkHero() {
+    var next = (window.scrollY || 0) < (window.innerHeight || H) * 1.15;
+    if (next === inHero) return;
+    inHero = next;
+    if (inHero) {
+      t0 = 0;
+      lastPaint = 0;
+      wake();
+    }
+  }
+
+  window.addEventListener("scroll", checkHero, { passive: true });
 
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) {
@@ -215,7 +238,8 @@
     } else if (!running && !reduce) {
       running = true;
       t0 = 0;
-      requestAnimationFrame(draw);
+      lastPaint = 0;
+      wake();
     }
   });
 
@@ -226,5 +250,6 @@
   });
 
   resize();
-  if (!reduce) requestAnimationFrame(draw);
+  checkHero();
+  if (!reduce) wake();
 })();
