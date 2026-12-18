@@ -62,7 +62,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=2026-12-18e" />
+    <link rel="stylesheet" href="styles.css?v=2026-12-18g" />
 
     <script>
       /* The loader is opt-in: no JS means no overlay, ever. */
@@ -419,61 +419,65 @@
 
       <!-- 03 · work -->
       <section class="section work-section" id="work">
-        <div class="work-stage">
-          <div class="shell work-head-wrap">
-            <div class="section-head">
-              <p class="section-num">03 <span>/ Work</span></p>
-              <h2 class="section-title">Things I<br /><em>made</em></h2>
-              <p class="section-lede" id="workIntro"></p>
-            </div>
+        <div class="shell work-head-wrap">
+          <div class="section-head">
+            <p class="section-num">03 <span>/ Work</span></p>
+            <h2 class="section-title">Things I<br /><em>made</em></h2>
+            <p class="section-lede" id="workIntro"></p>
           </div>
-          <div class="work-viewport">
-            <div class="work-list" id="workList">
-              <noscript>
-                <article class="work-row work-case">
-                  <p class="work-index">01</p>
-                  <div class="work-main">
-                    <h3>Trace Zero</h3>
-                    <p class="work-kind">Browser verification · Design and code</p>
-                    <p class="work-lede">An evidence-first browser verification platform: journey JSON in, real Chromium runs out, with screenshots, console logs, pixel diffs and printable reports.</p>
-                    <p><a class="work-link" href="https://parrot-tries.github.io/tracezero/">Open</a></p>
+        </div>
+        <nav class="work-index" id="workIndex" aria-label="Work chapters">
+          <div class="shell">
+            <div class="work-index-track" id="workIndexTrack"></div>
+          </div>
+          <div class="work-index-bar" aria-hidden="true"><b id="workIndexBar"></b></div>
+        </nav>
+        <div class="work-chapters" id="workList">
+          <noscript>
+            <article class="work-chapter layout-cinema">
+              <div class="shell wc-shell">
+                <header class="wc-head">
+                  <p class="wc-meta"><span class="wc-num">01</span><span class="wc-of">/ 10</span><i class="wc-meta-line"></i><span class="wc-kind">Browser verification</span><span class="wc-year">2026</span></p>
+                  <h3 class="wc-title">Trace Zero</h3>
+                  <p class="wc-outcome">60 tests · 15 actions · 5 + 2 journeys · 2 / 2 workflows</p>
+                </header>
+                <div class="wc-body">
+                  <div class="wc-copy">
+                    <p class="wc-lede">An evidence-first browser verification platform: journey JSON in, real Chromium runs out, with screenshots, console logs, pixel diffs and printable reports.</p>
+                    <div class="wc-actions"><a class="wc-btn wc-btn-solid" href="https://parrot-tries.github.io/tracezero/">Open project</a></div>
                   </div>
-                </article>
-                <article class="work-row work-case">
-                  <p class="work-index">02</p>
-                  <div class="work-main">
-                    <h3>Skyline Nepal</h3>
-                    <p class="work-kind">Live weather · Design and code</p>
-                    <p class="work-lede">Live weather for four places in Nepal, with a seven day forecast and a trek planner.</p>
-                    <p><a class="work-link" href="demos/weather.html">Open</a></p>
+                </div>
+              </div>
+            </article>
+            <article class="work-chapter layout-split">
+              <div class="shell wc-shell">
+                <header class="wc-head">
+                  <p class="wc-meta"><span class="wc-num">02</span><span class="wc-of">/ 10</span><i class="wc-meta-line"></i><span class="wc-kind">Curated archive</span><span class="wc-year">2026</span></p>
+                  <h3 class="wc-title">Signal</h3>
+                </header>
+                <div class="wc-body">
+                  <div class="wc-copy">
+                    <p class="wc-lede">A curated archive for the corners of the internet that never make a feed. Twenty-four real sites, sorted by territory and by how lost they are.</p>
+                    <div class="wc-actions"><a class="wc-btn wc-btn-solid" href="https://parrot-tries.github.io/signal-internet-discovery/">Open project</a></div>
                   </div>
-                </article>
-                <article class="work-row work-case">
-                  <p class="work-index">03</p>
-                  <div class="work-main">
-                    <h3>Round log</h3>
-                    <p class="work-kind">Data page · Design and code</p>
-                    <p class="work-lede">A sample season of game rounds, with a CSS chart, filters and a table.</p>
-                    <p><a class="work-link" href="demos/game-stats.html">Open</a></p>
+                </div>
+              </div>
+            </article>
+            <article class="work-chapter layout-flip">
+              <div class="shell wc-shell">
+                <header class="wc-head">
+                  <p class="wc-meta"><span class="wc-num">03</span><span class="wc-of">/ 10</span><i class="wc-meta-line"></i><span class="wc-kind">Developer tool</span><span class="wc-year">2026</span></p>
+                  <h3 class="wc-title">Ghostcheck</h3>
+                </header>
+                <div class="wc-body">
+                  <div class="wc-copy">
+                    <p class="wc-lede">Repository intelligence for AI coding instructions. It compares AGENTS.md, CLAUDE.md and README files against what the repository actually contains.</p>
+                    <div class="wc-actions"><a class="wc-btn wc-btn-solid" href="https://github.com/Parrot-tries/ghostcheck" target="_blank" rel="noopener">Source</a></div>
                   </div>
-                </article>
-              </noscript>
-            </div>
-          </div>
-          <div class="work-deck-meter" id="workDeckMeter" aria-hidden="true">
-            <span class="deck-phase" id="workDeckPhase">Capture</span>
-            <i class="deck-meter-track"><b></b></i>
-          </div>
-          <div class="work-deck-ui shell" id="workDeckUI">
-            <p class="deck-count"><b id="workDeckNum">01</b><span>/ <span id="workDeckTotal">10</span></span></p>
-            <p class="deck-now" id="workDeckName"></p>
-            <span class="deck-sr" id="workDeckSr" role="status" aria-live="polite"></span>
-            <div class="deck-ticks" id="workDeckTicks" role="group" aria-label="Jump to a project"></div>
-            <div class="deck-arrows">
-              <button type="button" class="deck-arrow" id="workDeckPrev" aria-label="Previous project">←</button>
-              <button type="button" class="deck-arrow" id="workDeckNext" aria-label="Next project">→</button>
-            </div>
-          </div>
+                </div>
+              </div>
+            </article>
+          </noscript>
         </div>
       </section>
 
@@ -703,7 +707,7 @@
     <script src="stars.js?v=2026-12-18e"></script>
     <script src="globe.js?v=2026-12-18c"></script>
     <script src="guestbook.js?v=2026-12-18c"></script>
-    <script src="app.js?v=2026-12-18e"></script>
+    <script src="app.js?v=2026-12-18g"></script>
     <script src="grain.js?v=2026-12-18c"></script>
     <script src="deck.js?v=2026-12-16d"></script>
   </body>
