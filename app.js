@@ -1283,31 +1283,62 @@
 
   function navSetup() {
     var links = Array.prototype.slice.call(document.querySelectorAll(".bar-nav a"));
-    var sections = links
-      .map(function (a) {
-        var id = a.getAttribute("href").slice(1);
-        return { a: a, el: document.getElementById(id) };
-      })
-      .filter(function (x) {
-        return x.el;
-      });
+    if (!links.length) return;
 
-    if (!("IntersectionObserver" in window)) return;
-
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (en) {
-          if (!en.isIntersecting) return;
-          links.forEach(function (a) {
-            a.classList.toggle("is-active", a.getAttribute("href") === "#" + en.target.id);
-          });
-        });
-      },
-      { rootMargin: "-45% 0px -50% 0px" }
-    );
-    sections.forEach(function (s) {
-      io.observe(s.el);
+    var byId = {};
+    links.forEach(function (a) {
+      var href = a.getAttribute("href") || "";
+      if (href.charAt(0) === "#") byId[href.slice(1)] = a;
     });
+
+    /* Every top-level block that can hold the reading line. Blocks with
+       no matching link (hero, hire, contact, footer) clear the mark. */
+    var blocks = Array.prototype.slice.call(
+      document.querySelectorAll("main > .hero, main > .section, main > .hire, body > footer")
+    );
+    if (!blocks.length) return;
+
+    var activeLink = null;
+
+    function setActive(link) {
+      if (link === activeLink) return;
+      activeLink = link;
+      links.forEach(function (a) {
+        var on = a === link;
+        a.classList.toggle("is-active", on);
+        if (on) a.setAttribute("aria-current", "location");
+        else a.removeAttribute("aria-current");
+      });
+    }
+
+    function draw() {
+      var mid = (window.innerHeight || document.documentElement.clientHeight || 0) * 0.45;
+      var hit = null;
+      for (var i = 0; i < blocks.length; i++) {
+        var r = blocks[i].getBoundingClientRect();
+        if (r.top <= mid && r.bottom > mid) {
+          hit = byId[blocks[i].id] || null;
+          break;
+        }
+      }
+      setActive(hit);
+    }
+
+    var queued = false;
+    function queue() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () {
+        queued = false;
+        draw();
+      });
+    }
+
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    window.addEventListener("hashchange", queue);
+    window.addEventListener("load", queue);
+    draw();
   }
 
   function scrollSetup() {
