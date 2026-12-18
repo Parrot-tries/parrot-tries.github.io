@@ -220,18 +220,17 @@
   }
 
   var box = document.getElementById("guestbook");
-  if (box && "IntersectionObserver" in window) {
-    var near = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (en) {
-          if (!en.isIntersecting) return;
-          near.disconnect();
-          start();
-        });
+  if (box && window.viewportWatch) {
+    window.viewportWatch(
+      box,
+      function (r, vh) {
+        return r.top < vh + 500 && r.bottom > -500;
       },
-      { rootMargin: "500px 0px" }
+      function () {
+        start();
+      },
+      { once: true }
     );
-    near.observe(box);
   } else {
     start();
   }

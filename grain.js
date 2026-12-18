@@ -16,7 +16,6 @@
 
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce) return;
-  if (!("IntersectionObserver" in window)) return;
   if (window.deviceMemory && window.deviceMemory <= 1) return;
 
   var probe = document.createElement("span");

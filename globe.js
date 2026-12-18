@@ -765,17 +765,21 @@
     stop();
   }
 
-  if (section && "IntersectionObserver" in window) {
-    var seen = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (en) {
-          if (en.isIntersecting) show();
-          else hide();
-        });
+  if (section && window.viewportWatch) {
+    window.viewportWatch(
+      section,
+      function (r, vh, vw) {
+        if (r.width <= 0 || r.height <= 0) return false;
+        var w = Math.min(r.right, vw) - Math.max(r.left, 0);
+        var h = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+        if (w <= 0 || h <= 0) return false;
+        return (w * h) / (r.width * r.height) >= 0.04;
       },
-      { threshold: 0.04 }
+      function (inView) {
+        if (inView) show();
+        else hide();
+      }
     );
-    seen.observe(section);
   } else {
     show();
   }
@@ -786,21 +790,21 @@
     else if (visible) start();
   });
 
-  /* zoom in the first time the section is on screen */
-  if (section && "IntersectionObserver" in window && !reduce) {
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (en) {
-          if (en.isIntersecting && !autoDone) {
-            autoDone = true;
-            setTimeout(function () {
-              goHome(true);
-            }, 550);
-          }
-        });
+  /* zoom in the first time the section crosses the reading line */
+  if (section && window.viewportWatch && !reduce) {
+    window.viewportWatch(
+      section,
+      function (r, vh) {
+        return r.top <= vh * 0.45 && r.bottom >= vh * 0.45;
       },
-      { threshold: 0.45 }
+      function () {
+        if (autoDone) return;
+        autoDone = true;
+        setTimeout(function () {
+          goHome(true);
+        }, 550);
+      },
+      { once: true }
     );
-    io.observe(section);
   }
 })();

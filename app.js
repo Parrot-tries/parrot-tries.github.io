@@ -1369,31 +1369,46 @@
 
   /* ---------- reveal ---------- */
 
+  /* An element has arrived once enough of it sits inside the viewport.
+     Small rows count as landed when fully shown; tall blocks only need
+     a slice, capped so a long grid never waits on its whole height. */
+  function enoughVisible(r, vh) {
+    if (r.height <= 0 || r.width <= 0) return false;
+    var shown = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+    if (shown <= 0) return false;
+    var need = Math.min(r.height, Math.min(Math.max(r.height * 0.12, 24), 96));
+    return shown >= need;
+  }
+
   function revealSetup() {
-    var els = document.querySelectorAll(".reveal");
-    if (reduce || !("IntersectionObserver" in window)) {
-      Array.prototype.forEach.call(els, function (el) {
+    var els = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
+    function reveal(el) {
+      var siblings = el.parentElement
+        ? Array.prototype.slice.call(el.parentElement.children).indexOf(el)
+        : 0;
+      el.style.transitionDelay = Math.min(Math.max(siblings, 0), 5) * 70 + "ms";
+      el.classList.add("is-in");
+    }
+
+    if (reduce || !window.viewportWatch) {
+      els.forEach(function (el) {
+        el.style.transitionDelay = "";
         el.classList.add("is-in");
       });
       return;
     }
 
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (en) {
-          if (!en.isIntersecting) return;
-          var el = en.target;
-          var siblings = Array.prototype.slice.call(el.parentElement.children).indexOf(el);
-          el.style.transitionDelay = Math.min(siblings, 5) * 70 + "ms";
-          el.classList.add("is-in");
-          io.unobserve(el);
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
-    );
-
-    Array.prototype.forEach.call(els, function (el) {
-      io.observe(el);
+    els.forEach(function (el) {
+      window.viewportWatch(
+        el,
+        function (r, vh) {
+          return enoughVisible(r, vh);
+        },
+        function () {
+          reveal(el);
+        },
+        { once: true }
+      );
     });
   }
 
@@ -1900,22 +1915,21 @@
       });
     }
 
-    if (!("IntersectionObserver" in window)) {
+    if (!window.viewportWatch) {
       mark(pages[0]);
       return;
     }
 
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (en) {
-          if (en.isIntersecting) mark(en.target);
-        });
-      },
-      { rootMargin: "-42% 0px -42% 0px", threshold: 0 }
-    );
-
     pages.forEach(function (p) {
-      io.observe(p);
+      window.viewportWatch(
+        p,
+        function (r, vh) {
+          return r.top <= vh * 0.58 && r.bottom >= vh * 0.42;
+        },
+        function (inView) {
+          if (inView) mark(p);
+        }
+      );
     });
     mark(pages[0]);
   }
