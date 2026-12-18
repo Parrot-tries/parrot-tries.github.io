@@ -1722,6 +1722,16 @@
     return Math.max(0, target.offsetTop - barH - 12);
   }
 
+  function focusTarget(target) {
+    if (!target) return;
+    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+    try {
+      target.focus({ preventScroll: true });
+    } catch (err) {
+      target.focus();
+    }
+  }
+
   function morphNavigate(target) {
     if (!target) return;
     var current = document.querySelector(".hero.is-active, .section.is-active");
@@ -1766,6 +1776,7 @@
          place in the page and arrives with the section intact. */
       jump(reduce ? "auto" : "smooth");
       updateHash();
+      focusTarget(target);
       return;
     }
 
@@ -1778,12 +1789,14 @@
         oldHead.style.viewTransitionName = "";
         jump("auto");
         newHead.style.viewTransitionName = "section-morph";
+        focusTarget(target);
       });
     } catch (err) {
       oldHead.style.viewTransitionName = "";
       newHead.style.viewTransitionName = "";
       jump("smooth");
       updateHash();
+      focusTarget(target);
       return;
     }
 
@@ -1794,6 +1807,7 @@
       oldHead.style.viewTransitionName = "";
       newHead.style.viewTransitionName = "";
       jump("auto");
+      focusTarget(target);
     }, 420);
 
     updateHash();

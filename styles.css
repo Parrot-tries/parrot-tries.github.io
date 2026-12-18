@@ -122,6 +122,11 @@ textarea {
   transform: none;
 }
 
+/* Section targets land keyboard focus without a ring on the whole block. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
 /* ---------- atmosphere ---------- */
 
 .atmosphere {
