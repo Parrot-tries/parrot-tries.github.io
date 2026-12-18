@@ -240,7 +240,7 @@ const SITE_CONFIG = {
         next:
           "Add a small shared backend with accounts, so submissions can be moderated and a saved list can be sent as a link.",
         tags: ["React 19", "TypeScript", "Vite", "Tailwind", "Framer Motion"],
-        live: "https://signal-the-internet-s-lost-found-010wyc.freebuff.site",
+        live: "https://parrot-tries.github.io/signal-internet-discovery/",
         repo: "https://github.com/Parrot-tries/signal-internet-discovery",
         preview: "signal"
       },
