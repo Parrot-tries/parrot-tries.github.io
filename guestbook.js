@@ -21,7 +21,9 @@
   var SITE = typeof SITE_CONFIG !== "undefined" ? SITE_CONFIG : window.SITE_CONFIG;
   var cfg = (SITE && SITE.guestbook) || {};
   var maxLen = cfg.maxLength || 140;
+  var nameMaxLen = cfg.nameMaxLength || 40;
   var offline = false;
+  var maxLabel = document.getElementById("noteMax");
 
   /* GitHub Pages (github.io, is-a.dev and is-a.bot) is static hosting, so
      the wall talks to the Worker that owns the database. Everywhere else
@@ -122,16 +124,20 @@
   }
 
   if (message && count) {
+    message.maxLength = maxLen;
+    if (maxLabel) maxLabel.textContent = String(maxLen);
     message.addEventListener("input", function () {
-      count.textContent = String(message.value.length);
       if (message.value.length > maxLen) message.value = message.value.slice(0, maxLen);
+      count.textContent = String(message.value.length);
     });
   }
+  if (name) name.maxLength = nameMaxLen;
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var text = (message && message.value.trim()) || "";
     var who = (name && name.value.trim()) || "";
+    if (who.length > nameMaxLen) who = who.slice(0, nameMaxLen);
     var honey = form.querySelector('input[name="website"]');
 
     if (honey && honey.value) return;
