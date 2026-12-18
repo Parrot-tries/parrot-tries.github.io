@@ -3292,9 +3292,6 @@
       Array.prototype.forEach.call(twin.querySelectorAll("a"), function (a) {
         a.setAttribute("tabindex", "-1");
       });
-      Array.prototype.forEach.call(twin.querySelectorAll("img"), function (img) {
-        img.removeAttribute("loading");
-      });
       /* An inner rig carries the mid-flight 3D swing and sheen, while the
          outer layer keeps the exact translate/scale mapping to the slot. */
       var rig = document.createElement("div");
