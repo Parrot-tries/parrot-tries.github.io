@@ -38,6 +38,71 @@
     });
   }
 
+  /* Work titles are split into masked letters so the reel can lift each
+     word out of its own line box, letter by letter. The aria-label on
+     the heading carries the intact name for readers. */
+  function splitWords(title) {
+    return String(title || "").split(/\s+/).filter(Boolean);
+  }
+
+  function charSpans(word, wordIndex) {
+    return Array.from(String(word))
+      .map(function (ch, ci) {
+        return (
+          '<span class="ch" style="--wi:' + wordIndex + ";--ci:" + ci + '">' +
+          esc(ch) +
+          "</span>"
+        );
+      })
+      .join("");
+  }
+
+  function titleWords(title) {
+    return splitWords(title)
+      .map(function (word, wi) {
+        return (
+          '<span class="tw" style="--wi:' + wi + '">' +
+          '<span class="tw-in" aria-hidden="true">' + charSpans(word, wi) + "</span></span>"
+        );
+      })
+      .join(" ");
+  }
+
+  /* Immersive overlay title: same letter masks, timed by the slide's
+     own progress (--p) instead of the text-reveal progress (--q). */
+  function immTitle(title) {
+    return splitWords(title)
+      .map(function (word, wi) {
+        return (
+          '<span class="iw"><span class="iw-in" aria-hidden="true">' +
+          charSpans(word, wi) +
+          "</span></span>"
+        );
+      })
+      .join(" ");
+  }
+
+  /* Paragraph copy arrives as a curtain of words, one small lift each. */
+  function wordCurtain(text) {
+    return String(text || "")
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(function (word, wi) {
+        return '<span class="wd" style="--wi:' + wi + '">' + esc(word) + "</span>";
+      })
+      .join(" ");
+  }
+
+  function outcomeItems(text) {
+    return String(text || "")
+      .split(/\s*·\s*/)
+      .filter(Boolean)
+      .map(function (part, i) {
+        return '<span class="out-item" style="--oi:' + i + '"><i></i>' + esc(part) + "</span>";
+      })
+      .join(" ");
+  }
+
   /* Numbers in a stat keep their sign, unit and punctuation; the digits
      themselves are tagged so the frame loop can count them up in place. */
   function statValue(v) {
@@ -57,6 +122,43 @@
     }
     out += esc(raw.slice(last));
     return out;
+  }
+
+  function slideCounts(slide) {
+    if (slide.__counts) return slide.__counts;
+    var list = [];
+    Array.prototype.forEach.call(slide.querySelectorAll(".case-stats > div"), function (row) {
+      var o = parseFloat(row.style.getPropertyValue("--o")) || 0.34;
+      var s = parseFloat(row.style.getPropertyValue("--s")) || 0.24;
+      Array.prototype.forEach.call(row.querySelectorAll(".cnt"), function (el) {
+        list.push({
+          el: el,
+          to: Number(el.getAttribute("data-to")) || 0,
+          comma: el.getAttribute("data-comma") === "1",
+          o: o + 0.02,
+          s: Math.max(0.08, s * 0.82),
+          shown: el.textContent
+        });
+      });
+    });
+    slide.__counts = list;
+    return list;
+  }
+
+  function setSlideCounts(slide, prog) {
+    var list = slideCounts(slide);
+    var p = Math.max(0, Math.min(1, prog));
+    for (var i = 0; i < list.length; i += 1) {
+      var c = list[i];
+      var t = Math.max(0, Math.min(1, (p - c.o) / c.s));
+      var eased = 1 - Math.pow(1 - t, 3);
+      var n = Math.round(c.to * eased);
+      var str = c.comma ? n.toLocaleString("en-US") : String(n);
+      if (str !== c.shown) {
+        c.shown = str;
+        c.el.textContent = str;
+      }
+    }
   }
 
   /* Project accent: one hex sampled from the demo's own stylesheet, turned
@@ -195,110 +297,118 @@
 
     if ($("workIntro") && C.work) $("workIntro").textContent = C.work.intro || "";
     if ($("workList") && C.work) {
-      var workItems = C.work.items || [];
-      var workTotal = String(workItems.length).padStart(2, "0");
-      $("workList").innerHTML = workItems
+      $("workList").innerHTML = (C.work.items || [])
         .map(function (w, i) {
+          var items = C.work.items || [];
           var n = String(i + 1).padStart(2, "0");
-          var cover = COVERS[w.id] || "";
-          var feature = i === 0;
-          var small = i >= 3 && i <= 6;
-          var href = w.live || w.repo || "";
-          var linkAttrs = href ? ' href="' + esc(href) + '" target="_blank" rel="noopener"' : "";
-          var rawHost = w.live || w.repo || "parrot-tries.github.io";
-          var hostLabel = /^https?:/.test(rawHost)
-            ? rawHost.replace(/^https?:\/\//, "").replace(/\/$/, "")
-            : "parrot-tries.github.io/" + rawHost.replace(/^\//, "");
-          var liveWord = w.live ? "Live" : "Repo";
-
-          var shotInner =
-            (cover
-              ? '<span class="work-shot-frame">' +
-                '<img src="' + cover + '" alt="Screenshot of ' + esc(w.title) + '" width="1280" height="800" loading="lazy" decoding="async" />' +
-                '<span class="work-shot-veil" aria-hidden="true"></span>' +
-                (href ? '<span class="work-shot-go" aria-hidden="true">Open project <i>↗</i></span>' : "") +
-                "</span>"
-              : "");
-          var shotHTML = cover
-            ? (href
-              ? '<a class="work-shot"' + linkAttrs + ' tabindex="-1" aria-hidden="true">' +
-                '<span class="work-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="work-shot-url">' +
-                esc(hostLabel) + '</span><b class="work-shot-live"><i></i>' + liveWord + "</b></span>" +
-                shotInner + "</a>"
-              : '<div class="work-shot">' +
-                '<span class="work-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="work-shot-url">' +
-                esc(hostLabel) + '</span><b class="work-shot-live"><i></i>' + liveWord + "</b></span>" +
-                shotInner + "</div>")
-            : "";
-
-          var shownStats = small ? (w.stats || []).slice(0, 3) : (w.stats || []);
-          var statsHTML = shownStats
-            .map(function (s) {
-              return "<div><dt>" + esc(s.k) + "</dt><dd>" + statValue(s.v) + "</dd></div>";
-            })
-            .join("");
-          var tagsHTML = (w.tags || [])
+          var total = String(items.length).padStart(2, "0");
+          var cover = COVERS[w.id];
+          var coverHref = w.live || w.repo || "";
+          var coverImg =
+            '<img src="' + cover + '" alt="Screenshot of ' + esc(w.title) + '" width="1280" height="800" loading="lazy" decoding="async">';
+          var firstStat = (w.stats || [])[0] || null;
+          var overlayTags = (w.tags || [])
+            .slice(0, 3)
             .map(function (t) {
-              return "<li>" + esc(t) + "</li>";
+              return "<span>" + esc(t) + "</span>";
+            })
+            .join("<i></i>");
+          var coverHTML = cover
+            ? '<figure class="work-cover">' +
+              '<div class="work-cover-bar" aria-hidden="true"><i></i><i></i><i></i>' +
+              "<span>" + esc(String(w.live || w.repo || "parrot-tries.github.io").replace(/^https?:\/\//, "")) + "</span>" +
+              '<b class="work-cover-live"><i></i>Live capture</b></div>' +
+              '<div class="work-cover-frame">' +
+              (coverHref
+                ? '<a class="work-cover-hit" href="' + esc(coverHref) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(w.title) + ' in a new tab">' +
+                  coverImg +
+                  '<span class="work-cover-go" aria-hidden="true">Open project <i>↗</i></span></a>'
+                : coverImg) +
+              '<div class="imm-overlay" aria-hidden="true">' +
+              '<span class="imm-ghost">' + n + "</span>" +
+              '<span class="imm-rail imm-rail-l"></span><span class="imm-rail imm-rail-r"></span>' +
+              '<div class="imm-body">' +
+              '<p class="imm-meta"><span class="imm-index">' + n + ' <i>/ ' + total + '</i></span><i class="imm-line"></i><span class="imm-kind">' + esc(w.kind || "") + " · " + esc(w.year || "") + "</span>" +
+              '<span class="imm-hint"><span>' + (i === items.length - 1 ? "End of the reel" : "Scroll to open the case") + "</span><i></i></span></p>" +
+              '<p class="imm-title">' + immTitle(w.title) + "</p>" +
+              '<p class="imm-tags"><span class="imm-idx">Case ' + n + "</span>" + overlayTags + "</p>" +
+              "</div></div></div></figure>"
+            : "";
+          var tags = (w.tags || [])
+            .map(function (t, ti) {
+              return (
+                '<li class="rv" style="--o:' + (0.54 + ti * 0.022).toFixed(3) +
+                ";--s:0.18;--rx:0px;--ry:14px;--sc:0.18;--rz:" + (ti % 2 ? -4 : 4) + 'deg">' +
+                esc(t) + "</li>"
+              );
             })
             .join("");
-
-          var titleHTML = href
-            ? '<a' + linkAttrs + ">" + esc(w.title) + "</a>"
-            : esc(w.title);
-
-          var linksHTML = w.live
-            ? '<a class="work-link work-link-main"' + linkAttrs + '>Open live <span aria-hidden="true">↗</span></a>'
+          var link = w.live
+            ? '<a class="work-link" href="' + esc(w.live) + '" target="_blank" rel="noopener">Open</a>'
             : w.repo
-              ? '<a class="work-link work-link-main"' + linkAttrs + '>View source <span aria-hidden="true">↗</span></a>'
+              ? '<a class="work-link" href="' + esc(w.repo) + '" target="_blank" rel="noopener">Source</a>'
               : '<span class="work-link is-muted">You are here</span>';
-          if (w.live && w.repo) {
-            linksHTML +=
-              '<a class="work-link"' + ' href="' + esc(w.repo) + '" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span></a>';
-          }
-
-          var didHTML = (w.did || [])
-            .map(function (d) {
-              return "<li>" + esc(d) + "</li>";
+          var did = (w.did || [])
+            .map(function (d, di) {
+              return (
+                '<li class="rv" style="--o:' + (0.47 + di * 0.022).toFixed(3) +
+                ';--s:0.28;--rx:-18px;--ry:10px">' + esc(d) + "</li>"
+              );
             })
             .join("");
-          var notesHTML = "";
-          if (w.problem || w.hard || didHTML || w.next) {
-            notesHTML =
-              '<details class="work-notes">' +
-              '<summary><span>Case notes</span><em>problem · hard part · next</em><i aria-hidden="true"></i></summary>' +
-              '<div class="work-notes-body">' +
-              (w.problem
-                ? '<div class="work-note"><p class="work-note-k"><b>01</b> The problem</p><p>' + esc(w.problem) + "</p></div>"
+          var stats = (w.stats || [])
+            .map(function (s, si) {
+              return (
+                '<div class="rv" style="--o:' + (0.34 + si * 0.045).toFixed(3) +
+                ';--s:0.24;--rx:0px;--ry:22px;--sc:0.08"><dt>' + esc(s.k) + "</dt><dd>" + statValue(s.v) + "</dd></div>"
+              );
+            })
+            .join("");
+          var slotHTML = cover
+            ? '<div class="work-slot" aria-hidden="true">' +
+              '<span class="work-halo"></span>' +
+              '<span class="work-plate work-plate-a"></span>' +
+              '<span class="work-plate work-plate-b"></span>' +
+              '<span class="work-seal"><b>' + n + "</b><i>" + esc(w.year || "") + "</i></span>" +
+              (firstStat
+                ? '<span class="work-orbit work-orbit-a"><i></i><b>' + esc(firstStat.v) + "</b><em>" + esc(firstStat.k) + "</em></span>"
                 : "") +
-              (w.hard
-                ? '<div class="work-note"><p class="work-note-k"><b>02</b> The hard part</p><p>' + esc(w.hard) + "</p></div>"
-                : "") +
-              (didHTML
-                ? '<div class="work-note"><p class="work-note-k"><b>03</b> What I did</p><ul>' + didHTML + "</ul></div>"
-                : "") +
-              (w.next
-                ? '<div class="work-note"><p class="work-note-k"><b>04</b> What comes next</p><p>' + esc(w.next) + "</p></div>"
-                : "") +
-              "</div></details>";
-          }
-
-          var cls = "work-card" + (feature ? " is-feature" : i <= 2 ? " is-side" : small ? " is-small" : " is-wide");
+              '<span class="work-orbit work-orbit-b"><i></i><b>' + esc(w.kind || "") + "</b><em>" + esc(w.year || "") + "</em></span>" +
+              "</div>"
+            : "";
           return (
-            '<article class="' + cls + '" data-work="' + esc(w.id) + '" style="' + accVars(w.acc) + '">' +
-            shotHTML +
-            '<div class="work-body">' +
-            '<div class="work-top">' +
-            '<p class="work-num"><b>' + n + "</b><span>/ " + workTotal + "</span></p>" +
-            '<p class="work-kind">' + esc(w.kind || "") + "<i></i>" + esc(w.year || "") + "</p>" +
+            '<article class="work-row work-case work-slide reveal" data-slide="' + i + '" style="' + accVars(w.acc) + '">' +
+            '<div class="work-atmo" aria-hidden="true"><span class="atmo-orb atmo-orb-a"></span><span class="atmo-orb atmo-orb-b"></span><span class="atmo-grid"></span><span class="atmo-sweep"></span></div>' +
+            '<span class="work-ghost" aria-hidden="true">' + n + "</span>" +
+            '<div class="shell slide-grid">' +
+            '<div class="slide-copy">' +
+            '<p class="work-index rv" style="--o:0.02;--s:0.2;--rx:-22px;--ry:0px;--sc:0.04">' + n + ' <i>/ ' + total + "</i></p>" +
+            '<div class="work-head"><div>' +
+            '<h3 aria-label="' + esc(w.title) + '">' + titleWords(w.title) + "</h3>" +
+            '<p class="work-kind rv" style="--o:0.12;--s:0.2;--rx:-12px;--ry:8px">' + esc(w.kind || "") + " · " + esc(w.role || "") + "</p>" +
             "</div>" +
-            '<h3 class="work-title">' + titleHTML + "</h3>" +
-            (w.outcome ? '<p class="work-outcome">' + esc(w.outcome) + "</p>" : "") +
-            (w.lede ? '<p class="work-lede">' + esc(w.lede) + "</p>" : "") +
-            (statsHTML ? '<dl class="work-stats">' + statsHTML + "</dl>" : "") +
-            (tagsHTML ? '<ul class="work-tags">' + tagsHTML + "</ul>" : "") +
-            '<div class="work-links">' + linksHTML + "</div>" +
-            notesHTML +
+            '<div class="work-side rv" style="--o:0.14;--s:0.2;--rx:18px;--ry:0px"><span class="work-year">' + esc(w.year) + "</span>" + link + "</div></div>" +
+            (w.outcome ? '<p class="work-outcome rv" style="--o:0.10;--s:0.18;--rx:-18px;--ry:14px">' + outcomeItems(w.outcome) + "</p>" : "") +
+            (w.lede ? '<p class="work-lede">' + wordCurtain(w.lede) + "</p>" : "") +
+            (stats ? '<dl class="case-stats">' + stats + "</dl>" : "") +
+            (w.next ? '<p class="case-next rv" style="--o:0.42;--s:0.2;--rx:-14px;--ry:14px"><span>Next</span> ' + esc(w.next) + "</p>" : "") +
+            '<div class="work-foot"><ul class="work-tags">' + tags + "</ul></div>" +
+            "</div>" +
+            '<div class="slide-visual">' +
+            slotHTML +
+            coverHTML +
+            '<div class="case-grid">' +
+            (w.problem
+              ? '<div class="case-block rv" style="--o:0.29;--s:0.22;--rx:0px;--ry:30px"><p class="case-k"><i>01</i><span>The problem</span></p><p>' + esc(w.problem) + "</p></div>"
+              : "") +
+            (w.hard
+              ? '<div class="case-block rv" style="--o:0.33;--s:0.22;--rx:0px;--ry:30px"><p class="case-k"><i>02</i><span>The hard part</span></p><p>' + esc(w.hard) + "</p></div>"
+              : "") +
+            "</div>" +
+            (did
+              ? '<div class="case-block case-did"><p class="case-k rv" style="--o:0.44;--s:0.18;--rx:-14px;--ry:8px"><i>03</i><span>What I did</span></p><ul class="case-list">' + did + "</ul></div>"
+              : "") +
+            "</div>" +
             "</div>" +
             "</article>"
           );
@@ -1302,108 +1412,6 @@
     });
   }
 
-  /* ---------- work bento: cards arrive in view, stats count up ---------- */
-
-  function workMotionSetup() {
-    var grid = $("workList");
-    if (!grid) return;
-    var cards = Array.prototype.slice.call(grid.querySelectorAll(".work-card"));
-    if (!cards.length) return;
-    var lowPower = window.__LEAN__ === true || document.documentElement.classList.contains("is-lean");
-
-    function countUp(el) {
-      var raw = el.getAttribute("data-to");
-      if (raw == null || raw === "") return;
-      var to = Number(raw);
-      if (!isFinite(to) || to === 0) return;
-      var comma = el.getAttribute("data-comma") === "1";
-      var decimals = (raw.split(".")[1] || "").length;
-      var finalText = el.textContent;
-      var start = 0;
-      var dur = 880;
-
-      function fmt(n) {
-        if (comma) {
-          return n.toLocaleString("en-US", {
-            minimumFractionDigits: decimals,
-            maximumFractionDigits: decimals
-          });
-        }
-        return n.toFixed(decimals);
-      }
-
-      function step(now) {
-        if (!start) start = now;
-        var t = Math.min(1, Math.max(0, (now - start) / dur));
-        var eased = 1 - Math.pow(1 - t, 3);
-        el.textContent = fmt(to * eased);
-        if (t < 1) requestAnimationFrame(step);
-        else el.textContent = finalText;
-      }
-
-      el.textContent = fmt(0);
-      requestAnimationFrame(step);
-    }
-
-    if (reduce || !window.viewportWatch) {
-      cards.forEach(function (c) {
-        c.classList.add("is-in");
-      });
-      return;
-    }
-
-    /* Hidden-until-seen lives behind this class, so a script that stops
-       early leaves every card readable. */
-    grid.classList.add("is-motion");
-
-    function startCounts(card) {
-      if (lowPower) return;
-      Array.prototype.forEach.call(card.querySelectorAll(".cnt[data-to]"), function (el, i) {
-        var target = Number(el.getAttribute("data-to"));
-        if (!isFinite(target) || target === 0) return;
-        window.setTimeout(function () {
-          countUp(el);
-        }, 240 + i * 70);
-      });
-    }
-
-    /* Cards that enter in the same frame share a stagger; a lone card
-       arriving later starts at zero so it never sits waiting. */
-    var batchAt = 0;
-    var batchSlot = 0;
-
-    function arrive(card) {
-      var now = Date.now();
-      if (now - batchAt > 80) {
-        batchAt = now;
-        batchSlot = 0;
-      }
-      var slot = Math.min(batchSlot, 4);
-      batchSlot += 1;
-      card.style.setProperty("--d", slot * 90 + "ms");
-      card.classList.add("is-in");
-      startCounts(card);
-      /* Drop the stagger once the entrance is done so hover runs
-         with no trailing delay. */
-      window.setTimeout(function () {
-        card.style.removeProperty("--d");
-      }, 1300 + slot * 90);
-    }
-
-    cards.forEach(function (card) {
-      window.viewportWatch(
-        card,
-        function (r, vh) {
-          return enoughVisible(r, vh);
-        },
-        function () {
-          arrive(card);
-        },
-        { once: true }
-      );
-    });
-  }
-
   /* ---------- cursor and magnetic pull ---------- */
 
   function pointerSetup() {
@@ -1684,137 +1692,43 @@
     }
   }
 
-  /* ---------- hero showcase: selected work tabs, one live preview ---------- */
+  /* ---------- hero showreel: the work itself behind the name ---------- */
 
-  function showcaseSetup() {
-    var host = $("heroShowcase");
-    if (!host) return;
-    var slides = Array.prototype.slice.call(host.querySelectorAll(".showcase-slide"));
-    var tabs = Array.prototype.slice.call(host.querySelectorAll(".showcase-tab"));
+  function reelSetup() {
+    var reel = $("heroReel");
+    if (!reel) return;
+    var slides = Array.prototype.slice.call(reel.querySelectorAll("img"));
     if (slides.length < 2) return;
-    var urlEl = $("showcaseUrl");
-    var numEl = $("showcaseNum");
-    var bar = $("showcaseBar");
-    var DURATION = 5200;
-    var idx = 0;
-    var timer = 0;
-    var paused = false;
 
-    function labelOf(slide) {
-      return String(slide.getAttribute("href") || "")
-        .replace(/^https?:\/\//, "")
-        .replace(/\/$/, "");
-    }
+    var tag = $("heroReelTag");
+    var current = 0;
 
-    function restartBar() {
-      if (!bar || reduce) return;
-      bar.classList.remove("is-run");
-      void bar.offsetWidth;
-      bar.classList.add("is-run");
-      bar.style.animationPlayState = paused || document.hidden ? "paused" : "running";
-    }
-
-    function show(next) {
-      idx = ((next % slides.length) + slides.length) % slides.length;
-      slides.forEach(function (s, i) {
-        var on = i === idx;
-        s.classList.toggle("is-on", on);
-        s.setAttribute("aria-hidden", on ? "false" : "true");
-        s.setAttribute("tabindex", on ? "0" : "-1");
+    if (reduce) {
+      slides.forEach(function (img, i) {
+        img.classList.toggle("is-on", i === 0);
       });
-      tabs.forEach(function (t, i) {
-        var on = i === idx;
-        t.classList.toggle("is-on", on);
-        t.setAttribute("aria-pressed", on ? "true" : "false");
-      });
-      if (urlEl) urlEl.textContent = labelOf(slides[idx]);
-      if (numEl) numEl.textContent = String(idx + 1).padStart(2, "0");
-      restartBar();
+      if (tag) tag.textContent = slides[0].alt;
+      return;
     }
 
-    function schedule() {
-      if (timer) clearTimeout(timer);
-      timer = 0;
-      if (reduce || paused || document.hidden) return;
-      timer = setTimeout(function () {
-        timer = 0;
-        show(idx + 1);
-        schedule();
-      }, DURATION);
-    }
-
-    function hold(on) {
-      if (reduce) return;
-      paused = on;
-      if (on) {
-        if (timer) clearTimeout(timer);
-        timer = 0;
-        if (bar) bar.style.animationPlayState = "paused";
-      } else {
-        restartBar();
-        schedule();
+    function show(index) {
+      if (index === current) return;
+      slides[current].classList.remove("is-on");
+      current = index;
+      slides[current].classList.add("is-on");
+      if (tag) {
+        tag.style.opacity = "0";
+        window.setTimeout(function () {
+          tag.textContent = slides[current].alt;
+          tag.style.opacity = "1";
+        }, 260);
       }
     }
 
-    tabs.forEach(function (t) {
-      t.addEventListener("click", function () {
-        var i = Number(t.getAttribute("data-showcase"));
-        if (!isFinite(i)) return;
-        show(i);
-        if (!paused) schedule();
-      });
-    });
-
-    /* Desktop: the preview card leans toward the cursor. */
-    var card = host.querySelector(".showcase-card");
-    var tiltMq = window.matchMedia("(min-width: 1081px) and (hover: hover) and (pointer: fine)");
-    var lowPower = window.__LEAN__ === true || document.documentElement.classList.contains("is-lean");
-    if (card && tiltMq.matches && !reduce && !lowPower) {
-      host.addEventListener("pointermove", function (e) {
-        if (e.pointerType === "touch") return;
-        var r = card.getBoundingClientRect();
-        var nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
-        var ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
-        card.style.setProperty("--ry", (nx * 4.6).toFixed(2) + "deg");
-        card.style.setProperty("--rx", (-ny * 3.6).toFixed(2) + "deg");
-        host.classList.add("is-tilting");
-      });
-      host.addEventListener("pointerleave", function () {
-        host.classList.remove("is-tilting");
-        card.style.removeProperty("--ry");
-        card.style.removeProperty("--rx");
-      });
-    }
-
-    host.addEventListener("pointerenter", function (e) {
-      if (e.pointerType === "touch") return;
-      hold(true);
-    });
-    host.addEventListener("pointerleave", function (e) {
-      if (e.pointerType === "touch") return;
-      hold(false);
-    });
-    host.addEventListener("focusin", function () {
-      hold(true);
-    });
-    host.addEventListener("focusout", function (e) {
-      if (host.contains(e.relatedTarget)) return;
-      hold(false);
-    });
-    document.addEventListener("visibilitychange", function () {
-      if (document.hidden) {
-        if (timer) clearTimeout(timer);
-        timer = 0;
-        if (bar) bar.style.animationPlayState = "paused";
-      } else {
-        restartBar();
-        schedule();
-      }
-    });
-
-    if (urlEl) urlEl.textContent = labelOf(slides[idx]);
-    restartBar();
-    schedule();
+    window.setInterval(function () {
+      if (document.hidden) return;
+      show((current + 1) % slides.length);
+    }, 4200);
   }
 
   function sceneSetup() {
@@ -2045,18 +1959,7 @@
     var refVideoIds = (intro.videoIds || []).slice();
     var mode = introActive ? "reflections" : "side";
 
-    var audioSrc = s.audio || "";
-    var audioArmed = false;
-
-    /* The track is armed on the first press, so a page view never spends
-       2.2 MB on a song nobody asked to hear. */
-    function armAudio() {
-      if (audioArmed || !audioSrc) return;
-      audioArmed = true;
-      audio.preload = "auto";
-      audio.src = audioSrc;
-    }
-
+    if (s.audio) audio.src = s.audio;
     if ($("soundLabel")) $("soundLabel").textContent = s.label || "Sound";
     if ($("loaderCue") && intro.title) {
       $("loaderCue").textContent = intro.title + (intro.artist ? " · " + intro.artist : "");
@@ -2770,7 +2673,6 @@
       try {
         audio.currentTime = 0;
       } catch (err) {}
-      armAudio();
       var started = audio.play();
       if (started && started.catch) {
         started.catch(function () {
@@ -2795,7 +2697,6 @@
       if (refPhase === "paused") {
         audio.muted = true;
         if (audio.paused) {
-          armAudio();
           var started = audio.play();
           if (started && started.catch) started.catch(function () {});
         }
@@ -2959,7 +2860,6 @@
           return;
         }
         if (audio.paused) {
-          armAudio();
           var started = audio.play();
           if (started && started.catch) {
             started.catch(function () {
@@ -3012,7 +2912,6 @@
       introPrimed = true;
       var token = ++primeToken;
       audio.muted = true;
-      armAudio();
       var started = audio.play();
       if (started && started.catch) {
         started.catch(function () {
@@ -3047,7 +2946,6 @@
         try {
           audio.currentTime = 0;
         } catch (err) {}
-        armAudio();
         var started = audio.play();
         if (started && started.catch) started.catch(function () {});
       }
@@ -3365,15 +3263,634 @@
     });
   }
 
+  /* ---------- work deck: one project per screen, driven by native scroll ---------- */
+
+  function workDeckSetup() {
+    var section = $("work");
+    var track = $("workList");
+    if (!section || !track) return;
+    var stage = section.querySelector(".work-stage");
+    var viewport = section.querySelector(".work-viewport");
+    var slides = Array.prototype.slice.call(track.querySelectorAll(".work-slide"));
+    if (!stage || !viewport || slides.length < 2) return;
+
+    var mq = window.matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)");
+    var numEl = $("workDeckNum");
+    var totalEl = $("workDeckTotal");
+    var nameEl = $("workDeckName");
+    var srEl = $("workDeckSr");
+    var ticksEl = $("workDeckTicks");
+    var hudEl = $("workDeckUI");
+    var prevBtn = $("workDeckPrev");
+    var nextBtn = $("workDeckNext");
+    var slots = slides.map(function (s) {
+      return s.querySelector(".work-slot");
+    });
+    var titles = slides.map(function (s) {
+      var h = s.querySelector("h3");
+      return h ? h.textContent.replace(/\s+/g, " ").trim() : "Project";
+    });
+
+    /* Each case gets a twin capture: the still alone, parked at the stage
+       origin, folded onto the slot with a transform. The real card behind
+       it never moves, so a fold costs no layout. The twin is decorative:
+       its link is untabbable and the whole layer is out of the a11y tree. */
+    var cines = slides.map(function (s) {
+      var cover = s.querySelector(".work-cover");
+      var frame = cover ? cover.querySelector(".work-cover-frame") : null;
+      if (!frame || !cover.parentNode) return null;
+      var cine = document.createElement("div");
+      cine.className = "work-cine";
+      cine.setAttribute("aria-hidden", "true");
+      var twin = frame.cloneNode(true);
+      Array.prototype.forEach.call(twin.querySelectorAll("a"), function (a) {
+        a.setAttribute("tabindex", "-1");
+      });
+      /* An inner rig carries the mid-flight 3D swing and sheen, while the
+         outer layer keeps the exact translate/scale mapping to the slot. */
+      var rig = document.createElement("div");
+      rig.className = "work-cine-rig";
+      rig.appendChild(twin);
+      cine.appendChild(rig);
+      cover.parentNode.insertBefore(cine, cover);
+      return cine;
+    });
+    /* Natural size of each still, so the flying twin can reproduce an
+       object-fit cover crop exactly at every step of the fold. */
+    var nats = slides.map(function (s) {
+      var img = s.querySelector(".work-cover .work-cover-frame img");
+      if (!img) return { w: 1280, h: 800 };
+      return {
+        w: Number(img.getAttribute("width")) || 1280,
+        h: Number(img.getAttribute("height")) || 800
+      };
+    });
+    var geoms = slides.map(function () {
+      return null;
+    });
+
+    if (totalEl) totalEl.textContent = String(slides.length).padStart(2, "0");
+
+    /* The local timeline for every project, in scroll units:
+       0.00 - 0.03  the capture arrives full-bleed, clean
+       0.03 - 0.25  overlay title lifts letter by letter
+       0.25 - 0.57  the capture folds through 3D into the case slot
+       0.40 - 0.71  title, copy, stats, tags and case notes choreograph in
+       0.71 - 0.845 the opened case holds, fully readable, chips bobbing
+       0.845- 1.00 the case recedes in depth as the next cover sweeps in
+       The last project stops at 0.88, then the section releases. */
+    var SPAN = 1.6;
+    var P_LAST = 0.88;
+    var P_MIN_A = 0.25;
+    var P_MIN_B = 0.57;
+    var P_TXT_A = 0.4;
+    var P_TXT_B = 0.71;
+    var P_EXIT = 0.845;
+    var phaseEl = $("workDeckPhase");
+    var meterEl = $("workDeckMeter");
+    var lean = document.documentElement.classList.contains("is-lean");
+    var accs = slides.map(function (s) {
+      var m = /^#([0-9a-f]{6})$/i.exec(s.style.getPropertyValue("--acc").trim());
+      if (!m) return [242, 239, 232];
+      var n = parseInt(m[1], 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    });
+    var lastTint = "";
+    var lastPhase = "";
+
+    function mixAccent(a, b, t) {
+      return (
+        "rgb(" + Math.round(a[0] + (b[0] - a[0]) * t) +
+        "," + Math.round(a[1] + (b[1] - a[1]) * t) +
+        "," + Math.round(a[2] + (b[2] - a[2]) * t) + ")"
+      );
+    }
+
+    function seg(v, a, b) {
+      return Math.max(0, Math.min(1, (v - a) / (b - a)));
+    }
+
+    function ease(t) {
+      return t * t * (3 - 2 * t);
+    }
+
+    /* Footer number is a rolling drum: two digit strips, tens and ones. */
+    var stripHTML = "01234567890"
+      .split("")
+      .map(function (d) {
+        return "<i>" + d + "</i>";
+      })
+      .join("");
+    var odoTens = null;
+    var odoOnes = null;
+    if (numEl) {
+      numEl.innerHTML =
+        '<span class="odo" aria-hidden="true">' +
+        '<span class="odo-col"><span class="odo-strip" data-odo="tens">' + stripHTML + "</span></span>" +
+        '<span class="odo-col"><span class="odo-strip" data-odo="ones">' + stripHTML + "</span></span>" +
+        "</span>";
+      numEl.setAttribute("aria-hidden", "true");
+      odoTens = numEl.querySelector('[data-odo="tens"]');
+      odoOnes = numEl.querySelector('[data-odo="ones"]');
+    }
+
+    /* The active project name rolls vertically between slides. */
+    var nameRoll = null;
+    if (nameEl) {
+      nameEl.innerHTML =
+        '<span class="deck-name-roll" aria-hidden="true">' +
+        titles
+          .map(function (t) {
+            return '<span class="deck-roll-name">' + esc(t) + "</span>";
+          })
+          .join("") +
+        "</span>";
+      nameEl.setAttribute("aria-hidden", "true");
+      nameRoll = nameEl.querySelector(".deck-name-roll");
+    }
+
+    if (ticksEl) {
+      ticksEl.innerHTML = titles
+        .map(function (t, i) {
+          return (
+            '<button type="button" class="deck-tick" data-go="' + i + '" data-label="' +
+            esc(t) + '" aria-label="Go to ' + esc(t) + '"><i></i></button>'
+          );
+        })
+        .join("");
+    }
+    var ticks = ticksEl ? Array.prototype.slice.call(ticksEl.children) : [];
+
+    var on = false;
+    var current = -1;
+    var resizeRaf = 0;
+    var step = 0;
+    var width = 0;
+    var gMax = 0;
+    var topAbs = 0;
+    var target = 0;
+    var shown = 0;
+    var lead = -1;
+    var rafId = 0;
+
+    function docTop() {
+      return window.scrollY || window.pageYOffset || 0;
+    }
+
+    function sectionTop() {
+      return section.getBoundingClientRect().top + docTop();
+    }
+
+    function measure() {
+      if (!on) return;
+      var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+      step = Math.max(280, Math.round(vh * 0.82));
+      gMax = ((slides.length - 1) + P_LAST) * SPAN;
+      section.style.height = vh + Math.round(gMax * step) + "px";
+      width = viewport.clientWidth || document.documentElement.clientWidth || window.innerWidth;
+      /* Where each capture starts and parks, in the offset parent's
+         space (the grid that holds the case slot). The same numbers go
+         into a plain object for the twin capture, so the frame loop
+         never has to read layout. */
+      slides.forEach(function (s, i) {
+        var slot = slots[i];
+        var host = s.querySelector(".slide-grid") || s;
+        var sr = s.getBoundingClientRect();
+        var hr = host.getBoundingClientRect();
+        if (!slot) {
+          geoms[i] = null;
+          return;
+        }
+        var rr = slot.getBoundingClientRect();
+        s.style.setProperty("--fx", (sr.left - hr.left).toFixed(2) + "px");
+        s.style.setProperty("--fy", (sr.top - hr.top).toFixed(2) + "px");
+        s.style.setProperty("--fw", sr.width.toFixed(2) + "px");
+        s.style.setProperty("--fh", sr.height.toFixed(2) + "px");
+        s.style.setProperty("--tx", (rr.left - hr.left).toFixed(2) + "px");
+        s.style.setProperty("--ty", (rr.top - hr.top).toFixed(2) + "px");
+        s.style.setProperty("--tw", rr.width.toFixed(2) + "px");
+        s.style.setProperty("--th", rr.height.toFixed(2) + "px");
+        /* The twin is the capture frame only (no browser bar), so it
+           parks on the frame rect, not the whole card. Measure the frame
+           while the card itself is hidden so the rect is real. */
+        var frameEl = s.querySelector(".work-cover .work-cover-frame");
+        var fr = frameEl ? frameEl.getBoundingClientRect() : rr;
+        if (fr.width < 4 || fr.height < 4) fr = rr;
+        geoms[i] = {
+          fx: sr.left - hr.left,
+          fy: sr.top - hr.top,
+          fw: sr.width,
+          fh: sr.height,
+          tx: fr.left - hr.left,
+          ty: fr.top - hr.top,
+          tw: fr.width,
+          th: fr.height
+        };
+      });
+      topAbs = sectionTop();
+    }
+
+    function readX() {
+      var g = (docTop() - topAbs) / step;
+      if (g < 0) g = 0;
+      else if (g > gMax) g = gMax;
+      return g / SPAN;
+    }
+    function goTo(i) {
+      if (!on) return;
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      window.scrollTo({ top: topAbs + Math.round(i * SPAN * step), behavior: "smooth" });
+    }
+
+    function setActive(idx) {
+      if (idx === current) return;
+      current = idx;
+      slides.forEach(function (s, i) {
+        s.classList.toggle("is-active", i === idx);
+        s.inert = i !== idx;
+      });
+      if (srEl) {
+        srEl.textContent = "Project " + (idx + 1) + " of " + slides.length + ", " + titles[idx];
+      }
+      if (prevBtn) prevBtn.disabled = idx === 0;
+      if (nextBtn) nextBtn.disabled = idx === slides.length - 1;
+      ticks.forEach(function (b, i) {
+        b.classList.toggle("is-on", i === idx);
+        b.classList.toggle("is-past", i < idx);
+        if (i === idx) b.setAttribute("aria-current", "true");
+        else b.removeAttribute("aria-current");
+      });
+    }
+
+    /* One slide's whole visual state in a single write: progress, fold,
+       text, and the twin's transform. Callers pass raw progress and the
+       easing happens here exactly once. */
+    function writeState(i, p) {
+      var el = slides[i];
+      if (!el) return;
+      if (p < 0) p = 0;
+      else if (p > 1) p = 1;
+      if (i === slides.length - 1 && p > P_LAST) p = P_LAST;
+      var m = ease(seg(p, P_MIN_A, P_MIN_B));
+      var q = seg(p, P_TXT_A, P_TXT_B);
+      var sw = Math.sin(Math.PI * m);
+      el.style.setProperty("--p", p.toFixed(4));
+      el.style.setProperty("--m", m.toFixed(4));
+      el.style.setProperty("--q", q.toFixed(4));
+      el.style.setProperty("--sw", sw.toFixed(4));
+      el.classList.toggle("is-text", q > 0.004);
+      el.classList.toggle("is-parked", q > 0.995);
+      setSlideCounts(el, lean ? 1 : q);
+      var cine = cines[i];
+      var gm = geoms[i];
+      if (cine && gm && gm.fw && gm.fh) {
+        var nat = nats[i] || { w: 1280, h: 800 };
+        var dx = m * (gm.tx - gm.fx);
+        var dy = m * (gm.ty - gm.fy) - sw * 18;
+        var sx = 1 + m * (gm.tw / gm.fw - 1);
+        var sy = 1 + m * (gm.th / gm.fh - 1);
+        /* Reproduce object-fit: cover inside the shrinking box. The
+           cover scale is the larger ratio, so the crop re-frames exactly
+           like the parked card and the crossfade has nothing to hide. */
+        var k0 = Math.max(gm.fw / nat.w, gm.fh / nat.h);
+        var k = Math.max((gm.fw * sx) / nat.w, (gm.fh * sy) / nat.h);
+        cine.style.transform =
+          "translate3d(" + dx.toFixed(2) + "px," + dy.toFixed(2) + "px,0) scale(" +
+          sx.toFixed(5) + "," + sy.toFixed(5) + ")";
+        cine.style.setProperty("--ix", (k / (k0 * sx)).toFixed(5));
+        cine.style.setProperty("--iy", (k / (k0 * sy)).toFixed(5));
+      }
+    }
+
+    function render(x) {
+      if (!on) return;
+      var maxIndex = slides.length - 1;
+      var leadNow = Math.floor(x);
+      if (leadNow < 0) leadNow = 0;
+      else if (leadNow > maxIndex) leadNow = maxIndex;
+      var pl = x - leadNow;
+      if (pl < 0) pl = 0;
+      else if (pl > 1) pl = 1;
+      if (leadNow === maxIndex && pl > P_LAST) pl = P_LAST;
+      var exit = leadNow < maxIndex ? ease(seg(pl, P_EXIT, 1)) : 0;
+      var reels = leadNow + exit;
+      track.style.transform = "translate3d(" + (-reels * width).toFixed(2) + "px,0,0)";
+
+      /* Inside one fold only the lead moves. Everything behind it is
+         parked, everything ahead is still full-bleed, so those slides
+         are written once when the lead changes, not every frame. */
+      if (leadNow !== lead) {
+        for (var j = 0; j < slides.length; j += 1) {
+          slides[j].style.setProperty("--exit", "0");
+          slides[j].style.setProperty("--in", "1");
+        }
+        for (var i = 0; i < slides.length; i += 1) {
+          if (i < leadNow) writeState(i, 1);
+          else if (i > leadNow) writeState(i, 0);
+        }
+        lead = leadNow;
+      }
+      writeState(leadNow, pl);
+      slides[leadNow].style.setProperty("--exit", exit.toFixed(4));
+      if (leadNow < maxIndex) slides[leadNow + 1].style.setProperty("--in", exit.toFixed(4));
+
+      /* The HUD accent blends into the next project's colour while the
+         reel is already travelling, instead of snapping on arrival. */
+      var nextAcc = accs[leadNow + 1] || accs[leadNow];
+      var tint = mixAccent(accs[leadNow], nextAcc, exit);
+      if (tint !== lastTint) {
+        lastTint = tint;
+        section.style.setProperty("--dacc", tint);
+        if (hudEl) hudEl.style.setProperty("--dacc", tint);
+      }
+      if (phaseEl) {
+        var ph = pl < P_MIN_A ? "Capture" : pl < P_MIN_B ? "Folding" : pl < P_EXIT ? "Case open" : "Next project";
+        if (ph !== lastPhase) {
+          lastPhase = ph;
+          phaseEl.textContent = ph;
+        }
+      }
+      if (meterEl) meterEl.style.setProperty("--wm", (leadNow === maxIndex ? pl / P_LAST : pl).toFixed(4));
+
+      var v = Math.max(1, Math.min(slides.length, reels + 1));
+      if (odoTens) odoTens.style.setProperty("--odo", (Math.floor(v / 10) % 10).toFixed(3));
+      if (odoOnes) odoOnes.style.setProperty("--odo", (v % 10).toFixed(3));
+      if (nameRoll) nameRoll.style.setProperty("--f", reels.toFixed(4));
+
+      for (var t = 0; t < ticks.length; t += 1) {
+        var fill = t < leadNow ? 1 : t === leadNow ? Math.min(1, pl / (t === maxIndex ? P_LAST : 1)) : 0;
+        ticks[t].style.setProperty("--fill", fill.toFixed(3));
+      }
+
+      setActive(Math.round(reels));
+    }
+
+    /* The reel follows the scroll instead of mirroring it. A wheel notch
+       lands over a few frames, so the fold reads as motion, not a jump;
+       a real jump (tick, arrow, anchor) snaps rather than gliding across
+       every project in between. */
+    function follow() {
+      rafId = 0;
+      if (!on) return;
+      var d = target - shown;
+      if (Math.abs(d) > 2.5 || Math.abs(d) < 0.0004) shown = target;
+      else shown += d * 0.26;
+      render(shown);
+      if (shown !== target) rafId = requestAnimationFrame(follow);
+    }
+
+    function setMode(enable) {
+      if (enable === on) return;
+      on = enable;
+      section.classList.toggle("is-work-deck", on);
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      if (pRaf) cancelAnimationFrame(pRaf);
+      pRaf = 0;
+      pTx = pTy = pX = pY = 0;
+      if (on) {
+        measure();
+        lead = -1;
+        target = readX();
+        shown = target;
+        render(shown);
+      } else {
+        section.style.height = "";
+        track.style.transform = "";
+        section.style.removeProperty("--dacc");
+        section.style.removeProperty("--px");
+        section.style.removeProperty("--py");
+        if (hudEl) hudEl.style.removeProperty("--dacc");
+        if (meterEl) meterEl.style.removeProperty("--wm");
+        lastTint = "";
+        lastPhase = "";
+        slides.forEach(function (s) {
+          s.style.removeProperty("--p");
+          s.style.removeProperty("--m");
+          s.style.removeProperty("--q");
+          s.style.removeProperty("--sw");
+          s.style.removeProperty("--exit");
+          s.style.removeProperty("--in");
+          s.style.removeProperty("--fx");
+          s.style.removeProperty("--fy");
+          s.style.removeProperty("--fw");
+          s.style.removeProperty("--fh");
+          s.style.removeProperty("--tx");
+          s.style.removeProperty("--ty");
+          s.style.removeProperty("--tw");
+          s.style.removeProperty("--th");
+          s.classList.remove("is-active", "is-text", "is-parked");
+          s.inert = false;
+          setSlideCounts(s, 1);
+        });
+        cines.forEach(function (c) {
+          if (c) {
+            c.style.transform = "";
+            c.style.removeProperty("--ix");
+            c.style.removeProperty("--iy");
+          }
+        });
+        ticks.forEach(function (b) {
+          b.style.removeProperty("--fill");
+          b.classList.remove("is-on", "is-past");
+          b.removeAttribute("aria-current");
+        });
+        if (srEl) srEl.textContent = "";
+        current = -1;
+        lead = -1;
+      }
+    }
+
+    /* Pointer parallax: a small per-frame lerp writes two custom
+       properties on the section; the active slide's plates, orbit chips,
+       ambient orbs and capture tilt against each other in CSS. */
+    var pRaf = 0;
+    var pTx = 0;
+    var pTy = 0;
+    var pX = 0;
+    var pY = 0;
+
+    function writeTilt() {
+      pRaf = 0;
+      if (!on) return;
+      pX += (pTx - pX) * 0.2;
+      pY += (pTy - pY) * 0.2;
+      if (Math.abs(pTx - pX) < 0.002) pX = pTx;
+      if (Math.abs(pTy - pY) < 0.002) pY = pTy;
+      section.style.setProperty("--px", pX.toFixed(4));
+      section.style.setProperty("--py", pY.toFixed(4));
+      if (pX !== pTx || pY !== pTy) pRaf = requestAnimationFrame(writeTilt);
+    }
+
+    section.addEventListener("pointermove", function (e) {
+      if (!on || lean || e.pointerType === "touch") return;
+      var r = stage.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      pTx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+      pTy = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+      if (!pRaf) pRaf = requestAnimationFrame(writeTilt);
+    });
+    section.addEventListener("pointerleave", function () {
+      if (!on) return;
+      pTx = 0;
+      pTy = 0;
+      if (!pRaf) pRaf = requestAnimationFrame(writeTilt);
+    });
+
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (!on) return;
+        target = readX();
+        if (!rafId) rafId = requestAnimationFrame(follow);
+      },
+      { passive: true }
+    );
+
+    function onResize() {
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(function () {
+        resizeRaf = 0;
+        if (mq.matches !== on) setMode(mq.matches);
+        else if (on) {
+          measure();
+          lead = -1;
+          target = readX();
+          shown = target;
+          render(shown);
+        }
+      });
+    }
+    window.addEventListener("resize", onResize);
+    if (mq.addEventListener) mq.addEventListener("change", onResize);
+    else if (mq.addListener) mq.addListener(onResize);
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", function () {
+        goTo(current - 1);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function () {
+        goTo(current + 1);
+      });
+    }
+    if (ticksEl) {
+      ticksEl.addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest(".deck-tick") : null;
+        if (!b) return;
+        goTo(Number(b.getAttribute("data-go")) || 0);
+      });
+    }
+    document.addEventListener("keydown", function (e) {
+      if (!on) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var t = e.target;
+      if (t && t.closest && t.closest("input, textarea, select, [contenteditable], .sound, .globe-wrap")) return;
+      var r = stage.getBoundingClientRect();
+      if (r.top > 1 || r.bottom < window.innerHeight - 1) return;
+      e.preventDefault();
+      goTo(current + (e.key === "ArrowRight" ? 1 : -1));
+    });
+
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(function () {
+        if (!on) return;
+        measure();
+        lead = -1;
+        target = readX();
+        shown = target;
+        render(shown);
+      });
+    }
+
+    setMode(mq.matches);
+  }
+
+  /* ---------- work stack: scroll-driven motion for phones and tablets ---------- */
+
+  function workStackSetup() {
+    var section = $("work");
+    var track = $("workList");
+    if (!section || !track) return;
+    var slides = Array.prototype.slice.call(track.querySelectorAll(".work-slide"));
+    if (!slides.length) return;
+    var mq = window.matchMedia("(max-width: 1023px) and (prefers-reduced-motion: no-preference)");
+    var on = false;
+    var raf = 0;
+
+    function reset() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      slides.forEach(function (s) {
+        s.style.removeProperty("--v");
+        setSlideCounts(s, 1);
+      });
+      section.classList.remove("is-work-motion");
+    }
+
+    /* Each slide gets one 0..1 value tied to where it sits in the
+       viewport. Everything inside reads that single variable, so a
+       finger drag and a fling produce the same continuous motion. */
+    function draw() {
+      raf = 0;
+      if (!on) return;
+      var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+      var sr = section.getBoundingClientRect();
+      if (sr.bottom < -vh * 0.4 || sr.top > vh * 1.4) return;
+      for (var i = 0; i < slides.length; i += 1) {
+        var s = slides[i];
+        var r = s.getBoundingClientRect();
+        var start = vh * 0.94;
+        /* Reveals finish by the time the slide's first screen settles.
+           Tall slides shouldn't stretch the reveal across several screenfuls. */
+        var dist = Math.max(1, Math.min(r.height * 0.58 + vh * 0.16, vh * 1.05));
+        var v = (start - r.top) / dist;
+        if (v < 0) v = 0;
+        else if (v > 1) v = 1;
+        s.style.setProperty("--v", v.toFixed(4));
+        setSlideCounts(s, Math.max(0, Math.min(1, (v - 0.1) / 0.78)));
+      }
+    }
+
+    function queue() {
+      if (!on || raf) return;
+      raf = requestAnimationFrame(draw);
+    }
+
+    function setOn(enable) {
+      if (enable === on) return;
+      on = enable;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      if (on) {
+        section.classList.add("is-work-motion");
+        draw();
+      } else {
+        reset();
+      }
+    }
+
+    function onChange() {
+      setOn(mq.matches && !document.documentElement.classList.contains("is-lean"));
+    }
+
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", function () {
+      onChange();
+      queue();
+    });
+    if (mq.addEventListener) mq.addEventListener("change", onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+    onChange();
+  }
+
   /* ---------- start ---------- */
 
   renderText();
-
-  /* Landing states first: if any later setup trips, the page still
-     shows its copy and cards instead of waiting behind a hidden class. */
-  sceneSetup();
-  revealSetup();
-  workMotionSetup();
+  workDeckSetup();
+  workStackSetup();
 
   /* The sections are drawn after the browser handles the #anchor, so
      an incoming link can land on the wrong spot. Fix it once here. */
@@ -3392,7 +3909,9 @@
   scrollSetup();
   receiptsSetup();
   ledgerSetup();
-  showcaseSetup();
+  reelSetup();
+  sceneSetup();
+  revealSetup();
   pointerSetup();
   copySetup();
   pagesSetup();

@@ -62,16 +62,13 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="preload" href="images/tracezero.jpg" as="image" fetchpriority="high" />
-    <link rel="stylesheet" href="styles.css?v=2026-12-18c" />
+    <link rel="stylesheet" href="styles.css?v=2026-12-18e" />
 
     <script>
-      /* Paint immediately: no opening screen, no scroll lock. This only
-         flags JS and measures the device once so the canvas layers can
-         choose a lighter pass. */
+      /* The loader is opt-in: no JS means no overlay, ever. */
       (function () {
         var root = document.documentElement;
-        root.classList.add("js", "no-loader");
+        root.classList.add("js");
 
         /* Low-end devices get a lighter pass: fewer canvas paints, no
            heavy blur or blend layers. One check, shared by every script. */
@@ -88,11 +85,70 @@
           root.classList.add("is-lean");
         }
         window.__LEAN__ = lean;
+
+        var seen = false;
+        try {
+          seen = sessionStorage.getItem("intro-seen") === "1";
+        } catch (err) {}
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || seen) {
+          root.classList.add("no-loader");
+          var l = document.getElementById("loader");
+          if (l && l.parentNode) l.parentNode.removeChild(l);
+          return;
+        }
+        root.classList.add("is-loading");
+        /* If the loader script never starts, never leave the page locked.
+           Once it starts, the screen waits for the hold. */
+        setTimeout(function () {
+          if (window.__loaderReady) return;
+          root.classList.remove("is-loading");
+          var el = document.getElementById("loader");
+          if (el) el.remove();
+        }, 5000);
       })();
     </script>
   </head>
 
   <body>
+    <div class="loader" id="loader" aria-hidden="true">
+      <div class="loader-top">
+        <span>Sugat Bhattarai</span>
+        <span>Nepal · 28.39°N</span>
+      </div>
+      <div class="loader-stage">
+        <div class="loader-ring">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="ring-track" cx="100" cy="100" r="92" />
+            <circle class="ring-arc" id="loaderArc" cx="100" cy="100" r="92" pathLength="100" />
+            <circle class="ring-charge" id="loaderCharge" cx="100" cy="100" r="80" pathLength="100" />
+          </svg>
+          <span class="loader-seed" id="loaderSeed" aria-hidden="true"></span>
+          <span class="loader-dust" aria-hidden="true">
+            <i style="--a: 0deg; --t: 0s"></i><i style="--a: 36deg; --t: -0.2s"></i>
+            <i style="--a: 72deg; --t: -0.5s"></i><i style="--a: 108deg; --t: -0.1s"></i>
+            <i style="--a: 144deg; --t: -0.7s"></i><i style="--a: 180deg; --t: -0.3s"></i>
+            <i style="--a: 216deg; --t: -0.9s"></i><i style="--a: 252deg; --t: -0.4s"></i>
+            <i style="--a: 288deg; --t: -0.8s"></i><i style="--a: 324deg; --t: -0.6s"></i>
+          </span>
+          <span class="ring-orbit" aria-hidden="true"><i></i></span>
+          <span class="ring-orbit ring-orbit-b" aria-hidden="true"><i></i></span>
+          <p class="loader-count"><span id="loaderNum">00</span><i>%</i></p>
+        </div>
+        <p class="loader-word" id="loaderWord">HTML</p>
+        <p class="loader-cue" id="loaderCue" aria-hidden="true">Reflections · The Neighbourhood</p>
+      </div>
+
+      <div class="loader-top loader-foot">
+        <span>No framework · sound on</span>
+        <span class="loader-skip">hold left click or Space to open</span>
+      </div>
+      <div class="loader-burst-ui" aria-hidden="true">
+        <span class="lbu-flash"></span>
+        <span class="lbu-ring"></span>
+        <span class="lbu-ring lbu-ring-b"></span>
+      </div>
+    </div>
+
     <a class="skip" href="#main">Skip to content</a>
 
     <noscript>
@@ -226,103 +282,62 @@
     <main id="main" tabindex="-1">
       <!-- 00 · hero -->
       <section class="hero" id="top">
-        <div class="shell hero-grid">
-          <div class="hero-copy">
-            <p class="hero-kicker">
-              <span class="hero-status"><i class="hero-dot" aria-hidden="true"></i><span id="heroStatus">Open to small work</span></span>
-              <span class="hero-kicker-sep" aria-hidden="true"></span>
-              <span class="hero-time"><span id="heroTimeClock">--:--:--</span> NPT</span>
+        <figure class="hero-art" aria-hidden="true">
+          <div class="hero-reel" id="heroReel">
+            <img class="is-on" src="images/weather.jpg" alt="Skyline Nepal" width="1280" height="800" fetchpriority="high" decoding="async" />
+            <img src="images/monsoon.jpg" alt="Monsoon Ledger" width="1280" height="800" loading="lazy" decoding="async" />
+            <img src="images/air.jpg" alt="Air Kathmandu" width="1280" height="800" loading="lazy" decoding="async" />
+            <img src="images/sunline.jpg" alt="Sunline" width="1280" height="800" loading="lazy" decoding="async" />
+            <img src="images/game-stats.jpg" alt="Round log" width="1280" height="800" loading="lazy" decoding="async" />
+            <img src="images/portfolio.jpg" alt="This site" width="1280" height="800" loading="lazy" decoding="async" />
+          </div>
+          <figcaption class="hero-art-tag"><i aria-hidden="true"></i><span id="heroReelTag">Skyline Nepal</span></figcaption>
+        </figure>
+        <div class="shell hero-shell">
+          <div class="hero-top">
+            <p class="tag">
+              <span class="pulse" aria-hidden="true"></span>
+              <span id="heroStatus">Open to small work</span>
             </p>
-
-            <h1 class="hero-name">
-              <span class="line"><span class="line-in">Sugat</span></span>
-              <span class="line"><em class="line-in">Bhattarai<i class="hero-name-dot" aria-hidden="true">.</i></em></span>
-            </h1>
-
-            <p class="hero-lede" id="heroLede">
-              I build small, fast websites by hand. No framework, no build step, no bloat.
-            </p>
-
-            <div class="hero-cta">
-              <a class="btn btn-solid btn-hero" href="#work">See the work <span aria-hidden="true">→</span></a>
-              <a class="btn btn-hero" href="#hire">Hire me</a>
-              <button class="btn btn-ghost btn-hero-light" type="button" id="pitchCopyHero" data-copy-target="heroCopyStatus">
-                <span>Copy my pitch</span>
-              </button>
-            </div>
-            <p class="copy-status hero-status-line" id="heroCopyStatus" role="status" aria-live="polite"></p>
-
-            <div class="hero-links" id="heroLinks"></div>
-
-            <p class="hero-meta">
-              <span><b>16</b> years old</span>
-              <span><b>Nepal</b> · 28.39°N 84.12°E</span>
-              <span><b>0</b> frameworks</span>
+            <p class="tag tag-right">
+              <span id="heroTimeClock">--:--:--</span>
+              <span class="tag-sep">·</span>
+              <span>Kathmandu</span>
             </p>
           </div>
 
-          <aside class="hero-showcase" id="heroShowcase" aria-label="Selected work preview">
-            <span class="showcase-glow" aria-hidden="true"></span>
-            <div class="showcase-card">
-              <div class="showcase-bar">
-                <span class="showcase-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="showcase-url" id="showcaseUrl">parrot-tries.github.io/tracezero</span>
-                <span class="showcase-live"><i aria-hidden="true"></i>Live</span>
-              </div>
-              <div class="showcase-stage">
-                <a class="showcase-slide is-on" data-showcase="0" href="https://parrot-tries.github.io/tracezero/" target="_blank" rel="noopener" aria-label="Open Trace Zero in a new tab">
-                  <img src="images/tracezero.jpg" alt="Trace Zero dashboard showing browser verification runs" width="1280" height="800" fetchpriority="high" decoding="async" />
-                  <span class="showcase-shade" aria-hidden="true"></span>
-                  <span class="showcase-meta">
-                    <span class="showcase-idx">01</span>
-                    <span class="showcase-info"><strong>Trace Zero</strong><em>Browser verification platform</em></span>
-                    <span class="showcase-go">Open <i aria-hidden="true">↗</i></span>
-                  </span>
-                </a>
-                <a class="showcase-slide" data-showcase="1" href="https://parrot-tries.github.io/signal-internet-discovery/" target="_blank" rel="noopener" aria-label="Open Signal in a new tab" tabindex="-1" aria-hidden="true">
-                  <img src="images/signal.jpg" alt="Signal curated archive home page" width="1280" height="800" loading="lazy" decoding="async" />
-                  <span class="showcase-shade" aria-hidden="true"></span>
-                  <span class="showcase-meta">
-                    <span class="showcase-idx">02</span>
-                    <span class="showcase-info"><strong>Signal</strong><em>Curated web archive</em></span>
-                    <span class="showcase-go">Open <i aria-hidden="true">↗</i></span>
-                  </span>
-                </a>
-                <a class="showcase-slide" data-showcase="2" href="https://github.com/Parrot-tries/ghostcheck" target="_blank" rel="noopener" aria-label="Open Ghostcheck on GitHub in a new tab" tabindex="-1" aria-hidden="true">
-                  <img src="images/ghostcheck.jpg" alt="Ghostcheck repository scan report" width="1280" height="800" loading="lazy" decoding="async" />
-                  <span class="showcase-shade" aria-hidden="true"></span>
-                  <span class="showcase-meta">
-                    <span class="showcase-idx">03</span>
-                    <span class="showcase-info"><strong>Ghostcheck</strong><em>Repository intelligence tool</em></span>
-                    <span class="showcase-go">Open <i aria-hidden="true">↗</i></span>
-                  </span>
-                </a>
-              </div>
-              <div class="showcase-foot">
-                <div class="showcase-tabs" role="group" aria-label="Featured projects">
-                  <button type="button" class="showcase-tab is-on" data-showcase="0" aria-pressed="true"><b>01</b><span>Trace Zero</span></button>
-                  <button type="button" class="showcase-tab" data-showcase="1" aria-pressed="false"><b>02</b><span>Signal</span></button>
-                  <button type="button" class="showcase-tab" data-showcase="2" aria-pressed="false"><b>03</b><span>Ghostcheck</span></button>
-                </div>
-                <p class="showcase-count"><b id="showcaseNum">01</b><span>/ 03</span></p>
-              </div>
-              <div class="showcase-progress" aria-hidden="true"><i id="showcaseBar"></i></div>
-            </div>
-            <div class="showcase-chip" aria-hidden="true">
-              <b>10</b>
-              <span>projects shipped<br />zero frameworks</span>
-            </div>
-          </aside>
-        </div>
+          <h1 class="hero-name">
+            <span class="line"><span class="line-in">Sugat</span></span>
+            <span class="line"><em class="line-in">Bhattarai</em></span>
+          </h1>
 
-        <div class="shell hero-foot">
-          <a class="hero-scroll" href="#about">
+          <div class="hero-foot">
+            <p class="hero-lede" id="heroLede">
+              I build websites that load fast, work on a phone, and carry no framework.
+            </p>
+            <div class="hero-meta">
+              <p><span class="k">16</span> years old</p>
+              <p><span class="k">Nepal</span> · 28.39°N 84.12°E</p>
+            </div>
+          </div>
+
+          <p class="hero-note" id="heroNote"></p>
+
+          <div class="hero-cta">
+            <a class="btn btn-solid btn-hero" href="#hire">Hire me <span aria-hidden="true">→</span></a>
+            <a class="btn btn-hero" href="#work">See the work</a>
+            <button class="btn btn-ghost btn-hero-light" type="button" id="pitchCopyHero" data-copy-target="heroCopyStatus">
+              <span>Copy my pitch</span>
+            </button>
+          </div>
+          <p class="copy-status hero-status" id="heroCopyStatus" role="status" aria-live="polite"></p>
+
+          <div class="hero-links" id="heroLinks"></div>
+
+          <a class="scroll-cue" href="#about">
             <span class="scroll-line" aria-hidden="true"></span>
-            <span>Scroll to explore</span>
+            <span>Scroll</span>
           </a>
-          <p class="hero-sign">
-            <span>Kathmandu, Nepal</span><i>·</i><span>28.39°N 84.12°E</span><i>·</i><span>UTC+5:45</span>
-          </p>
         </div>
       </section>
 
@@ -361,7 +376,7 @@
       <!-- 01 · about -->
       <section class="section" id="about">
         <div class="shell">
-          <div class="section-head reveal">
+          <div class="section-head">
             <p class="section-num">01 <span>/ About</span></p>
             <h2 class="section-title">A short<br /><em>story</em></h2>
           </div>
@@ -383,7 +398,7 @@
       <!-- 02 · now -->
       <section class="section" id="now">
         <div class="shell">
-          <div class="section-head reveal">
+          <div class="section-head">
             <p class="section-num">02 <span>/ Now</span></p>
             <h2 class="section-title">Live,<br /><em>right now</em></h2>
           </div>
@@ -404,42 +419,60 @@
 
       <!-- 03 · work -->
       <section class="section work-section" id="work">
-        <div class="shell">
-          <div class="section-head work-head reveal">
-            <div class="work-head-title">
+        <div class="work-stage">
+          <div class="shell work-head-wrap">
+            <div class="section-head">
               <p class="section-num">03 <span>/ Work</span></p>
-              <h2 class="section-title">Selected<br /><em>work</em></h2>
+              <h2 class="section-title">Things I<br /><em>made</em></h2>
+              <p class="section-lede" id="workIntro"></p>
             </div>
-            <p class="section-lede" id="workIntro"></p>
           </div>
-
-          <div class="work-bento" id="workList">
-            <noscript>
-              <article class="work-card">
-                <div class="work-body">
-                  <h3 class="work-title">Trace Zero</h3>
-                  <p class="work-kind">Browser verification · Design and code</p>
-                  <p class="work-lede">An evidence-first browser verification platform: journey JSON in, real Chromium runs out, with screenshots, console logs, pixel diffs and printable reports.</p>
-                  <p><a class="work-link" href="https://parrot-tries.github.io/tracezero/">Open</a></p>
-                </div>
-              </article>
-              <article class="work-card">
-                <div class="work-body">
-                  <h3 class="work-title">Skyline Nepal</h3>
-                  <p class="work-kind">Live weather · Design and code</p>
-                  <p class="work-lede">Live weather for four places in Nepal, with a seven day forecast and a trek planner.</p>
-                  <p><a class="work-link" href="demos/weather.html">Open</a></p>
-                </div>
-              </article>
-              <article class="work-card">
-                <div class="work-body">
-                  <h3 class="work-title">Round log</h3>
-                  <p class="work-kind">Data page · Design and code</p>
-                  <p class="work-lede">A sample season of game rounds, with a CSS chart, filters and a table.</p>
-                  <p><a class="work-link" href="demos/game-stats.html">Open</a></p>
-                </div>
-              </article>
-            </noscript>
+          <div class="work-viewport">
+            <div class="work-list" id="workList">
+              <noscript>
+                <article class="work-row work-case">
+                  <p class="work-index">01</p>
+                  <div class="work-main">
+                    <h3>Trace Zero</h3>
+                    <p class="work-kind">Browser verification · Design and code</p>
+                    <p class="work-lede">An evidence-first browser verification platform: journey JSON in, real Chromium runs out, with screenshots, console logs, pixel diffs and printable reports.</p>
+                    <p><a class="work-link" href="https://parrot-tries.github.io/tracezero/">Open</a></p>
+                  </div>
+                </article>
+                <article class="work-row work-case">
+                  <p class="work-index">02</p>
+                  <div class="work-main">
+                    <h3>Skyline Nepal</h3>
+                    <p class="work-kind">Live weather · Design and code</p>
+                    <p class="work-lede">Live weather for four places in Nepal, with a seven day forecast and a trek planner.</p>
+                    <p><a class="work-link" href="demos/weather.html">Open</a></p>
+                  </div>
+                </article>
+                <article class="work-row work-case">
+                  <p class="work-index">03</p>
+                  <div class="work-main">
+                    <h3>Round log</h3>
+                    <p class="work-kind">Data page · Design and code</p>
+                    <p class="work-lede">A sample season of game rounds, with a CSS chart, filters and a table.</p>
+                    <p><a class="work-link" href="demos/game-stats.html">Open</a></p>
+                  </div>
+                </article>
+              </noscript>
+            </div>
+          </div>
+          <div class="work-deck-meter" id="workDeckMeter" aria-hidden="true">
+            <span class="deck-phase" id="workDeckPhase">Capture</span>
+            <i class="deck-meter-track"><b></b></i>
+          </div>
+          <div class="work-deck-ui shell" id="workDeckUI">
+            <p class="deck-count"><b id="workDeckNum">01</b><span>/ <span id="workDeckTotal">10</span></span></p>
+            <p class="deck-now" id="workDeckName"></p>
+            <span class="deck-sr" id="workDeckSr" role="status" aria-live="polite"></span>
+            <div class="deck-ticks" id="workDeckTicks" role="group" aria-label="Jump to a project"></div>
+            <div class="deck-arrows">
+              <button type="button" class="deck-arrow" id="workDeckPrev" aria-label="Previous project">←</button>
+              <button type="button" class="deck-arrow" id="workDeckNext" aria-label="Next project">→</button>
+            </div>
           </div>
         </div>
       </section>
@@ -469,7 +502,7 @@
       <!-- 04 · stack -->
       <section class="section" id="stack">
         <div class="shell">
-          <div class="section-head reveal">
+          <div class="section-head">
             <p class="section-num">04 <span>/ Stack</span></p>
             <h2 class="section-title">Tools,<br /><em>honestly</em></h2>
             <p class="section-lede" id="stackIntro"></p>
@@ -497,7 +530,7 @@
       <!-- 05 · map -->
       <section class="section section-map" id="map">
         <div class="shell">
-          <div class="section-head reveal">
+          <div class="section-head">
             <p class="section-num">05 <span>/ Map</span></p>
             <h2 class="section-title">Where<br /><em>I am</em></h2>
             <p class="section-lede">Drag the earth. Then let it fall to my street.</p>
@@ -552,7 +585,7 @@
       <!-- 06 · guestbook -->
       <section class="section" id="guestbook">
         <div class="shell">
-          <div class="section-head reveal">
+          <div class="section-head">
             <p class="section-num">06 <span>/ Guestbook</span></p>
             <h2 class="section-title">Sign the<br /><em>wall</em></h2>
             <p class="section-lede" id="guestbookIntro"></p>
@@ -593,7 +626,7 @@
       <!-- 07 · contact -->
       <section class="section section-contact" id="contact">
         <div class="shell">
-          <div class="section-head reveal">
+          <div class="section-head">
             <p class="section-num">07 <span>/ Contact</span></p>
             <h2 class="section-title">Say<br /><em>hello</em></h2>
           </div>
@@ -664,13 +697,14 @@
 
     <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-dot"></span></div>
 
-    <script defer src="viewport.js?v=2026-12-18d"></script>
-    <script defer src="config.js?v=2026-12-18b"></script>
-    <script defer src="stars.js?v=2026-12-18b"></script>
-    <script defer src="globe.js?v=2026-12-18c"></script>
-    <script defer src="guestbook.js?v=2026-12-18c"></script>
-    <script defer src="app.js?v=2026-12-18d"></script>
-    <script defer src="grain.js?v=2026-12-18c"></script>
-    <script defer src="deck.js?v=2026-12-18b"></script>
+    <script src="loader.js?v=2026-12-18e"></script>
+    <script src="viewport.js?v=2026-12-18d"></script>
+    <script src="config.js?v=2026-12-17d"></script>
+    <script src="stars.js?v=2026-12-18e"></script>
+    <script src="globe.js?v=2026-12-18c"></script>
+    <script src="guestbook.js?v=2026-12-18c"></script>
+    <script src="app.js?v=2026-12-18e"></script>
+    <script src="grain.js?v=2026-12-18c"></script>
+    <script src="deck.js?v=2026-12-16d"></script>
   </body>
 </html>
