@@ -4139,6 +4139,7 @@ textarea {
   line-height: 1.65;
   color: #ddd7cc;
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .note.is-pending {
