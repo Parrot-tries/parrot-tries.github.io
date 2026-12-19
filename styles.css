@@ -2850,7 +2850,8 @@ textarea {
   position: relative;
   justify-self: center;
   width: min(100%, 430px);
-  aspect-ratio: 1 / 0.94;
+  aspect-ratio: 1 / 1.12;
+  container-type: inline-size;
   perspective: 1500px;
   perspective-origin: 50% 42%;
   z-index: 1;
@@ -2867,9 +2868,15 @@ textarea {
   background: radial-gradient(closest-side, rgba(242, 239, 232, 0.14), transparent 78%);
 }
 
+/* Ten plates share a tight base stack; whichever is active rises to one
+   fixed top slot above the rest, so every tool gets the same lift and
+   stays inside the rig instead of being buried or clipped. Z distances
+   are sized to the rig width so the geometry holds at every column. */
 .stack-tower {
+  --stack-step: 3.45cqw;
+  --stack-lift: 14.9cqw;
   position: absolute;
-  inset: 15% 9% 21%;
+  inset: 36.5% 12% 15%;
   transform-style: preserve-3d;
   transform: rotateX(58deg) rotateZ(-38deg);
 }
@@ -2878,7 +2885,7 @@ textarea {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform: translateZ(calc(var(--i, 0) * 28px));
+  transform: translateZ(calc(var(--i, 0) * var(--stack-step)));
   transition: transform 0.75s var(--ease);
 }
 
@@ -2919,7 +2926,7 @@ textarea {
 }
 
 .stack-plate.is-on {
-  transform: translateZ(calc(var(--i, 0) * 28px + 86px));
+  transform: translateZ(calc((var(--stack-n, 10) - 1) * var(--stack-step) + var(--stack-lift)));
 }
 
 .stack-plate.is-on .stack-plate-face {

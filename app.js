@@ -383,6 +383,7 @@
       /* One glass plate per tool, stacked on the Z axis. The tower is
          decorative: every name and role is also a real button below. */
       if (tower) {
+        tower.style.setProperty("--stack-n", String(tools.length));
         tower.innerHTML = tools
           .map(function (t, i) {
             return (
