@@ -62,7 +62,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=2026-12-18g" />
+    <link rel="stylesheet" href="styles.css?v=2026-12-19a" />
 
     <script>
       /* The loader is opt-in: no JS means no overlay, ever. */
@@ -426,59 +426,157 @@
             <p class="section-lede" id="workIntro"></p>
           </div>
         </div>
-        <nav class="work-index" id="workIndex" aria-label="Work chapters">
-          <div class="shell">
-            <div class="work-index-track" id="workIndexTrack"></div>
+
+        <div class="shell wk-deck" id="workDeck">
+          <div class="wk-topbar">
+            <p class="wk-label">
+              <span class="wk-label-dot" aria-hidden="true"></span>
+              <span>Work deck</span>
+              <i aria-hidden="true">/</i>
+              <b id="wkDeckMeta">11 slides</b>
+            </p>
+            <div class="wk-tools" role="toolbar" aria-label="Deck tools">
+              <button class="wk-tool" id="wkNotesBtn" type="button" aria-pressed="false" title="Show speaker notes (N)">
+                Notes <kbd>N</kbd>
+              </button>
+              <button class="wk-tool" id="wkSortBtn" type="button" aria-haspopup="dialog" aria-expanded="false" title="See every slide">
+                All slides
+              </button>
+              <button class="wk-tool wk-tool-solid" id="wkPresentBtn" type="button" aria-pressed="false" title="Present fullscreen">
+                Present
+              </button>
+            </div>
           </div>
-          <div class="work-index-bar" aria-hidden="true"><b id="workIndexBar"></b></div>
-        </nav>
-        <div class="work-chapters" id="workList">
-          <noscript>
-            <article class="work-chapter layout-cinema">
-              <div class="shell wc-shell">
-                <header class="wc-head">
-                  <p class="wc-meta"><span class="wc-num">01</span><span class="wc-of">/ 10</span><i class="wc-meta-line"></i><span class="wc-kind">Browser verification</span><span class="wc-year">2026</span></p>
-                  <h3 class="wc-title">Trace Zero</h3>
-                  <p class="wc-outcome">60 tests · 15 actions · 5 + 2 journeys · 2 / 2 workflows</p>
-                </header>
-                <div class="wc-body">
-                  <div class="wc-copy">
-                    <p class="wc-lede">An evidence-first browser verification platform: journey JSON in, real Chromium runs out, with screenshots, console logs, pixel diffs and printable reports.</p>
-                    <div class="wc-actions"><a class="wc-btn wc-btn-solid" href="https://parrot-tries.github.io/tracezero/">Open project</a></div>
-                  </div>
-                </div>
+
+          <div class="wk-frame" id="wkFrame">
+            <div class="wk-stage" id="wkStage" role="region" aria-roledescription="carousel" aria-label="Work slides" tabindex="-1">
+              <div class="wk-viewport" id="wkViewport">
+                <div class="wk-track" id="wkTrack"></div>
               </div>
-            </article>
-            <article class="work-chapter layout-split">
-              <div class="shell wc-shell">
-                <header class="wc-head">
-                  <p class="wc-meta"><span class="wc-num">02</span><span class="wc-of">/ 10</span><i class="wc-meta-line"></i><span class="wc-kind">Curated archive</span><span class="wc-year">2026</span></p>
-                  <h3 class="wc-title">Signal</h3>
-                </header>
-                <div class="wc-body">
-                  <div class="wc-copy">
-                    <p class="wc-lede">A curated archive for the corners of the internet that never make a feed. Twenty-four real sites, sorted by territory and by how lost they are.</p>
-                    <div class="wc-actions"><a class="wc-btn wc-btn-solid" href="https://parrot-tries.github.io/signal-internet-discovery/">Open project</a></div>
+              <div class="wk-sr" id="wkLive" role="status" aria-live="polite"></div>
+            </div>
+
+            <aside class="wk-sheet wk-notes" id="wkNotes" hidden>
+              <div class="wk-sheet-panel" id="wkNotesPanel" role="dialog" aria-modal="true" aria-labelledby="wkNotesTitle" tabindex="-1">
+                <header class="wk-sheet-head">
+                  <div class="wk-sheet-titles">
+                    <p class="wk-sheet-k">Speaker notes <b id="wkNotesPos">01 / 11</b></p>
+                    <h3 class="wk-sheet-title" id="wkNotesTitle">Cover</h3>
                   </div>
-                </div>
-              </div>
-            </article>
-            <article class="work-chapter layout-flip">
-              <div class="shell wc-shell">
-                <header class="wc-head">
-                  <p class="wc-meta"><span class="wc-num">03</span><span class="wc-of">/ 10</span><i class="wc-meta-line"></i><span class="wc-kind">Developer tool</span><span class="wc-year">2026</span></p>
-                  <h3 class="wc-title">Ghostcheck</h3>
-                </header>
-                <div class="wc-body">
-                  <div class="wc-copy">
-                    <p class="wc-lede">Repository intelligence for AI coding instructions. It compares AGENTS.md, CLAUDE.md and README files against what the repository actually contains.</p>
-                    <div class="wc-actions"><a class="wc-btn wc-btn-solid" href="https://github.com/Parrot-tries/ghostcheck" target="_blank" rel="noopener">Source</a></div>
+                  <div class="wk-sheet-actions">
+                    <button class="wk-round" type="button" data-wk-step="-1" aria-label="Previous slide">&#8592;</button>
+                    <button class="wk-round" type="button" data-wk-step="1" aria-label="Next slide">&#8594;</button>
+                    <button class="wk-sheet-close" type="button" data-wk-close>Close <kbd>Esc</kbd></button>
                   </div>
-                </div>
+                </header>
+                <div class="wk-notes-body" id="wkNotesBody"></div>
               </div>
-            </article>
-          </noscript>
+            </aside>
+
+            <div class="wk-sheet wk-sort" id="wkSort" hidden>
+              <div class="wk-sheet-panel" id="wkSortPanel" role="dialog" aria-modal="true" aria-labelledby="wkSortTitle" tabindex="-1">
+                <header class="wk-sheet-head">
+                  <div class="wk-sheet-titles">
+                    <p class="wk-sheet-k">Slide sorter</p>
+                    <h3 class="wk-sheet-title" id="wkSortTitle">All 11 slides</h3>
+                  </div>
+                  <div class="wk-sheet-actions">
+                    <button class="wk-sheet-close" type="button" data-wk-close>Close <kbd>Esc</kbd></button>
+                  </div>
+                </header>
+                <div class="wk-sort-grid" id="wkSortGrid"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wk-bar">
+            <div class="wk-progress" aria-hidden="true"><b id="wkProgress"></b></div>
+            <div class="wk-bar-main">
+              <div class="wk-nav">
+                <button class="wk-arrow" id="wkPrev" type="button" aria-label="Previous slide">&#8592;</button>
+                <button class="wk-arrow" id="wkNext" type="button" aria-label="Next slide">&#8594;</button>
+              </div>
+              <p class="wk-count" aria-hidden="true"><b id="wkNum">01</b><span>/ <span id="wkTotal">11</span></span></p>
+              <p class="wk-now" id="wkNow">Cover</p>
+            </div>
+            <div class="wk-dots" id="wkDots" role="group" aria-label="Go to slide"></div>
+            <button class="wk-bar-tool" id="wkBarNotes" type="button" aria-pressed="false">Notes</button>
+            <button class="wk-bar-tool" id="wkBarExit" type="button">Exit</button>
+          </div>
         </div>
+
+        <noscript>
+          <style>
+            .wk-deck { display: none !important; }
+            .wk-fallback { display: grid; gap: 14px; padding-top: 6px; }
+            .wk-fallback article { padding: 20px 22px; border: 1px solid rgba(242, 239, 232, 0.14); border-radius: 14px; background: #0e0e12; }
+            .wk-fallback .wk-f-num { margin: 0 0 6px; font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+            .wk-fallback h3 { margin: 0 0 8px; font-family: var(--serif); font-weight: 400; font-size: 1.8rem; line-height: 1.05; }
+            .wk-fallback p { margin: 0 0 10px; color: var(--muted); font-size: 0.94rem; line-height: 1.6; }
+            .wk-fallback a { display: inline-block; margin-right: 16px; color: var(--paper); font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; }
+          </style>
+          <div class="shell wk-fallback">
+            <article>
+              <p class="wk-f-num">01 · Browser verification · 2026</p>
+              <h3>Trace Zero</h3>
+              <p>An evidence-first browser verification platform. You describe a user journey as versioned JSON, a real Node.js worker drives Chromium through it, and Trace Zero keeps the proof: step results, expected vs actual values, screenshots, console events, failed requests, pixel diffs and a printable report.</p>
+              <a href="https://parrot-tries.github.io/tracezero/">Open project</a><a href="https://github.com/Parrot-tries/tracezero">Source</a>
+            </article>
+            <article>
+              <p class="wk-f-num">02 · Curated archive · 2026</p>
+              <h3>Signal</h3>
+              <p>A curated archive for the corners of the internet that never make a feed. Twenty-four real sites, sorted by territory and by how lost they are.</p>
+              <a href="https://parrot-tries.github.io/signal-internet-discovery/">Open project</a><a href="https://github.com/Parrot-tries/signal-internet-discovery">Source</a>
+            </article>
+            <article>
+              <p class="wk-f-num">03 · Developer tool · 2026</p>
+              <h3>Ghostcheck</h3>
+              <p>Repository intelligence for AI coding instructions. It compares AGENTS.md, CLAUDE.md and README files against what the repository actually contains: manifests, lockfiles, scripts, frameworks and Git history.</p>
+              <a href="https://github.com/Parrot-tries/ghostcheck">Source</a>
+            </article>
+            <article>
+              <p class="wk-f-num">04 · Document QA · 2026</p>
+              <h3>Scriptguard</h3>
+              <p>A local-first integrity check for multilingual documents. It compares the text you authored against the text an exported PDF actually carries, then inspects Unicode, Devanagari shaping, embedded fonts and the rendered page.</p>
+              <a href="https://github.com/Parrot-tries/scriptguard">Source</a>
+            </article>
+            <article>
+              <p class="wk-f-num">05 · Live weather · 2026</p>
+              <h3>Skyline Nepal</h3>
+              <p>The real weather in four places in Nepal, read from a free weather service. Switch the place and the whole page changes colour with the sky.</p>
+              <a href="demos/weather.html">Open project</a>
+            </article>
+            <article>
+              <p class="wk-f-num">06 · Climate archive · 2026</p>
+              <h3>Monsoon Ledger</h3>
+              <p>Thirty years of Kathmandu rain and heat in one month-by-month grid: 10,958 days pulled from the ERA5 archive and cut down to a 6 KB extract.</p>
+              <a href="demos/monsoon.html">Open project</a>
+            </article>
+            <article>
+              <p class="wk-f-num">07 · Live air quality · 2026</p>
+              <h3>Air Kathmandu</h3>
+              <p>The current PM2.5, PM10 and US AQI for the valley from the CAMS hourly model, plus 48 hours of the same feed.</p>
+              <a href="demos/air.html">Open project</a>
+            </article>
+            <article>
+              <p class="wk-f-num">08 · Solar clock · 2026</p>
+              <h3>Sunline</h3>
+              <p>A live clock for the exact daylight in Kathmandu: sunrise, sunset, the sun's place in today's arc and a seven-day light ledger.</p>
+              <a href="demos/sunline.html">Open project</a>
+            </article>
+            <article>
+              <p class="wk-f-num">09 · Data page · 2025</p>
+              <h3>Round log</h3>
+              <p>A sample season of game rounds in one place. A CSS bar chart, switches for score, kills and deaths, and a table that reads the same list.</p>
+              <a href="demos/game-stats.html">Open project</a>
+            </article>
+            <article>
+              <p class="wk-f-num">10 · Personal site · 2026</p>
+              <h3>This site</h3>
+              <p>The page you are reading. One page, no framework, a globe you can turn, a live clock in Nepal time and a guestbook you can sign.</p>
+            </article>
+          </div>
+        </noscript>
       </section>
 
       <!-- hire band -->
@@ -707,7 +805,7 @@
     <script src="stars.js?v=2026-12-18e"></script>
     <script src="globe.js?v=2026-12-18c"></script>
     <script src="guestbook.js?v=2026-12-18c"></script>
-    <script src="app.js?v=2026-12-18g"></script>
+    <script src="app.js?v=2026-12-19a"></script>
     <script src="grain.js?v=2026-12-18c"></script>
     <script src="deck.js?v=2026-12-16d"></script>
   </body>

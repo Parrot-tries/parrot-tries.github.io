@@ -38,71 +38,6 @@
     });
   }
 
-  /* Work titles are split into masked letters so the reel can lift each
-     word out of its own line box, letter by letter. The aria-label on
-     the heading carries the intact name for readers. */
-  function splitWords(title) {
-    return String(title || "").split(/\s+/).filter(Boolean);
-  }
-
-  function charSpans(word, wordIndex) {
-    return Array.from(String(word))
-      .map(function (ch, ci) {
-        return (
-          '<span class="ch" style="--wi:' + wordIndex + ";--ci:" + ci + '">' +
-          esc(ch) +
-          "</span>"
-        );
-      })
-      .join("");
-  }
-
-  function titleWords(title) {
-    return splitWords(title)
-      .map(function (word, wi) {
-        return (
-          '<span class="tw" style="--wi:' + wi + '">' +
-          '<span class="tw-in" aria-hidden="true">' + charSpans(word, wi) + "</span></span>"
-        );
-      })
-      .join(" ");
-  }
-
-  /* Immersive overlay title: same letter masks, timed by the slide's
-     own progress (--p) instead of the text-reveal progress (--q). */
-  function immTitle(title) {
-    return splitWords(title)
-      .map(function (word, wi) {
-        return (
-          '<span class="iw"><span class="iw-in" aria-hidden="true">' +
-          charSpans(word, wi) +
-          "</span></span>"
-        );
-      })
-      .join(" ");
-  }
-
-  /* Paragraph copy arrives as a curtain of words, one small lift each. */
-  function wordCurtain(text) {
-    return String(text || "")
-      .split(/\s+/)
-      .filter(Boolean)
-      .map(function (word, wi) {
-        return '<span class="wd" style="--wi:' + wi + '">' + esc(word) + "</span>";
-      })
-      .join(" ");
-  }
-
-  function outcomeItems(text) {
-    return String(text || "")
-      .split(/\s*·\s*/)
-      .filter(Boolean)
-      .map(function (part, i) {
-        return '<span class="out-item" style="--oi:' + i + '"><i></i>' + esc(part) + "</span>";
-      })
-      .join(" ");
-  }
-
   /* Numbers in a stat keep their sign, unit and punctuation; the digits
      themselves are tagged so the frame loop can count them up in place. */
   function statValue(v) {
@@ -124,42 +59,6 @@
     return out;
   }
 
-  function slideCounts(slide) {
-    if (slide.__counts) return slide.__counts;
-    var list = [];
-    Array.prototype.forEach.call(slide.querySelectorAll(".case-stats > div"), function (row) {
-      var o = parseFloat(row.style.getPropertyValue("--o")) || 0.34;
-      var s = parseFloat(row.style.getPropertyValue("--s")) || 0.24;
-      Array.prototype.forEach.call(row.querySelectorAll(".cnt"), function (el) {
-        list.push({
-          el: el,
-          to: Number(el.getAttribute("data-to")) || 0,
-          comma: el.getAttribute("data-comma") === "1",
-          o: o + 0.02,
-          s: Math.max(0.08, s * 0.82),
-          shown: el.textContent
-        });
-      });
-    });
-    slide.__counts = list;
-    return list;
-  }
-
-  function setSlideCounts(slide, prog) {
-    var list = slideCounts(slide);
-    var p = Math.max(0, Math.min(1, prog));
-    for (var i = 0; i < list.length; i += 1) {
-      var c = list[i];
-      var t = Math.max(0, Math.min(1, (p - c.o) / c.s));
-      var eased = 1 - Math.pow(1 - t, 3);
-      var n = Math.round(c.to * eased);
-      var str = c.comma ? n.toLocaleString("en-US") : String(n);
-      if (str !== c.shown) {
-        c.shown = str;
-        c.el.textContent = str;
-      }
-    }
-  }
 
   /* Project accent: one hex sampled from the demo's own stylesheet, turned
      into the var pair the reel tints with. Anything else is ignored, so a
@@ -187,6 +86,228 @@
     "game-stats": "images/game-stats.jpg",
     portfolio: "images/portfolio.jpg"
   };
+
+  /* Work deck: a cover slide plus one slide per project, all rendered
+     from config.js. The sorter and the dots are built from the same
+     list so config.js stays the only place to edit. */
+
+  function workDeckSlideHTML(w, i, items) {
+    var total = items.length;
+    var n = String(i + 1).padStart(2, "0");
+    var pad = String(total).padStart(2, "0");
+    var cover = COVERS[w.id] || "";
+    var href = w.live || w.repo || "";
+    var urlText = String(href || "parrot-tries.github.io")
+      .replace(/^https?:\/\//, "")
+      .replace(/\/$/, "");
+    var ext = /^https?:/i.test(href) ? ' target="_blank" rel="noopener"' : "";
+    var statsHTML = (w.stats || [])
+      .map(function (s) {
+        return '<div class="wk-stat"><dt>' + esc(s.k) + "</dt><dd>" + statValue(s.v) + "</dd></div>";
+      })
+      .join("");
+    var tagsHTML = (w.tags || [])
+      .map(function (t) {
+        return "<li>" + esc(t) + "</li>";
+      })
+      .join("");
+    var actionsHTML = "";
+    if (w.live) {
+      actionsHTML +=
+        '<a class="wk-btn wk-btn-primary" href="' + esc(w.live) + '"' +
+        (/^https?:/i.test(w.live) ? ' target="_blank" rel="noopener"' : "") +
+        '>Open project <i aria-hidden="true">&#8599;</i></a>';
+    }
+    if (w.repo) {
+      actionsHTML +=
+        '<a class="wk-btn" href="' + esc(w.repo) + '" target="_blank" rel="noopener">' +
+        'Source <i aria-hidden="true">&#8599;</i></a>';
+    }
+    if (!actionsHTML) actionsHTML = '<span class="wk-btn wk-btn-flat">You are here</span>';
+
+    var previewHTML = "";
+    if (cover) {
+      var winHTML =
+        '<span class="wk-window-bar" aria-hidden="true">' +
+          '<span class="wk-window-dots"><i></i><i></i><i></i></span>' +
+          '<span class="wk-window-url">' + esc(urlText) + "</span>" +
+          '<b class="wk-window-live"><i></i>Live</b>' +
+        "</span>" +
+        '<span class="wk-shot"><img src="' + cover + '" alt="Screenshot of ' + esc(w.title) +
+        '" width="1280" height="800" loading="lazy" decoding="async" draggable="false"></span>';
+      previewHTML =
+        '<figure class="wk-preview wk-anim" style="--d:130ms">' +
+          (href
+            ? '<a class="wk-window" href="' + esc(href) + '"' + ext + ' aria-label="Open ' + esc(w.title) + '">' + winHTML + "</a>"
+            : '<div class="wk-window">' + winHTML + "</div>") +
+          '<figcaption class="wk-cap"><span>Fig. ' + n + "</span><span>Live capture</span></figcaption>" +
+        "</figure>";
+    }
+
+    var nextItem = total > 1 ? items[(i + 1) % total] : null;
+    var nextIdx = i === total - 1 ? 0 : i + 2;
+    var nextHTML = nextItem
+      ? '<button class="wk-next" type="button" data-wk-go="' + nextIdx + '">' +
+        "<span>" + (i === total - 1 ? "Back to cover" : "Next slide") + "</span>" +
+        "<b>" + esc(nextItem.title) + '</b><i aria-hidden="true">&#8594;</i></button>'
+      : "";
+
+    return (
+      '<article class="wk-slide wk-slide-project" id="work-' + esc(w.id) + '" data-slide="' + (i + 1) + '"' +
+      ' data-wk-id="' + esc(w.id) + '" role="group" aria-roledescription="slide" aria-label="Slide ' +
+      (i + 2) + " of " + (total + 1) + ": " + esc(w.title) + '"' +
+      (w.acc ? ' style="' + accVars(w.acc) + '"' : "") + ">" +
+        '<span class="wk-ghost" aria-hidden="true">' + n + "</span>" +
+        '<div class="wk-inner">' +
+          '<header class="wk-slide-head wk-anim" style="--d:0ms">' +
+            '<p class="wk-meta">' +
+              '<span class="wk-meta-num">' + n + '</span><span class="wk-meta-of">/ ' + pad + "</span>" +
+              '<i class="wk-meta-rule" aria-hidden="true"></i>' +
+              (w.kind ? '<span class="wk-kind">' + esc(w.kind) + "</span>" : "") +
+              (w.year ? '<span class="wk-year">' + esc(w.year) + "</span>" : "") +
+            "</p>" +
+            '<h3 class="wk-title">' + esc(w.title) + "</h3>" +
+          "</header>" +
+          '<div class="wk-slide-body">' +
+            '<div class="wk-copy">' +
+              (w.lede ? '<p class="wk-lede wk-anim" style="--d:70ms">' + esc(w.lede) + "</p>" : "") +
+              (statsHTML ? '<dl class="wk-stats wk-anim" style="--d:130ms">' + statsHTML + "</dl>" : "") +
+              (tagsHTML ? '<ul class="wk-tags wk-anim" style="--d:190ms">' + tagsHTML + "</ul>" : "") +
+              '<div class="wk-actions wk-anim" style="--d:250ms">' + actionsHTML + "</div>" +
+            "</div>" +
+            previewHTML +
+          "</div>" +
+          '<footer class="wk-foot wk-anim" style="--d:300ms">' +
+            "<span>" + n + " / " + pad + "</span>" +
+            '<i class="wk-foot-rule" aria-hidden="true"></i>' +
+            nextHTML +
+          "</footer>" +
+        "</div>" +
+      "</article>"
+    );
+  }
+
+  function workDeckCoverHTML(items, work) {
+    var total = items.length;
+    var years = [];
+    items.forEach(function (w) {
+      if (w.year) years.push(String(w.year));
+    });
+    years.sort();
+    var firstYear = years[0] || "";
+    var lastYear = years[years.length - 1] || "";
+    var span = "";
+    if (firstYear) span = firstYear === lastYear ? firstYear : firstYear + "\u2013" + lastYear;
+
+    var art = [];
+    var picks = [0, 1, Math.min(7, total - 1)];
+    var seen = {};
+    picks.forEach(function (k) {
+      if (seen[k] || k < 0 || k >= total) return;
+      seen[k] = true;
+      var w = items[k];
+      var img = COVERS[w.id] || "";
+      if (!img) return;
+      art.push(
+        '<figure class="wk-cover-card wk-cover-card-' + "abc".charAt(art.length) + '"' +
+        (w.acc ? ' style="' + accVars(w.acc) + '"' : "") + ">" +
+          '<span class="wk-cover-bar" aria-hidden="true"><i></i><i></i><i></i></span>' +
+          '<img src="' + img + '" alt="" width="1280" height="800" draggable="false">' +
+        "</figure>"
+      );
+    });
+
+    var metaHTML = '<div><dt>Projects</dt><dd>' + total + "</dd></div>";
+    if (span) metaHTML += '<div><dt>' + (firstYear === lastYear ? "Year" : "Years") + "</dt><dd>" + span + "</dd></div>";
+
+    return (
+      '<article class="wk-slide wk-slide-cover" id="work-cover" data-slide="0" role="group" aria-roledescription="slide" aria-label="Slide 1 of ' +
+      (total + 1) + ': Cover">' +
+        '<div class="wk-inner wk-cover">' +
+          '<div class="wk-cover-copy">' +
+            '<p class="wk-cover-k wk-anim" style="--d:0ms"><i aria-hidden="true"></i>03 / Work <span>&#183;</span> ' + total + " projects</p>" +
+            '<h3 class="wk-cover-title wk-anim" style="--d:60ms">Things I<br /><em>made</em></h3>' +
+            (work && work.intro ? '<p class="wk-cover-lede wk-anim" style="--d:120ms">' + esc(work.intro) + "</p>" : "") +
+            '<dl class="wk-cover-meta wk-anim" style="--d:180ms">' + metaHTML + "</dl>" +
+            '<div class="wk-cover-actions wk-anim" style="--d:240ms">' +
+              '<button class="wk-btn wk-btn-primary wk-btn-lg" type="button" data-wk-go="1">Start the deck <i aria-hidden="true">&#8594;</i></button>' +
+              '<p class="wk-cover-hint"><kbd>&#8592;</kbd><kbd>&#8594;</kbd><span>or swipe</span></p>' +
+            "</div>" +
+          "</div>" +
+          (art.length
+            ? '<div class="wk-cover-art wk-anim" style="--d:160ms" aria-hidden="true">' +
+              '<span class="wk-cover-glow"></span>' + art.join("") +
+              '<span class="wk-cover-badge"><b>' + total + "</b><i>projects</i></span>" +
+              "</div>"
+            : "") +
+        "</div>" +
+      "</article>"
+    );
+  }
+
+  function workDeckSortHTML(items) {
+    var total = items.length;
+    var cards = [
+      '<button class="wk-sort-card wk-sort-cover" type="button" data-wk-sort="0" aria-label="Slide 1: Cover">' +
+        '<span class="wk-sort-top"><b>00</b><span>Cover</span></span>' +
+        '<span class="wk-sort-title">Things I made</span>' +
+        '<span class="wk-sort-meta">' + (total + 1) + " slides</span>" +
+        '<span class="wk-sort-art"><span class="wk-sort-glyph">03</span></span>' +
+        '<span class="wk-sort-flag">Now</span>' +
+        '<i class="wk-sort-bar" aria-hidden="true"></i>' +
+      "</button>"
+    ];
+    items.forEach(function (w, i) {
+      var cover = COVERS[w.id] || "";
+      var meta = [w.year, w.role].filter(Boolean).join(" \u00b7 ");
+      var n = String(i + 1).padStart(2, "0");
+      cards.push(
+        '<button class="wk-sort-card" type="button" data-wk-sort="' + (i + 1) + '" aria-label="Slide ' + (i + 2) + ": " + esc(w.title) + '"' +
+        (w.acc ? ' style="' + accVars(w.acc) + '"' : "") + ">" +
+          '<span class="wk-sort-top"><b>' + n + "</b><span>" + esc(w.kind || "Project") + "</span></span>" +
+          '<span class="wk-sort-title">' + esc(w.title) + "</span>" +
+          '<span class="wk-sort-meta">' + esc(meta) + "</span>" +
+          '<span class="wk-sort-art">' +
+            (cover
+              ? '<img src="' + cover + '" alt="" width="1280" height="800" loading="lazy" decoding="async">'
+              : '<span class="wk-sort-glyph">' + n + "</span>") +
+          "</span>" +
+          '<span class="wk-sort-flag">Now</span>' +
+          '<i class="wk-sort-bar" aria-hidden="true"></i>' +
+        "</button>"
+      );
+    });
+    return cards.join("");
+  }
+
+  function workDeckDotsHTML(items) {
+    var dots = ['<button class="wk-dot" type="button" data-wk-go="0" aria-label="Slide 1: Cover"><i></i></button>'];
+    items.forEach(function (w, i) {
+      dots.push(
+        '<button class="wk-dot" type="button" data-wk-go="' + (i + 1) + '" aria-label="Slide ' + (i + 2) + ": " + esc(w.title) + '"' +
+        (w.acc ? ' style="' + accVars(w.acc) + '"' : "") + "><i></i></button>"
+      );
+    });
+    return dots.join("");
+  }
+
+  function workDeckRender(items, work) {
+    var track = $("wkTrack");
+    if (!track) return;
+    var total = items.length + 1;
+    if ($("wkDeckMeta")) $("wkDeckMeta").textContent = total + " slides";
+    if ($("wkTotal")) $("wkTotal").textContent = String(total).padStart(2, "0");
+    track.innerHTML =
+      workDeckCoverHTML(items, work) +
+      items
+        .map(function (w, i) {
+          return workDeckSlideHTML(w, i, items);
+        })
+        .join("");
+    if ($("wkDots")) $("wkDots").innerHTML = workDeckDotsHTML(items);
+    if ($("wkSortGrid")) $("wkSortGrid").innerHTML = workDeckSortHTML(items);
+    if ($("wkSortTitle")) $("wkSortTitle").textContent = "All " + total + " slides";
+  }
 
   /* ---------- text ---------- */
 
@@ -295,165 +416,9 @@
         .join("");
     }
 
-    var WORK_LAYOUTS = ["cinema", "split", "flip"];
     var workItems = (C.work && C.work.items) || [];
-
     if ($("workIntro") && C.work) $("workIntro").textContent = C.work.intro || "";
-
-    if ($("workIndexTrack") && workItems.length) {
-      $("workIndexTrack").innerHTML = workItems
-        .map(function (w, i) {
-          return (
-            '<a class="work-index-link" href="#work-' + esc(w.id) + '" data-work-jump="' + i + '"' +
-            (w.acc ? ' style="--acc:' + esc(w.acc) + '"' : "") + ">" +
-            "<b>" + String(i + 1).padStart(2, "0") + "</b>" +
-            "<span>" + esc(w.title) + "</span>" +
-            '<i aria-hidden="true"></i>' +
-            "</a>"
-          );
-        })
-        .join("");
-    }
-
-    if ($("workList") && C.work) {
-      $("workList").innerHTML = workItems
-        .map(function (w, i) {
-          var total = String(workItems.length).padStart(2, "0");
-          var n = String(i + 1).padStart(2, "0");
-          var layout = WORK_LAYOUTS[i % WORK_LAYOUTS.length];
-          var cover = COVERS[w.id] || "";
-          var coverHref = w.live || w.repo || "";
-          var urlText = String(coverHref || "parrot-tries.github.io")
-            .replace(/^https?:\/\//, "")
-            .replace(/\/$/, "");
-          var statHTML = (w.stats || [])
-            .map(function (s, si) {
-              return (
-                '<div class="wc-rv" style="--d:' + (0.2 + si * 0.05).toFixed(2) + 's">' +
-                "<dt>" + esc(s.k) + "</dt><dd>" + statValue(s.v) + "</dd></div>"
-              );
-            })
-            .join("");
-          var tagHTML = (w.tags || [])
-            .map(function (t) {
-              return "<li>" + esc(t) + "</li>";
-            })
-            .join("");
-          var actionHTML = "";
-          if (w.live) {
-            actionHTML +=
-              '<a class="wc-btn wc-btn-solid" href="' + esc(w.live) + '"' +
-              (/^https?:/i.test(w.live) ? ' target="_blank" rel="noopener"' : "") +
-              '>Open project <i aria-hidden="true">&#8599;</i></a>';
-          }
-          if (w.repo) {
-            actionHTML +=
-              '<a class="wc-btn" href="' + esc(w.repo) + '" target="_blank" rel="noopener">' +
-              'Source <i aria-hidden="true">&#8599;</i></a>';
-          }
-          if (!actionHTML) {
-            actionHTML = '<span class="wc-btn wc-btn-flat">You are here</span>';
-          }
-          var shotInner =
-            '<span class="wc-pan"><img src="' + cover + '" alt="Screenshot of ' + esc(w.title) +
-            '" width="1280" height="800" loading="lazy" decoding="async"></span>' +
-            (coverHref
-              ? '<span class="wc-open" aria-hidden="true">Open project <i>&#8599;</i></span>'
-              : "");
-          var shotHTML = cover
-            ? coverHref
-              ? '<a class="wc-shot" href="' + esc(coverHref) + '"' +
-                (/^https?:/i.test(coverHref) ? ' target="_blank" rel="noopener"' : "") +
-                ' aria-label="Open ' + esc(w.title) + '">' + shotInner + "</a>"
-              : '<div class="wc-shot wc-shot-static">' + shotInner + "</div>"
-            : "";
-          var previewHTML = cover
-            ? '<figure class="wc-preview wc-rv" style="--d:0.14s">' +
-              '<div class="wc-frame">' +
-              '<div class="wc-bar" aria-hidden="true">' +
-              '<span class="wc-dots"><i></i><i></i><i></i></span>' +
-              '<span class="wc-url">' + esc(urlText) + "</span>" +
-              '<b class="wc-live"><i></i>Live capture</b>' +
-              "</div>" +
-              shotHTML +
-              '<span class="wc-glare" aria-hidden="true"></span>' +
-              "</div>" +
-              '<figcaption class="wc-cap"><b>Fig. ' + n + "</b><span>Live capture</span>" +
-              "<i>Scroll to pan</i></figcaption>" +
-              "</figure>"
-            : "";
-          var didHTML = (w.did || [])
-            .map(function (d) {
-              return "<li>" + esc(d) + "</li>";
-            })
-            .join("");
-          var noteCount = 0;
-          function note(extra, title, bodyHTML) {
-            var d = (0.1 + noteCount * 0.07).toFixed(2);
-            noteCount += 1;
-            return (
-              '<div class="wc-note wc-rv ' + extra + '" style="--d:' + d + 's">' +
-              '<p class="wc-note-k"><i>' + "0" + noteCount + "</i><span>" + title + "</span></p>" +
-              bodyHTML +
-              "</div>"
-            );
-          }
-          var notesHTML =
-            (w.problem ? note("wc-note-problem", "The problem", "<p>" + esc(w.problem) + "</p>") : "") +
-            (w.hard ? note("wc-note-hard", "The hard part", "<p>" + esc(w.hard) + "</p>") : "") +
-            (didHTML ? note("wc-note-did", "What I did", '<ul class="wc-did">' + didHTML + "</ul>") : "") +
-            (w.next ? note("wc-note-next", "What I'd change next", "<p>" + esc(w.next) + "</p>") : "");
-          var nextItem = workItems[(i + 1) % workItems.length];
-          var isLast = i === workItems.length - 1;
-          var nextHTML =
-            nextItem && workItems.length > 1
-              ? '<a class="wc-next-link" href="#work-' + esc(nextItem.id) + '"' +
-                (nextItem.acc ? ' style="' + accVars(nextItem.acc) + '"' : "") + ">" +
-                '<span class="wc-next-k">' + (isLast ? "Back to the start" : "Next project") + "</span>" +
-                "<b>" + esc(nextItem.title) + "</b>" +
-                '<i aria-hidden="true">&#8594;</i>' +
-                "</a>"
-              : "";
-          return (
-            '<article class="work-chapter layout-' + layout + '" id="work-' + esc(w.id) + '" data-work="' + i + '"' +
-            (w.acc ? ' style="' + accVars(w.acc) + '"' : "") + ">" +
-            '<div class="wc-atmo" aria-hidden="true">' +
-            '<span class="wc-orb wc-orb-a"></span><span class="wc-orb wc-orb-b"></span>' +
-            '<span class="wc-grid"></span><span class="wc-ghost">' + n + "</span>" +
-            "</div>" +
-            '<div class="shell wc-shell">' +
-            '<header class="wc-head">' +
-            '<p class="wc-meta wc-rv" style="--d:0.02s">' +
-            '<span class="wc-num">' + n + '</span><span class="wc-of">/ ' + total + "</span>" +
-            '<i class="wc-meta-line" aria-hidden="true"></i>' +
-            '<span class="wc-kind">' + esc(w.kind || "") + "</span>" +
-            '<span class="wc-year">' + esc(w.year || "") + "</span>" +
-            "</p>" +
-            '<h3 class="wc-title" aria-label="' + esc(w.title) + '">' + titleWords(w.title) + "</h3>" +
-            (w.outcome
-              ? '<p class="wc-outcome wc-rv" style="--d:0.16s">' + outcomeItems(w.outcome) + "</p>"
-              : "") +
-            "</header>" +
-            '<div class="wc-body">' +
-            '<div class="wc-copy">' +
-            (w.lede ? '<p class="wc-lede wc-rv" style="--d:0.1s">' + wordCurtain(w.lede) + "</p>" : "") +
-            (statHTML ? '<dl class="wc-stats">' + statHTML + "</dl>" : "") +
-            (tagHTML ? '<ul class="wc-tags wc-rv" style="--d:0.36s">' + tagHTML + "</ul>" : "") +
-            '<div class="wc-actions wc-rv" style="--d:0.42s">' + actionHTML + "</div>" +
-            "</div>" +
-            previewHTML +
-            "</div>" +
-            (notesHTML ? '<div class="wc-notes">' + notesHTML + "</div>" : "") +
-            '<footer class="wc-foot wc-rv" style="--d:0.2s">' +
-            '<a class="wc-top" href="#work"><span aria-hidden="true">&#8593;</span> All work</a>' +
-            nextHTML +
-            "</footer>" +
-            "</div>" +
-            "</article>"
-          );
-        })
-        .join("");
-    }
+    if (workItems.length) workDeckRender(workItems, C.work);
 
     if ($("stackIntro") && C.stack) $("stackIntro").textContent = C.stack.intro || "";
 
@@ -1530,7 +1495,7 @@
         document.documentElement.classList.add("has-custom-cursor");
         dot.classList.add("is-on");
         shown = true;
-        var hot = e.target && e.target.closest ? e.target.closest("a, button, input, textarea, .wc-preview") : null;
+        var hot = e.target && e.target.closest ? e.target.closest("a, button, input, textarea, .wk-preview") : null;
         dot.classList.toggle("is-hot", !!hot);
         clearIdle();
         idleTimer = setTimeout(hide, 1200);
@@ -1803,12 +1768,13 @@
   function landingTop(target) {
     var bar = document.querySelector(".bar");
     var barH = (bar && bar.offsetHeight) || 60;
-    var indexNav = document.querySelector(".work-index");
-    var indexH =
-      indexNav && target.closest && target.closest(".work-chapters") ? indexNav.offsetHeight || 0 : 0;
     var y = window.scrollY || window.pageYOffset || 0;
-    var top = target.getBoundingClientRect().top + y;
-    return Math.max(0, Math.round(top - barH - indexH - 12));
+    /* Work slides share one spot in the page; a deep link to any of
+       them lands on the work section itself. */
+    var slide = target.closest ? target.closest(".wk-slide") : null;
+    var el = slide ? document.getElementById("work") || slide : target;
+    var top = el.getBoundingClientRect().top + y;
+    return Math.max(0, Math.round(top - barH - 12));
   }
 
   function focusTarget(target) {
@@ -3305,284 +3271,637 @@
     });
   }
 
-  /* ---------- work chapters: one section per project, driven by scroll ---------- */
+  /* ---------- work deck: one slide at a time, driven by buttons, keys and swipes ---------- */
 
   function workSetup() {
     var section = $("work");
-    var list = $("workList");
-    if (!section || !list) return;
+    var deck = $("workDeck");
+    var frame = $("wkFrame");
+    var stage = $("wkStage");
+    var track = $("wkTrack");
+    if (!section || !deck || !frame || !stage || !track) return;
 
-    var chapters = Array.prototype.slice.call(list.querySelectorAll(".work-chapter"));
-    if (!chapters.length) return;
+    var slides = Array.prototype.slice.call(track.querySelectorAll(".wk-slide"));
+    if (slides.length < 2) return;
 
-    var indexNav = $("workIndex");
-    var track = $("workIndexTrack");
-    var indexBar = $("workIndexBar");
-    var bar = document.querySelector(".bar");
-    var links = track ? Array.prototype.slice.call(track.querySelectorAll(".work-index-link")) : [];
-    var motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    var fineQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+    var items = (C.work && C.work.items) || [];
+    var byId = {};
+    items.forEach(function (w) {
+      byId[w.id] = w;
+    });
+
+    var prevBtn = $("wkPrev");
+    var nextBtn = $("wkNext");
+    var numEl = $("wkNum");
+    var nowEl = $("wkNow");
+    var progEl = $("wkProgress");
+    var liveEl = $("wkLive");
+    var dotsWrap = $("wkDots");
+    var dots = dotsWrap ? Array.prototype.slice.call(dotsWrap.querySelectorAll(".wk-dot")) : [];
+    var notesBtn = $("wkNotesBtn");
+    var sortBtn = $("wkSortBtn");
+    var presentBtn = $("wkPresentBtn");
+    var barNotesBtn = $("wkBarNotes");
+    var barExitBtn = $("wkBarExit");
+    var notesEl = $("wkNotes");
+    var sortEl = $("wkSort");
+    var notesBody = $("wkNotesBody");
+    var notesTitle = $("wkNotesTitle");
+    var notesPos = $("wkNotesPos");
+    var sortGrid = $("wkSortGrid");
+    var viewport = $("wkViewport");
+    var reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    var titles = slides.map(function (el, i) {
+      if (i === 0) return "Cover";
+      var h = el.querySelector(".wk-title");
+      return h ? h.textContent.replace(/\s+/g, " ").trim() : "Project";
+    });
+
+    var counts = slides.map(function (el) {
+      return Array.prototype.slice.call(el.querySelectorAll(".wk-stats .cnt")).map(function (c) {
+        return {
+          el: c,
+          to: Number(c.getAttribute("data-to")) || 0,
+          comma: c.getAttribute("data-comma") === "1"
+        };
+      });
+    });
+
+    var current = -1;
+    var countRaf = 0;
+    var openSheet = null;
+    var lastFocus = null;
+    var present = false;
 
     function still() {
       return (
-        motionQuery.matches ||
+        reduceQuery.matches ||
         window.__LEAN__ === true ||
         document.documentElement.classList.contains("is-lean")
       );
     }
 
-    function measureBar() {
-      var h = bar ? bar.offsetHeight : 0;
-      if (h) document.documentElement.style.setProperty("--bar-h", h + "px");
+    function fmt(c, n) {
+      return c.comma ? n.toLocaleString("en-US") : String(n);
     }
 
-    var parts = chapters.map(function (el) {
-      return {
-        el: el,
-        shot: el.querySelector(".wc-shot"),
-        pan: el.querySelector(".wc-pan"),
-        panMax: 0,
-        panY: 0,
-        pShown: -1,
-        eShown: -1,
-        countP: -1,
-        counts: Array.prototype.slice.call(el.querySelectorAll(".wc-stats .cnt")).map(function (c) {
-          return {
-            el: c,
-            to: Number(c.getAttribute("data-to")) || 0,
-            comma: c.getAttribute("data-comma") === "1",
-            shown: ""
-          };
-        })
-      };
-    });
+    function settleCounts(idx) {
+      var list = counts[idx] || [];
+      for (var i = 0; i < list.length; i += 1) list[i].el.textContent = fmt(list[i], list[i].to);
+    }
 
-    function applyCounts(p, prog) {
-      var q = Math.max(0, Math.min(1, prog));
-      if (Math.abs(q - p.countP) < 0.001) return;
-      p.countP = q;
-      for (var i = 0; i < p.counts.length; i += 1) {
-        var c = p.counts[i];
-        var n = Math.round(c.to * q);
-        var str = c.comma ? n.toLocaleString("en-US") : String(n);
-        if (str !== c.shown) {
-          c.shown = str;
-          c.el.textContent = str;
+    function runCounts(idx) {
+      if (countRaf) cancelAnimationFrame(countRaf);
+      countRaf = 0;
+      var list = counts[idx] || [];
+      if (!list.length) return;
+      if (still()) {
+        settleCounts(idx);
+        return;
+      }
+      for (var i = 0; i < list.length; i += 1) list[i].el.textContent = fmt(list[i], 0);
+      var t0 = performance.now();
+      var dur = 780;
+      function step(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        var eased = 1 - Math.pow(1 - p, 3);
+        for (var j = 0; j < list.length; j += 1) {
+          list[j].el.textContent = fmt(list[j], Math.round(list[j].to * eased));
+        }
+        countRaf = p < 1 ? requestAnimationFrame(step) : 0;
+      }
+      countRaf = requestAnimationFrame(step);
+    }
+
+    function setActive(idx) {
+      if (idx === current) return;
+      var prev = current;
+      current = idx;
+      if (countRaf) {
+        cancelAnimationFrame(countRaf);
+        countRaf = 0;
+      }
+      if (prev >= 0) settleCounts(prev);
+
+      slides.forEach(function (el, i) {
+        var on = i === idx;
+        el.classList.toggle("is-active", on);
+        el.setAttribute("aria-hidden", on ? "false" : "true");
+        if (on) el.removeAttribute("inert");
+        else el.setAttribute("inert", "");
+      });
+
+      var el = slides[idx];
+      var acc = (el.style.getPropertyValue("--acc") || "").trim();
+      var soft = (el.style.getPropertyValue("--acc-soft") || "").trim();
+      if (acc) frame.style.setProperty("--acc", acc);
+      else frame.style.removeProperty("--acc");
+      if (soft) frame.style.setProperty("--acc-soft", soft);
+      else frame.style.removeProperty("--acc-soft");
+      if (dotsWrap) {
+        if (acc) dotsWrap.style.setProperty("--nav-acc", acc);
+        else dotsWrap.style.removeProperty("--nav-acc");
+      }
+
+      dots.forEach(function (d, i) {
+        var on = i === idx;
+        d.classList.toggle("is-active", on);
+        if (on) d.setAttribute("aria-current", "true");
+        else d.removeAttribute("aria-current");
+      });
+      if (prevBtn) prevBtn.disabled = idx === 0;
+      if (nextBtn) nextBtn.disabled = idx === slides.length - 1;
+
+      if (numEl) numEl.textContent = String(idx + 1).padStart(2, "0");
+      if (nowEl) nowEl.textContent = titles[idx];
+      if (progEl) progEl.style.transform = "scaleX(" + ((idx + 1) / slides.length).toFixed(4) + ")";
+      if (liveEl) liveEl.textContent = "Slide " + (idx + 1) + " of " + slides.length + ": " + titles[idx];
+      runCounts(idx);
+      refreshNotes();
+    }
+
+    function goTo(idx, opts) {
+      idx = Math.max(0, Math.min(slides.length - 1, idx));
+      if (idx === current) return;
+      opts = opts || {};
+      var instant = !!(opts.instant || still());
+      if (instant) track.style.transition = "none";
+      else track.style.transition = "";
+      track.style.transform = "translate3d(" + (-idx * 100) + "%,0,0)";
+      if (instant) {
+        void track.offsetWidth;
+        track.style.transition = "";
+      }
+      setActive(idx);
+      if (opts.hash && history.replaceState) {
+        var want = "#" + slides[idx].id;
+        if (location.hash !== want) {
+          try {
+            history.replaceState(null, "", want);
+          } catch (err) {}
         }
       }
     }
 
-    /* Counts wait at zero until the page is allowed to animate them. */
-    if (!still()) {
-      for (var ci = 0; ci < parts.length; ci += 1) applyCounts(parts[ci], 0);
+    function userGo(idx) {
+      goTo(idx, { hash: true });
     }
 
-    function reveal(el) {
-      if (!el) return;
-      if (still() || !window.viewportWatch) {
-        el.classList.add("is-in");
-        return;
+    /* ----- overlays: speaker notes and the slide sorter ----- */
+
+    function sheetFocusables(panel) {
+      return Array.prototype.slice
+        .call(panel.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+        .filter(function (el) {
+          return el.getClientRects().length > 0 && !el.hidden;
+        });
+    }
+
+    function syncTools() {
+      var nOn = !!(notesEl && !notesEl.hidden);
+      var sOn = !!(sortEl && !sortEl.hidden);
+      if (notesBtn) {
+        notesBtn.setAttribute("aria-pressed", nOn ? "true" : "false");
+        notesBtn.classList.toggle("is-on", nOn);
       }
-      window.viewportWatch(
-        el,
-        function (r, vh) {
-          return enoughVisible(r, vh);
-        },
-        function () {
-          el.classList.add("is-in");
-        },
-        { once: true }
+      if (barNotesBtn) {
+        barNotesBtn.setAttribute("aria-pressed", nOn ? "true" : "false");
+        barNotesBtn.classList.toggle("is-on", nOn);
+      }
+      if (sortBtn) {
+        sortBtn.setAttribute("aria-pressed", sOn ? "true" : "false");
+        sortBtn.classList.toggle("is-on", sOn);
+        sortBtn.setAttribute("aria-expanded", sOn ? "true" : "false");
+      }
+      if (presentBtn) {
+        presentBtn.setAttribute("aria-pressed", present ? "true" : "false");
+        presentBtn.classList.toggle("is-on", present);
+        presentBtn.textContent = present ? "Exit" : "Present";
+      }
+    }
+
+    function markSort() {
+      if (!sortGrid) return;
+      Array.prototype.forEach.call(sortGrid.querySelectorAll(".wk-sort-card"), function (card) {
+        var on = Number(card.getAttribute("data-wk-sort")) === current;
+        card.classList.toggle("is-current", on);
+        if (on) card.setAttribute("aria-current", "true");
+        else card.removeAttribute("aria-current");
+      });
+    }
+
+    function noteBlock(title, body, extra) {
+      return '<section class="wk-note' + (extra ? " " + extra : "") + '"><p class="wk-note-k">' + title + "</p>" + body + "</section>";
+    }
+
+    function notesHTML(idx) {
+      var el = slides[idx];
+      if (!el) return "";
+      if (idx === 0) {
+        var intro = (C.work && C.work.intro) || "";
+        return (
+          (intro ? '<p class="wk-note-lead">' + esc(intro) + "</p>" : "") +
+          '<div class="wk-note-grid">' +
+            noteBlock(
+              "How to move",
+              '<ul class="wk-note-list">' +
+                "<li>Use the arrow keys, the buttons under the slide, or swipe on a touch screen.</li>" +
+                "<li>All slides opens the sorter. N toggles these notes. Present goes fullscreen.</li>" +
+                "<li>Each project slide keeps the short version; the details live here.</li>" +
+              "</ul>",
+              "wk-note-wide"
+            ) +
+          "</div>"
+        );
+      }
+      var w = byId[el.getAttribute("data-wk-id")] || {};
+      var html = "";
+      if (w.problem) html += noteBlock("The problem", "<p>" + esc(w.problem) + "</p>");
+      if (w.hard) html += noteBlock("The hard part", "<p>" + esc(w.hard) + "</p>");
+      if (w.did && w.did.length) {
+        html += noteBlock(
+          "What I did",
+          '<ul class="wk-note-list">' +
+            w.did
+              .map(function (d) {
+                return "<li>" + esc(d) + "</li>";
+              })
+              .join("") +
+            "</ul>",
+          "wk-note-did"
+        );
+      }
+      if (w.next) html += noteBlock("What I'd change next", "<p>" + esc(w.next) + "</p>");
+      return (
+        (w.outcome ? '<p class="wk-note-outcome"><i aria-hidden="true"></i>' + esc(w.outcome) + "</p>" : "") +
+        '<div class="wk-note-grid">' + html + "</div>"
       );
     }
-    chapters.forEach(reveal);
 
-    var active = -1;
-    function setActive(idx) {
-      if (idx === active) return;
-      active = idx;
-      for (var i = 0; i < links.length; i += 1) {
-        var on = i === idx;
-        links[i].classList.toggle("is-active", on);
-        if (on) links[i].setAttribute("aria-current", "location");
-        else links[i].removeAttribute("aria-current");
+    function refreshNotes() {
+      if (!notesEl || notesEl.hidden || current < 0) return;
+      if (notesTitle) notesTitle.textContent = titles[current];
+      if (notesPos) notesPos.textContent = String(current + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0");
+      if (notesBody) {
+        notesBody.innerHTML = notesHTML(current);
+        notesBody.scrollTop = 0;
       }
-      if (indexNav && chapters[idx]) {
-        var acc = chapters[idx].style.getPropertyValue("--acc");
-        if (acc) indexNav.style.setProperty("--nav-acc", acc.trim());
+      var back = notesEl.querySelector('[data-wk-step="-1"]');
+      var fwd = notesEl.querySelector('[data-wk-step="1"]');
+      if (back) back.disabled = current === 0;
+      if (fwd) fwd.disabled = current === slides.length - 1;
+    }
+
+    function openOverlay(sheet, opener) {
+      if (!sheet) return;
+      if (openSheet && openSheet !== sheet) closeOverlay(true);
+      openSheet = sheet;
+      lastFocus = opener || document.activeElement;
+      sheet.hidden = false;
+      deck.classList.add("has-sheet");
+      document.documentElement.classList.add("wk-sheet-open");
+      if (sheet === notesEl) refreshNotes();
+      if (sheet === sortEl) markSort();
+      syncTools();
+      var panel = sheet.querySelector(".wk-sheet-panel");
+      var focusEl = panel;
+      if (sheet === sortEl && sortGrid) {
+        focusEl = sortGrid.querySelector(".wk-sort-card.is-current") || panel;
+      } else if (panel) {
+        focusEl = panel.querySelector("[data-wk-close]") || panel;
       }
-      var link = links[idx];
-      if (track && link && track.scrollWidth > track.clientWidth + 4) {
-        var left = link.offsetLeft - (track.clientWidth - link.offsetWidth) / 2;
-        track.scrollTo({ left: Math.max(0, left), behavior: still() ? "auto" : "smooth" });
+      if (focusEl && focusEl.focus) {
+        try {
+          focusEl.focus({ preventScroll: true });
+        } catch (err) {
+          focusEl.focus();
+        }
       }
     }
 
-    var queued = false;
-    var raf = 0;
-
-    function queue() {
-      if (queued) return;
-      queued = true;
-      raf = requestAnimationFrame(draw);
+    function closeOverlay(skipFocus) {
+      if (!openSheet) return;
+      openSheet.hidden = true;
+      openSheet = null;
+      deck.classList.remove("has-sheet");
+      document.documentElement.classList.remove("wk-sheet-open");
+      syncTools();
+      if (!skipFocus && lastFocus && lastFocus.isConnected && lastFocus.focus) {
+        try {
+          lastFocus.focus({ preventScroll: true });
+        } catch (err) {
+          lastFocus.focus();
+        }
+      }
+      if (!skipFocus) lastFocus = null;
     }
 
-    function draw() {
-      queued = false;
-      raf = 0;
-      var vh = window.innerHeight || document.documentElement.clientHeight || 800;
-      var listRect = list.getBoundingClientRect();
+    /* ----- fullscreen present mode ----- */
 
-      /* Far from the section: park the index bar at the nearer end. */
-      if (listRect.bottom < -vh * 0.6 || listRect.top > vh * 1.8) {
-        if (indexBar) indexBar.style.transform = "scaleX(" + (listRect.top > vh ? 0 : 1) + ")";
+    function setPresent(on) {
+      on = !!on;
+      if (present === on) {
+        syncTools();
+        return;
+      }
+      present = on;
+      deck.classList.toggle("is-present", present);
+      document.documentElement.classList.toggle("wk-presenting", present);
+      /* A notes or sorter sheet never outlives present mode. Native
+         fullscreen can end on a browser-level Esc that never reaches the
+         page's key handler, so clean up here rather than relying on it. */
+      if (openSheet) closeOverlay(true);
+      syncTools();
+      if (present && stage.focus) {
+        try {
+          stage.focus({ preventScroll: true });
+        } catch (err) {
+          stage.focus();
+        }
+      }
+    }
+
+    function exitFullscreen() {
+      var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl !== deck) return;
+      var exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (!exit) return;
+      try {
+        var res = exit.call(document);
+        if (res && res.catch) res.catch(function () {});
+      } catch (err) {}
+    }
+
+    function onFullscreenChange() {
+      var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl === deck) setPresent(true);
+      else if (present) setPresent(false);
+    }
+
+    /* ----- hash deep links: #work-signal opens the Signal slide ----- */
+
+    function slideFromHash() {
+      var h = location.hash || "";
+      if (h.indexOf("#work") !== 0) return -1;
+      var el = document.getElementById(h.slice(1));
+      if (!el) return -1;
+      return slides.indexOf(el);
+    }
+
+    function syncFromHash() {
+      var idx = slideFromHash();
+      if (idx >= 0) goTo(idx);
+    }
+
+    /* ----- events ----- */
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", function () {
+        userGo(current - 1);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function () {
+        userGo(current + 1);
+      });
+    }
+    if (notesBtn) {
+      notesBtn.addEventListener("click", function () {
+        if (notesEl && !notesEl.hidden) closeOverlay();
+        else openOverlay(notesEl, notesBtn);
+      });
+    }
+    if (barNotesBtn) {
+      barNotesBtn.addEventListener("click", function () {
+        if (notesEl && !notesEl.hidden) closeOverlay();
+        else openOverlay(notesEl, barNotesBtn);
+      });
+    }
+    if (sortBtn) {
+      sortBtn.addEventListener("click", function () {
+        if (sortEl && !sortEl.hidden) closeOverlay();
+        else openOverlay(sortEl, sortBtn);
+      });
+    }
+    if (presentBtn) {
+      presentBtn.addEventListener("click", function () {
+        if (present) {
+          setPresent(false);
+          exitFullscreen();
+          return;
+        }
+        setPresent(true);
+        var req = deck.requestFullscreen || deck.webkitRequestFullscreen;
+        if (req) {
+          try {
+            var res = req.call(deck);
+            if (res && res.catch) res.catch(function () {});
+          } catch (err) {}
+        }
+      });
+    }
+    if (barExitBtn) {
+      barExitBtn.addEventListener("click", function () {
+        setPresent(false);
+        exitFullscreen();
+      });
+    }
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+
+    deck.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var close = t.closest("[data-wk-close]");
+      if (close && deck.contains(close)) {
+        e.preventDefault();
+        closeOverlay();
+        return;
+      }
+      var go = t.closest("[data-wk-go]");
+      if (go && deck.contains(go)) {
+        e.preventDefault();
+        userGo(Number(go.getAttribute("data-wk-go")));
+        return;
+      }
+      var step = t.closest("[data-wk-step]");
+      if (step && deck.contains(step)) {
+        e.preventDefault();
+        userGo(current + Number(step.getAttribute("data-wk-step")));
+      }
+    });
+
+    if (sortGrid) {
+      sortGrid.addEventListener("click", function (e) {
+        var card = e.target && e.target.closest ? e.target.closest(".wk-sort-card") : null;
+        if (!card || !sortGrid.contains(card)) return;
+        var idx = Number(card.getAttribute("data-wk-sort"));
+        closeOverlay();
+        userGo(idx);
+      });
+    }
+
+    [notesEl, sortEl].forEach(function (sheet) {
+      if (!sheet) return;
+      sheet.addEventListener("pointerdown", function (e) {
+        if (e.target === sheet) closeOverlay();
+      });
+    });
+
+    function workInView() {
+      var r = frame.getBoundingClientRect();
+      var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      var shown = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+      return shown > Math.min(r.height * 0.45, 260);
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      var key = e.key;
+      var ae = document.activeElement;
+
+      if (openSheet) {
+        if (key === "Escape") {
+          e.preventDefault();
+          closeOverlay();
+          return;
+        }
+        if (key === "n" || key === "N") {
+          e.preventDefault();
+          closeOverlay();
+          return;
+        }
+        if (key === "Tab") {
+          var panel = openSheet.querySelector(".wk-sheet-panel");
+          if (!panel) return;
+          var list = sheetFocusables(panel);
+          if (!list.length) {
+            e.preventDefault();
+            return;
+          }
+          var first = list[0];
+          var last = list[list.length - 1];
+          var inside = panel.contains(ae);
+          if (e.shiftKey) {
+            if (!inside || ae === first) {
+              e.preventDefault();
+              last.focus();
+            }
+          } else if (!inside || ae === last) {
+            e.preventDefault();
+            first.focus();
+          }
+          return;
+        }
+        if (openSheet === sortEl) {
+          if (key === "ArrowRight" || key === "ArrowDown" || key === "ArrowLeft" || key === "ArrowUp") {
+            if (!sortGrid) return;
+            var cards = Array.prototype.slice.call(sortGrid.querySelectorAll(".wk-sort-card"));
+            if (!cards.length) return;
+            var at = cards.indexOf(ae);
+            if (at < 0) {
+              at = cards.findIndex(function (c) {
+                return c.classList.contains("is-current");
+              });
+            }
+            if (at < 0) at = 0;
+            var dir = key === "ArrowRight" || key === "ArrowDown" ? 1 : -1;
+            e.preventDefault();
+            cards[(at + dir + cards.length) % cards.length].focus();
+          }
+          return;
+        }
+        if (openSheet === notesEl) {
+          if (key === "ArrowLeft" || key === "PageUp") {
+            e.preventDefault();
+            userGo(current - 1);
+          } else if (key === "ArrowRight" || key === "PageDown") {
+            e.preventDefault();
+            userGo(current + 1);
+          }
+          return;
+        }
         return;
       }
 
-      var calm = still();
-      var viewMid = vh * 0.42;
-      var best = 0;
-      var bestDist = Infinity;
-
-      for (var i = 0; i < parts.length; i += 1) {
-        var p = parts[i];
-        var el = p.el;
-        var r = el.getBoundingClientRect();
-
-        var span = r.height + vh;
-        var pChap = calm ? 0.5 : span > 0 ? Math.max(0, Math.min(1, (vh * 0.86 - r.top) / span)) : 0;
-        if (Math.abs(pChap - p.pShown) > 0.0015) {
-          p.pShown = pChap;
-          el.style.setProperty("--p", pChap.toFixed(3));
-        }
-
-        var eChap = calm ? 0.5 : Math.max(0, Math.min(1, (vh * 0.94 - r.top) / (vh * 0.46)));
-        if (Math.abs(eChap - p.eShown) > 0.0015) {
-          p.eShown = eChap;
-          el.style.setProperty("--e", eChap.toFixed(3));
-        }
-
-        var dist =
-          r.top <= viewMid && r.bottom > viewMid
-            ? 0
-            : Math.min(Math.abs(r.top - viewMid), Math.abs(r.bottom - viewMid));
-        if (dist < bestDist) {
-          bestDist = dist;
-          best = i;
-        }
-
-        if (r.bottom < -vh * 0.4 || r.top > vh * 1.4) continue;
-
-        if (p.shot && p.pan) {
-          if (calm || p.panMax <= 0) {
-            if (p.panY !== 0) {
-              p.panY = 0;
-              p.pan.style.transform = "";
-            }
-          } else {
-            var sr = p.shot.getBoundingClientRect();
-            var denom = vh * 0.57 + sr.height;
-            var panP = denom > 0 ? Math.max(0, Math.min(1, (vh * 0.92 - sr.top) / denom)) : 0;
-            var y = p.panMax * panP;
-            if (Math.abs(y - p.panY) > 0.25) {
-              p.panY = y;
-              p.pan.style.transform = "translate3d(0," + y.toFixed(1) + "px,0)";
-            }
-          }
-        }
-
-        if (calm) applyCounts(p, 1);
-        else applyCounts(p, (vh * 0.9 - r.top) / (vh * 0.46));
+      if (key === "Escape" && present) {
+        setPresent(false);
+        exitFullscreen();
+        return;
       }
 
-      setActive(best);
+      var aeTag = ae && ae.tagName ? ae.tagName : "";
+      if (aeTag === "INPUT" || aeTag === "TEXTAREA" || aeTag === "SELECT" || (ae && ae.isContentEditable)) return;
 
-      if (indexBar) {
-        var prog = Math.max(0, Math.min(1, (viewMid - listRect.top) / Math.max(1, listRect.height)));
-        indexBar.style.transform = "scaleX(" + prog.toFixed(4) + ")";
+      var inDeck = !!(ae && deck.contains(ae));
+      var live = inDeck;
+      if (!live) {
+        /* Clicking a sheet backdrop focuses the work section itself.
+           Keep the deck keys live there instead of going dead. */
+        if (ae && section.contains(ae)) live = true;
+        else if (ae && ae !== document.body && ae !== document.documentElement) return;
+        else live = workInView();
       }
-    }
+      if (!live) return;
 
-    function measure() {
-      measureBar();
-      for (var i = 0; i < parts.length; i += 1) {
-        var p = parts[i];
-        if (p.shot && p.pan) {
-          p.panMax = Math.max(0, p.pan.offsetHeight - p.shot.clientHeight);
-        }
+      if (key === "n" || key === "N") {
+        e.preventDefault();
+        if (notesEl && !notesEl.hidden) closeOverlay();
+        else openOverlay(notesEl, notesBtn || stage);
+      } else if (key === "ArrowLeft") {
+        e.preventDefault();
+        userGo(current - 1);
+      } else if (key === "ArrowRight") {
+        e.preventDefault();
+        userGo(current + 1);
+      } else if (key === "Home") {
+        e.preventDefault();
+        userGo(0);
+      } else if (key === "End") {
+        e.preventDefault();
+        userGo(slides.length - 1);
+      } else if (inDeck && key === "PageUp") {
+        e.preventDefault();
+        userGo(current - 1);
+      } else if (inDeck && key === "PageDown") {
+        e.preventDefault();
+        userGo(current + 1);
       }
-      if (track) {
-        track.classList.toggle("is-overflowing", track.scrollWidth > track.clientWidth + 4);
-      }
-      if (still()) {
-        for (var j = 0; j < parts.length; j += 1) {
-          parts[j].el.classList.add("is-in");
-          applyCounts(parts[j], 1);
-        }
-      }
-      queue();
-    }
+    });
 
-    /* Pointer tilt and glare on the browser frame, fine pointers only. */
-    parts.forEach(function (p) {
-      var zone = p.el.querySelector(".wc-preview");
-      var frame = p.el.querySelector(".wc-frame");
-      if (!zone || !frame) return;
-      var pending = null;
-      var tiltRaf = 0;
-
-      function applyTilt() {
-        tiltRaf = 0;
-        if (!pending) return;
-        var ev = pending;
-        pending = null;
-        if (still() || !fineQuery.matches) return;
-        var r = frame.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        var x = Math.max(-0.62, Math.min(0.62, (ev.clientX - r.left) / r.width - 0.5));
-        var y = Math.max(-0.62, Math.min(0.62, (ev.clientY - r.top) / r.height - 0.5));
-        frame.style.setProperty("--ry", (x * 8).toFixed(2) + "deg");
-        frame.style.setProperty("--rx", (-y * 7).toFixed(2) + "deg");
-        frame.style.setProperty("--mx", ((x + 0.5) * 100).toFixed(1) + "%");
-        frame.style.setProperty("--my", ((y + 0.5) * 100).toFixed(1) + "%");
-      }
-
-      zone.addEventListener("pointermove", function (e) {
-        if (e.pointerType === "touch" || still()) return;
-        pending = e;
-        if (!tiltRaf) tiltRaf = requestAnimationFrame(applyTilt);
+    if (viewport) {
+      var sx = 0;
+      var sy = 0;
+      var trackId = -1;
+      viewport.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "mouse") return;
+        trackId = e.pointerId;
+        sx = e.clientX;
+        sy = e.clientY;
       });
-      zone.addEventListener("pointerleave", function () {
-        pending = null;
-        frame.style.setProperty("--rx", "0deg");
-        frame.style.setProperty("--ry", "0deg");
+      window.addEventListener("pointerup", function (e) {
+        if (trackId === -1 || e.pointerId !== trackId) return;
+        trackId = -1;
+        var dx = e.clientX - sx;
+        var dy = e.clientY - sy;
+        if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+        userGo(dx < 0 ? current + 1 : current - 1);
       });
-    });
-
-    window.addEventListener("scroll", queue, { passive: true });
-    var resizeTimer = 0;
-    window.addEventListener("resize", function () {
-      if (resizeTimer) clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(measure, 90);
-      queue();
-    });
-    if (motionQuery.addEventListener) motionQuery.addEventListener("change", measure);
-    else if (motionQuery.addListener) motionQuery.addListener(measure);
-    window.addEventListener("load", measure);
-    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
-      document.fonts.ready.then(measure);
+      window.addEventListener("pointercancel", function () {
+        trackId = -1;
+      });
     }
-    parts.forEach(function (p) {
-      var img = p.pan ? p.pan.querySelector("img") : null;
-      if (img && !img.complete) img.addEventListener("load", measure, { once: true });
-    });
 
-    measure();
-    if (queued) {
-      cancelAnimationFrame(raf);
-      queued = false;
-      raf = 0;
-    }
-    draw();
+    window.addEventListener("hashchange", syncFromHash);
+    window.addEventListener("popstate", syncFromHash);
+
+    deck.classList.add("wk-ready");
+    void track.offsetWidth;
+    var initial = slideFromHash();
+    if (initial < 0) initial = 0;
+    goTo(initial, { instant: true });
+    syncTools();
   }
 
   /* ---------- start ---------- */
