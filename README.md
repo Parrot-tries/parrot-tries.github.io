@@ -1,6 +1,6 @@
 # Sugat Bhattarai — portfolio
 
-One page, dark and editorial. No framework, no build step. Plain HTML, CSS and
+ One page, dark and editorial. No framework, no build step. Plain HTML, CSS and
 JavaScript, plus one Worker for the guestbook and one for the map data.
 
 Live: https://parrot-tries.github.io/ (GitHub Pages)
