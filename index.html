@@ -62,7 +62,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=2026-12-19b" />
+    <link rel="stylesheet" href="styles.css?v=2026-12-19c" />
 
     <script>
       /* The loader is opt-in: no JS means no overlay, ever. */
@@ -548,29 +548,40 @@
       </section>
 
       <!-- 04 · stack -->
-      <section class="section" id="stack">
-        <div class="shell">
+      <section class="section stack-section" id="stack">
+        <div class="shell stack-head">
           <div class="section-head">
             <p class="section-num">04 <span>/ Stack</span></p>
             <h2 class="section-title">Tools,<br /><em>honestly</em></h2>
             <p class="section-lede" id="stackIntro"></p>
           </div>
-          <div class="stack-stage reveal" id="stackStage">
-            <div class="stack-preview">
-              <p class="stack-count"><span id="stackIdx">01</span><i>/</i><span id="stackTotal">08</span></p>
-              <h3 class="stack-name" id="stackName">HTML</h3>
-              <p class="stack-role" id="stackRole">Structure</p>
-              <div class="stack-meta">
-                <span class="stack-state is-use" id="stackState">Use</span>
-                <p class="stack-note" id="stackNote"></p>
+        </div>
+        <div class="stack-track" id="stackTrack">
+          <div class="stack-pin" id="stackPin">
+            <div class="shell stack-shell">
+              <div class="stack-stage reveal" id="stackStage">
+                <div class="stack-glow" aria-hidden="true"></div>
+                <div class="stack-preview">
+                  <p class="stack-count"><span id="stackIdx">01</span><i>/</i><span id="stackTotal">08</span></p>
+                  <h3 class="stack-name" id="stackName">HTML</h3>
+                  <p class="stack-role" id="stackRole">Structure</p>
+                  <div class="stack-meta">
+                    <span class="stack-state is-use" id="stackState">Use</span>
+                    <p class="stack-note" id="stackNote"></p>
+                  </div>
+                </div>
+                <div class="stack-rig" aria-hidden="true">
+                  <span class="stack-floor"></span>
+                  <div class="stack-tower" id="stackTower"></div>
+                </div>
+                <svg class="stack-lines" id="stackLines" aria-hidden="true" focusable="false"><g id="stackWires"></g><circle r="2.6" /></svg>
+                <ol class="stack-list" id="stackList" aria-label="Tools I use, most reached for first"></ol>
+                <div class="stack-progress" aria-hidden="true">
+                  <span class="stack-progress-label">Scroll to cycle</span>
+                  <i class="stack-progress-track"><b id="stackBar"></b></i>
+                </div>
               </div>
             </div>
-            <div class="stack-rig" aria-hidden="true">
-              <span class="stack-floor"></span>
-              <div class="stack-tower" id="stackTower"></div>
-            </div>
-            <svg class="stack-lines" id="stackLines" aria-hidden="true" focusable="false"><g id="stackWires"></g><circle r="2.6" /></svg>
-            <ol class="stack-list" id="stackList" aria-label="Tools I use, most reached for first"></ol>
           </div>
         </div>
       </section>
@@ -751,7 +762,7 @@
     <script src="stars.js?v=2026-12-18e"></script>
     <script src="globe.js?v=2026-12-18c"></script>
     <script src="guestbook.js?v=2026-12-18c"></script>
-    <script src="app.js?v=2026-12-19b"></script>
+    <script src="app.js?v=2026-12-19c"></script>
     <script src="grain.js?v=2026-12-18c"></script>
     <script src="deck.js?v=2026-12-16d"></script>
   </body>

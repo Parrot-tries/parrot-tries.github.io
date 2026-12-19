@@ -362,6 +362,9 @@
       var idxEl = $("stackIdx");
       var totalEl = $("stackTotal");
       var stage = $("stackStage");
+      var track = $("stackTrack");
+      var stackSection = $("stack");
+      var stackBarEl = $("stackBar");
       var lines = $("stackLines");
       var wires = $("stackWires");
       var lineDot = lines ? lines.querySelector("circle") : null;
@@ -501,6 +504,7 @@
       function write(i) {
         var t = tools[i];
         if (!t) return;
+        if (stage) stage.style.setProperty("--stack-acc", colorOf(t));
         if (nameEl) nameEl.textContent = t.name;
         if (roleEl) roleEl.textContent = t.role;
         if (noteEl) noteEl.textContent = t.note || "";
@@ -515,6 +519,7 @@
       function choose(i, immediate) {
         if (i === chosen || !tools[i]) return;
         chosen = i;
+        if (stage) stage.style.setProperty("--stack-acc", colorOf(tools[i]));
         if (tower) {
           Array.prototype.forEach.call(tower.children, function (p, k) {
             p.classList.toggle("is-on", k === i);
@@ -551,6 +556,139 @@
 
       choose(0, true);
 
+      /* Scroll sequence: on wide, moving screens the track pins the stage
+         and each tool gets a chapter of the scroll. Clicking a row jumps
+         to its chapter; on phones and calm modes the stage stays put. */
+      var stackPinQuery = window.matchMedia("(min-width: 900px)");
+      var stackReduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      var stkMode = "";
+      var stkActive = false;
+      var stkRaf = 0;
+      var stkPinIdx = -1;
+
+      function stkClamp(v, a, b) {
+        return v < a ? a : v > b ? b : v;
+      }
+
+      function stkStill() {
+        return stackReduceQuery.matches || window.__LEAN__ === true || document.documentElement.classList.contains("is-lean");
+      }
+
+      function stkPickMode() {
+        if (stkStill()) return "still";
+        return stackPinQuery.matches ? "pin" : "flow";
+      }
+
+      function stkSpan() {
+        if (!track) return 0;
+        var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+        return Math.max(0, track.offsetHeight - vh);
+      }
+
+      function stkTarget(i) {
+        if (!track) return null;
+        var span = stkSpan();
+        var r = track.getBoundingClientRect();
+        var base = r.top + (window.scrollY || window.pageYOffset || 0);
+        var q = (i + 0.5) / Math.max(1, tools.length);
+        return Math.round(base + span * (0.04 + q * 0.92));
+      }
+
+      function stkJump(i) {
+        var y = stkTarget(i);
+        if (y == null) {
+          choose(i, true);
+          return;
+        }
+        choose(i, true);
+        try {
+          window.scrollTo({ top: y, behavior: "smooth" });
+        } catch (err) {
+          window.scrollTo(0, y);
+        }
+      }
+
+      function stkFrame() {
+        stkRaf = 0;
+        if (!stkActive || stkMode !== "pin" || !track) return;
+        var vh = window.innerHeight || document.documentElement.clientHeight || 1;
+        var span = Math.max(1, track.offsetHeight - vh);
+        var r = track.getBoundingClientRect();
+        var p = stkClamp(-r.top / span, 0, 1);
+        if (stage) stage.style.setProperty("--stack-p", p.toFixed(4));
+        if (stackBarEl) stackBarEl.style.transform = "scaleX(" + p.toFixed(4) + ")";
+        var q = stkClamp((p - 0.04) / 0.92, 0, 1);
+        var idx = Math.min(Math.max(0, tools.length - 1), Math.floor(q * tools.length));
+        if (idx !== stkPinIdx) {
+          stkPinIdx = idx;
+          choose(idx);
+        }
+        stkRaf = requestAnimationFrame(stkFrame);
+      }
+
+      function stkStart() {
+        if (stkRaf || stkMode !== "pin") return;
+        stkRaf = requestAnimationFrame(stkFrame);
+      }
+
+      function stkStop() {
+        if (stkRaf) cancelAnimationFrame(stkRaf);
+        stkRaf = 0;
+      }
+
+      function stkApplyMode() {
+        var next = stkPickMode();
+        if (next === stkMode) return;
+        stkStop();
+        stkMode = next;
+        stkPinIdx = -1;
+        if (stage) stage.style.removeProperty("--stack-p");
+        if (stackBarEl) stackBarEl.style.transform = "";
+        if (stackSection) {
+          stackSection.classList.remove("stk-pin", "stk-flow", "stk-still");
+          stackSection.classList.add("stk-" + stkMode);
+        }
+        if (stkMode === "pin") {
+          var sr = stackSection ? stackSection.getBoundingClientRect() : null;
+          stkActive = !!sr && sr.bottom > 0 && sr.top < (window.innerHeight || document.documentElement.clientHeight || 0);
+          if (stkActive) stkStart();
+        } else {
+          stkActive = false;
+        }
+        requestAnimationFrame(function () {
+          queueLines();
+          drawLines();
+        });
+      }
+
+      if (window.viewportWatch && stackSection) {
+        window.viewportWatch(
+          stackSection,
+          function (r, vh) {
+            return r.bottom > -80 && r.top < vh + 80;
+          },
+          function (on) {
+            stkActive = on;
+            if (stkMode === "pin") {
+              if (on) stkStart();
+              else stkStop();
+            }
+          }
+        );
+      } else {
+        stkActive = true;
+      }
+
+      if (stackPinQuery.addEventListener) {
+        stackPinQuery.addEventListener("change", stkApplyMode);
+        stackReduceQuery.addEventListener("change", stkApplyMode);
+      } else if (stackPinQuery.addListener) {
+        stackPinQuery.addListener(stkApplyMode);
+        stackReduceQuery.addListener(stkApplyMode);
+      }
+
+      stkApplyMode();
+
       var resizeTimer = 0;
       window.addEventListener("resize", function () {
         if (resizeTimer) clearTimeout(resizeTimer);
@@ -580,7 +718,10 @@
         });
         list.addEventListener("click", function (e) {
           var b = e.target.closest(".stack-row");
-          if (b) choose(Number(b.getAttribute("data-i")), true);
+          if (!b) return;
+          var i = Number(b.getAttribute("data-i"));
+          if (stkMode === "pin") stkJump(i);
+          else choose(i, true);
         });
         list.addEventListener("keydown", function (e) {
           if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Home" && e.key !== "End") return;

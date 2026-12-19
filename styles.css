@@ -2676,6 +2676,14 @@ textarea {
 
 /* ---------- stack ---------- */
 
+.section.stack-section {
+  display: block;
+}
+
+.stack-track {
+  position: relative;
+}
+
 .stack-stage {
   position: relative;
   display: grid;
@@ -2685,6 +2693,23 @@ textarea {
   border-top: 1px solid var(--line);
   padding-top: clamp(22px, 3.2vw, 42px);
   min-height: clamp(400px, 50vh, 530px);
+}
+
+.stack-glow {
+  position: absolute;
+  inset: -18% 0 -8% 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--stack-acc, #f2efe8);
+  opacity: 0.12;
+  -webkit-mask-image: radial-gradient(48% 56% at 56% 48%, #000 0%, rgba(0, 0, 0, 0.72) 38%, transparent 74%);
+  mask-image: radial-gradient(48% 56% at 56% 48%, #000 0%, rgba(0, 0, 0, 0.72) 38%, transparent 74%);
+  transform: translate3d(calc((var(--stack-p, 0.5) - 0.5) * 48px), calc((var(--stack-p, 0.5) - 0.5) * -30px), 0);
+  transition: background-color 0.75s ease;
+}
+
+.stack-progress {
+  display: none;
 }
 
 .stack-preview,
@@ -2752,7 +2777,8 @@ textarea {
 }
 
 .stack-count span:first-child {
-  color: var(--paper);
+  color: var(--stack-acc, var(--paper));
+  transition: color 0.45s ease;
 }
 
 .stack-name {
@@ -2763,12 +2789,13 @@ textarea {
   line-height: 0.82;
   letter-spacing: -0.035em;
   white-space: nowrap;
-  transition: opacity 0.16s ease, transform 0.2s var(--ease);
+  text-shadow: 0 0 70px color-mix(in srgb, var(--stack-acc, #f2efe8) 24%, transparent);
+  transition: opacity 0.16s ease, transform 0.2s var(--ease), text-shadow 0.45s ease;
 }
 
 .stack-name.is-out {
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(14px) scale(0.985);
 }
 
 .stack-role {
@@ -2777,7 +2804,8 @@ textarea {
   font-size: 0.6rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #8d887e;
+  color: color-mix(in srgb, var(--stack-acc, #8d887e) 48%, #8d887e);
+  transition: color 0.45s ease;
 }
 
 .stack-meta {
@@ -2786,6 +2814,7 @@ textarea {
   gap: 12px;
   border-top: 1px solid var(--line);
   padding-top: clamp(14px, 1.8vw, 20px);
+  transition: border-color 0.45s ease;
 }
 
 .stack-state {
@@ -2797,11 +2826,13 @@ textarea {
   border: 1px solid var(--line);
   padding: 3px 7px;
   white-space: nowrap;
+  transition: color 0.45s ease, border-color 0.45s ease, background-color 0.45s ease;
 }
 
 .stack-state.is-use {
-  color: #9be2b4;
-  border-color: rgba(155, 226, 180, 0.3);
+  color: color-mix(in srgb, var(--stack-acc, #9be2b4) 72%, #ffffff);
+  border-color: color-mix(in srgb, var(--stack-acc, #9be2b4) 42%, transparent);
+  background-color: color-mix(in srgb, var(--stack-acc, #9be2b4) 7%, transparent);
 }
 
 .stack-note {
@@ -2924,11 +2955,12 @@ textarea {
   padding: 11px 0;
   border: 0;
   border-bottom: 1px solid var(--line);
+  border-radius: 2px;
   background: none;
   color: inherit;
   text-align: left;
   cursor: none;
-  transition: padding-left 0.35s var(--ease), border-color 0.3s ease;
+  transition: padding-left 0.35s var(--ease), border-color 0.3s ease, background-color 0.35s ease, box-shadow 0.35s ease;
 }
 
 .stack-row:hover,
@@ -2937,7 +2969,9 @@ textarea {
 }
 
 .stack-row.is-on {
-  border-bottom-color: rgba(242, 239, 232, 0.3);
+  border-bottom-color: color-mix(in srgb, var(--stack-acc, #f2efe8) 48%, var(--line));
+  background-color: color-mix(in srgb, var(--stack-acc, #f2efe8) 9%, transparent);
+  box-shadow: inset 2px 0 0 var(--stack-acc, var(--paper));
 }
 
 .stack-row-mark {
@@ -2985,13 +3019,110 @@ textarea {
   transform: translateX(3px);
 }
 
-.stack-row.is-on .stack-row-role {
+.stack-row:hover .stack-row-role {
   color: #b5afa3;
+}
+
+.stack-row.is-on .stack-row-role {
+  color: color-mix(in srgb, var(--stack-acc, #f2efe8) 42%, #b5afa3);
 }
 
 .stack-row:focus-visible {
   outline: 1px solid rgba(242, 239, 232, 0.4);
   outline-offset: 3px;
+}
+
+/* Pinned sequence: one sticky stage, ten chapters, the rig and the
+   preview cycle as the track scrolls past. Off by default so phones,
+   calm modes and no-JS keep the stacked stage. */
+@media (min-width: 900px) {
+  .section.stack-section.stk-pin {
+    padding-bottom: 0;
+  }
+
+  .stack-section.stk-pin .stack-track {
+    height: 580vh;
+  }
+
+  .stack-section.stk-pin .stack-pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .stack-section.stk-pin .stack-stage {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.02fr) minmax(0, 0.86fr);
+    height: min(74svh, 700px);
+    min-height: min(540px, 94svh);
+    margin: 0;
+    padding-top: 18px;
+    padding-bottom: 38px;
+    overflow: hidden;
+  }
+
+  .stack-section.stk-pin .stack-preview,
+  .stack-section.stk-pin .stack-rig,
+  .stack-section.stk-pin .stack-list {
+    order: 0;
+  }
+
+  .stack-section.stk-pin .stack-preview {
+    min-height: 350px;
+  }
+
+  .stack-section.stk-pin .stack-list {
+    grid-column: auto;
+  }
+
+  .stack-section.stk-pin .stack-lines {
+    display: block;
+  }
+
+  .stack-section.stk-pin .stack-row {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+
+  .stack-section.stk-pin .stack-progress {
+    position: absolute;
+    left: 0;
+    right: clamp(356px, 30vw, 390px);
+    bottom: 0;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    pointer-events: none;
+    font-family: var(--mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .stack-progress-label {
+    white-space: nowrap;
+  }
+
+  .stack-progress-track {
+    position: relative;
+    flex: 1;
+    height: 1px;
+    background-color: var(--line);
+    overflow: hidden;
+  }
+
+  .stack-progress-track b {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--stack-acc, #f2efe8) 55%, transparent), var(--stack-acc, var(--paper)));
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: background 0.45s ease;
+  }
 }
 
 @media (max-width: 1120px) {
@@ -3037,10 +3168,17 @@ textarea {
   .stack-plate,
   .stack-plate-face,
   .stack-plate-face svg,
+  .stack-glow,
+  .stack-count span:first-child,
   .stack-name,
+  .stack-role,
+  .stack-meta,
+  .stack-state,
   .stack-row,
   .stack-row-name,
+  .stack-row-role,
   .stack-row-mark svg,
+  .stack-progress-track b,
   .stack-lines {
     transition: none;
   }
