@@ -184,7 +184,7 @@ and a polite live region announces the current project. Dots, arrows and
 ArrowLeft / ArrowRight keys jump to each project's start, so the image always
 arrives first; inactive slides are `inert`. The stage releases at the section's
 end.
-Below 1024px, or when reduced motion is requested, the ten cases stay a plain
+Below 1024px, or when reduced motion is requested, the eight cases stay a plain
 vertical stack with the deck controls hidden. Short viewports reserve the sound
 dock's corner so the copy never sits under the player.
 

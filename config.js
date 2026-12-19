@@ -10,7 +10,7 @@ const SITE_CONFIG = {
   meta: {
     title: "Sugat Bhattarai",
     description:
-      "Sugat Bhattarai, 16, Kathmandu. Self-taught web developer. Small, fast sites in plain HTML, CSS and JavaScript. No frameworks. Live work: weather, a 30-year climate archive, live air quality, a solar clock and a guestbook.",
+      "Sugat Bhattarai, 16, Kathmandu. Eight projects: Echo Forge in Rust, Trace Zero browser verification, a curated web archive, two developer tools, 30 years of climate data, a solar clock and a sample game log.",
     url: "https://parrot-tries.github.io",
     themeColor: "#0a0a0c"
   },
@@ -98,7 +98,7 @@ const SITE_CONFIG = {
       label: "Open to work · remote friendly"
     },
     pitch:
-      "Hi — I'm Sugat Bhattarai, a 16-year-old self-taught web developer in Kathmandu, Nepal. I build small, fast sites by hand with HTML, CSS and JavaScript: no frameworks, no build step. Recent work: live weather for four places in Nepal, a 30-year Kathmandu climate ledger, a live air-quality page, a solar clock, and this portfolio with a canvas globe and a Worker-backed guestbook. I'm open to freelance work, remote internships and junior front-end roles. Portfolio: https://is.gd/sugat · Email: sugatbhattarai15@gmail.com",
+      "Sugat Bhattarai, a 16-year-old self-taught web developer in Kathmandu, Nepal. Builds small, fast sites by hand with HTML, CSS and JavaScript: no frameworks, no build step. Recent work: live weather for four places in Nepal, a 30-year Kathmandu climate ledger, a live air-quality page, a solar clock, and this portfolio with a canvas globe and a Worker-backed guestbook. Open to freelance work, remote internships and junior front-end roles.",
     socials: [
       { label: "GitHub", handle: "parrot-tries", url: "https://github.com/parrot-tries" },
       { label: "Instagram", handle: "sugatbhattar.ai", url: "https://instagram.com/sugatbhattar.ai" },
@@ -126,7 +126,7 @@ const SITE_CONFIG = {
   },
 
   receipts: [
-    { value: "10", label: "projects shipped" },
+    { value: "8", label: "projects shipped" },
     { value: "0", label: "frameworks" },
     { value: "29 KB", label: "weather page" },
     { value: "16", label: "years old · Kathmandu" }
@@ -136,7 +136,7 @@ const SITE_CONFIG = {
     lead:
       "16. Kathmandu. Self-taught. I got into computers through games, then wanted a page that was actually mine — so I learned HTML, CSS and JavaScript one broken layout at a time.",
     paragraphs: [
-      "No CS degree yet, no office badge. What I have is finished work: ten projects that run, a live guestbook backed by a real database, and a bug list I keep for myself. I build the whole thing — the layout, the code, and the place where it lives.",
+      "No CS degree yet, no office badge. What I have is finished work: eight projects that run, a live guestbook backed by a real database, and a bug list I keep for myself. I build the whole thing — the layout, the code, and the place where it lives.",
       "Everything here is plain HTML, CSS and JavaScript. It has to open on a slow phone with two bars of signal, or it does not count.",
       "I learn by building the thing badly first, then fixing it. I read the source of pages I like. I keep notes on what broke, so I do not break it twice. Most of what I know came from games, esports streams and a browser with the inspect panel open.",
       "Next, I want harder problems and real users: a live map, a form that saves, a page that survives a dropped connection. When I am not at the screen I am gaming or watching esports."
@@ -159,7 +159,7 @@ const SITE_CONFIG = {
   now: {
     heading: "Right now",
     items: [
-      { k: "Building", v: "This page, plus a climate ledger, an air-quality page and a solar clock for Kathmandu." },
+      { k: "Building", v: "Echo Forge, plus a climate ledger, an air-quality page and a solar clock for Kathmandu." },
       { k: "Learning", v: "Canvas, page speed, and my first TypeScript." },
       { k: "Fixing", v: "Bugs I find rereading my own code. There are always some." },
       { k: "Reading", v: "Other people's source code, one page at a time." },
@@ -170,10 +170,45 @@ const SITE_CONFIG = {
   work: {
     heading: "Work",
     intro:
-      "Ten builds I shipped and still look after. Each one names the problem, the hard part, and what I would change next.",
+      "Eight builds I shipped and still look after. Each one names the problem, the hard part, and what I would change next.",
     /* acc is sampled from each demo's own stylesheet, so the reel takes
        on the colour the project already uses instead of a decorative one. */
     items: [
+      {
+        id: "echoforge",
+        acc: "#2f6fbe",
+        title: "Echo Forge",
+        year: "2026",
+        role: "Design and code",
+        kind: "Workspace history",
+        outcome: "91 tests · 5 crates · 2 migrations · 0 telemetry",
+        lede:
+          "A local-first Rust application for workspace history. It records explicitly authorized workspace metadata and filesystem events in local SQLite, with no network code and no telemetry.",
+        problem:
+          "A workspace changes file by file, and the next edit can hide what broke. I wanted a history tool that watches only roots you explicitly enroll, keeps every record on your machine, and never mistakes an incomplete scan for a deletion.",
+        hard:
+          "Consent had to hold while the observer was running. Enrollment refuses unsafe roots, pausing or forgetting a workspace stops its observer, ignore rules can be dry-run before saving, and queue overflows or incomplete scans become recorded gaps. Backups use a SQLite snapshot and verify the manifest, hashes, schema and row counts before being trusted.",
+        did: [
+          "Rust workspace with five crates: core, storage, observer, app and CLI",
+          "Explicit enrollment with consent, lifecycle controls and ignore rules with dry-run",
+          "Filesystem observer with a bounded queue, deduplication, checkpoints and gap records",
+          "SQLite storage through SQLx with embedded migrations 0001 and 0002",
+          "Consistent backup snapshots plus read-only verification of manifest, SHA-256 and integrity",
+          "91 passing tests; timeline, search and the TUI are marked unavailable in this pre-release"
+        ],
+        stats: [
+          { k: "Crates", v: "5" },
+          { k: "Tests", v: "91" },
+          { k: "Migrations", v: "2" },
+          { k: "Telemetry", v: "0" }
+        ],
+        next:
+          "Finish the planned timeline, snapshot comparison and search, then add the TUI while keeping the same local-first defaults.",
+        tags: ["Rust", "SQLite", "SQLx", "Clap", "Notify"],
+        live: "https://parrot-tries.github.io/echoforge/",
+        repo: "https://github.com/Parrot-tries/echoforge",
+        preview: "echoforge"
+      },
       {
         id: "tracezero",
         acc: "#6ea8ff",
@@ -315,41 +350,6 @@ const SITE_CONFIG = {
         preview: "scriptguard"
       },
       {
-        id: "weather",
-        acc: "#ff6a2b",
-        title: "Skyline Nepal",
-        year: "2026",
-        role: "Design and code",
-        kind: "Live weather",
-        outcome: "29 KB · 4 places · 7 days · 0 chart libraries",
-        lede:
-          "The real weather in four places in Nepal, read from a free weather service. Switch the place and the whole page changes colour with the sky.",
-        problem:
-          "Weather pages for Nepal are heavy and full of ads. On a slow phone in the hills they take too long to open. I wanted one page that loads fast, shows the next seven days, and tells me which day is best for a walk.",
-        hard:
-          "The hard part was not the request. It was the empty case. When the service is down the page must say so and show no old numbers, and one broken place must not break the other three.",
-        did: [
-          "Four places, one request each, sent together with Promise.all",
-          "A failed place is named in a small note; the other places still draw",
-          "Seven day bars drawn with CSS from the real low and high",
-          "A trek planner scores each day: rain counts most, then how far the top is from 16°C",
-          "Over 28 weather codes mapped to a word and an icon",
-          "A read time under every view, so you know how fresh the numbers are"
-        ],
-        stats: [
-          { k: "Places", v: "4" },
-          { k: "Days", v: "7" },
-          { k: "Page size", v: "29 KB" },
-          { k: "Chart libraries", v: "0" }
-        ],
-        next:
-          "Save the last good reading for a few minutes, so jumping between places does not call the service again. Then replace the fixed four with a search box.",
-        tags: ["HTML", "CSS", "JavaScript", "Open-Meteo"],
-        live: "demos/weather.html",
-        repo: "",
-        preview: "weather"
-      },
-      {
         id: "monsoon-ledger",
         acc: "#63b3ff",
         title: "Monsoon Ledger",
@@ -383,41 +383,6 @@ const SITE_CONFIG = {
         live: "demos/monsoon.html",
         repo: "",
         preview: "climate"
-      },
-      {
-        id: "air-kathmandu",
-        acc: "#c8f05a",
-        title: "Air Kathmandu",
-        year: "2026",
-        role: "Design and code",
-        kind: "Live air quality",
-        outcome: "25 KB · 48-hour chart · 0 libraries",
-        lede:
-          "The current PM2.5, PM10 and US AQI for the valley from the CAMS hourly model, plus 48 hours of the same feed.",
-        problem:
-          "Weather tells you what the sky looks like; it does not tell you what is in it. I wanted a small page that opens with the current fine-particle number and leaves no doubt about when it was read.",
-        hard:
-          "The feed is a model, not a street sensor. The page has to pick the right hour in Kathmandu time, draw a line across the past and next day, and leave every label empty when the source fails.",
-        did: [
-          "One CAMS request through Open-Meteo: PM2.5, PM10 and US AQI",
-          "The current hour is matched in Asia/Kathmandu, not the device timezone",
-          "A 48-hour SVG line chart with the WHO 15 µg/m³ guideline and a now marker",
-          "US AQI colour and label change with the reading",
-          "24-hour mean and peak are calculated from the same hourly arrays",
-          "When the feed fails the page says so and fills in no numbers"
-        ],
-        stats: [
-          { k: "Feed", v: "Hourly" },
-          { k: "Chart", v: "48 h" },
-          { k: "Page size", v: "25 KB" },
-          { k: "Libraries", v: "0" }
-        ],
-        next:
-          "Keep the last good reading for fifteen minutes, so a refresh does not depend on a second trip to the API. Then add a small history strip once there is a month of readings to show.",
-        tags: ["HTML", "CSS", "JavaScript", "SVG", "CAMS"],
-        live: "demos/air.html",
-        repo: "",
-        preview: "air"
       },
       {
         id: "sunline",
@@ -487,39 +452,6 @@ const SITE_CONFIG = {
         live: "demos/game-stats.html",
         repo: "",
         preview: "chart"
-      },
-      {
-        id: "portfolio",
-        acc: "#c9f75a",
-        title: "This site",
-        year: "2026",
-        role: "Design, code, writing",
-        kind: "Personal site",
-        outcome: "0 frameworks · 1 config file · 1 page",
-        lede:
-          "The page you are reading. One page, no framework, a globe you can turn, a live clock in Nepal time and a guestbook you can sign.",
-        problem:
-          "I needed one page that shows how I work, not a list of badges. It had to open fast on the phone I actually own, and it had to feel like me.",
-        hard:
-          "The globe. A canvas does not know where Nepal is. I had to turn latitude and longitude into a sphere, hide the far side, and keep it smooth while a finger drags it.",
-        did: [
-          "The main copy, work, links and clocks come from one config file",
-          "Country borders from Natural Earth, cut down to 154 KB and turned into points",
-          "A guestbook with a Worker and a small database; notes go straight to the wall and I can hide spam",
-          "Keyboard focus, a skip link, and a calmer page when reduced motion is on"
-        ],
-        stats: [
-          { k: "Frameworks", v: "0" },
-          { k: "Code and text", v: "~140 KB" },
-          { k: "Fonts", v: "3" },
-          { k: "Guestbook", v: "Worker" }
-        ],
-        next:
-          "Move to a domain of my own, and write one short post for every project so the details live outside this page too.",
-        tags: ["HTML", "CSS", "JavaScript", "Canvas", "Worker"],
-        live: "",
-        repo: "",
-        preview: "page"
       }
     ]
   },
@@ -529,7 +461,7 @@ const SITE_CONFIG = {
     titleA: "Hire the kid",
     titleB: "who ships.",
     text:
-      "No framework, no fluff, no invoice surprise. I am 16, self-taught, and I have already shipped ten builds that run in the wild. Give me a small problem with a real deadline and watch what happens.",
+      "No framework, no fluff, no invoice surprise. I am 16, self-taught, and I have already shipped eight builds that run in the wild. Give me a small problem with a real deadline and watch what happens.",
     roles: ["Freelance small sites", "Remote internship", "Junior front-end", "Fixes & speed-ups"],
     copyLabel: "Copy my pitch",
     mailLabel: "Email me"

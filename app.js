@@ -75,16 +75,14 @@
 
   /* Real captures of the live demos, shot from the pages themselves. */
   var COVERS = {
+    echoforge: "images/echoforge.jpg",
     tracezero: "images/tracezero.jpg",
     signal: "images/signal.jpg",
     ghostcheck: "images/ghostcheck.jpg",
     scriptguard: "images/scriptguard.jpg",
-    weather: "images/weather.jpg",
     "monsoon-ledger": "images/monsoon.jpg",
-    "air-kathmandu": "images/air.jpg",
     sunline: "images/sunline.jpg",
-    "game-stats": "images/game-stats.jpg",
-    portfolio: "images/portfolio.jpg"
+    "game-stats": "images/game-stats.jpg"
   };
 
   /* Work reel: one pinned scene per project, rendered from config.js.
@@ -167,12 +165,6 @@
           '<div class="wk-lay wk-card" data-d="1.5" aria-hidden="true">' +
             '<span class="wk-card-k">Outcome</span><p>' + esc(w.outcome) + "</p>" +
           "</div>";
-      }
-      if (w.id === "portfolio") {
-        layersHTML +=
-          '<figure class="wk-lay wk-phone" data-d="2.6" aria-hidden="true">' +
-            '<img src="images/portfolio-phone.jpg" alt="" width="780" height="1688" loading="lazy" decoding="async" draggable="false">' +
-          "</figure>";
       }
     }
 
