@@ -87,11 +87,13 @@
     portfolio: "images/portfolio.jpg"
   };
 
-  /* Work deck: a cover slide plus one slide per project, all rendered
-     from config.js. The sorter and the dots are built from the same
-     list so config.js stays the only place to edit. */
+  /* Work reel: one pinned scene per project, rendered from config.js.
+     Each scene carries its own accent, pattern and floating layers so
+     config.js stays the only place to edit. */
 
-  function workDeckSlideHTML(w, i, items) {
+  var WK_PATTERNS = ["a", "b", "c", "d"];
+
+  function workReelSceneHTML(w, i, items) {
     var total = items.length;
     var n = String(i + 1).padStart(2, "0");
     var pad = String(total).padStart(2, "0");
@@ -101,7 +103,10 @@
       .replace(/^https?:\/\//, "")
       .replace(/\/$/, "");
     var ext = /^https?:/i.test(href) ? ' target="_blank" rel="noopener"' : "";
-    var statsHTML = (w.stats || [])
+    var state = w.live ? "Live" : w.repo ? "Source" : "Here";
+
+    var stats = w.stats || [];
+    var statsHTML = stats
       .map(function (s) {
         return '<div class="wk-stat"><dt>' + esc(s.k) + "</dt><dd>" + statValue(s.v) + "</dd></div>";
       })
@@ -111,6 +116,7 @@
         return "<li>" + esc(t) + "</li>";
       })
       .join("");
+
     var actionsHTML = "";
     if (w.live) {
       actionsHTML +=
@@ -123,190 +129,109 @@
         '<a class="wk-btn" href="' + esc(w.repo) + '" target="_blank" rel="noopener">' +
         'Source <i aria-hidden="true">&#8599;</i></a>';
     }
-    if (!actionsHTML) actionsHTML = '<span class="wk-btn wk-btn-flat">You are here</span>';
+    if (!actionsHTML) {
+      actionsHTML = '<span class="wk-btn wk-btn-here"><i aria-hidden="true"></i>You are here</span>';
+    }
 
-    var previewHTML = "";
+    var windowHTML = "";
     if (cover) {
-      var winHTML =
+      var body =
         '<span class="wk-window-bar" aria-hidden="true">' +
           '<span class="wk-window-dots"><i></i><i></i><i></i></span>' +
           '<span class="wk-window-url">' + esc(urlText) + "</span>" +
-          '<b class="wk-window-live"><i></i>Live</b>' +
+          '<b class="wk-window-live"><i></i>' + state + "</b>" +
         "</span>" +
         '<span class="wk-shot"><img src="' + cover + '" alt="Screenshot of ' + esc(w.title) +
-        '" width="1280" height="800" loading="lazy" decoding="async" draggable="false"></span>';
-      previewHTML =
-        '<figure class="wk-preview wk-anim" style="--d:130ms">' +
-          (href
-            ? '<a class="wk-window" href="' + esc(href) + '"' + ext + ' aria-label="Open ' + esc(w.title) + '">' + winHTML + "</a>"
-            : '<div class="wk-window">' + winHTML + "</div>") +
-          '<figcaption class="wk-cap"><span>Fig. ' + n + "</span><span>Live capture</span></figcaption>" +
-        "</figure>";
+        '" width="1280" height="800" loading="lazy" decoding="async" draggable="false"></span>' +
+        '<span class="wk-glare" aria-hidden="true"></span>';
+      windowHTML = href
+        ? '<a class="wk-window" href="' + esc(href) + '"' + ext + ' aria-label="Open ' + esc(w.title) + '">' + body + "</a>"
+        : '<div class="wk-window">' + body + "</div>";
     }
 
-    var nextItem = total > 1 ? items[(i + 1) % total] : null;
-    var nextIdx = i === total - 1 ? 0 : i + 2;
-    var nextHTML = nextItem
-      ? '<button class="wk-next" type="button" data-wk-go="' + nextIdx + '">' +
-        "<span>" + (i === total - 1 ? "Back to cover" : "Next slide") + "</span>" +
-        "<b>" + esc(nextItem.title) + '</b><i aria-hidden="true">&#8594;</i></button>'
-      : "";
+    var layersHTML = "";
+    if (cover) {
+      layersHTML +=
+        '<figure class="wk-lay wk-main" data-d="1">' +
+          windowHTML +
+          '<figcaption class="wk-cap"><span>Fig. ' + n + "</span><span>Live capture</span></figcaption>" +
+        "</figure>";
+      if (stats.length) {
+        layersHTML +=
+          '<div class="wk-lay wk-chip" data-d="2.1" aria-hidden="true">' +
+            "<b>" + statValue(stats[0].v) + "</b><i>" + esc(stats[0].k) + "</i>" +
+          "</div>";
+      }
+      if (w.outcome) {
+        layersHTML +=
+          '<div class="wk-lay wk-card" data-d="1.5" aria-hidden="true">' +
+            '<span class="wk-card-k">Outcome</span><p>' + esc(w.outcome) + "</p>" +
+          "</div>";
+      }
+      if (w.id === "portfolio") {
+        layersHTML +=
+          '<figure class="wk-lay wk-phone" data-d="2.6" aria-hidden="true">' +
+            '<img src="images/portfolio-phone.jpg" alt="" width="780" height="1688" loading="lazy" decoding="async" draggable="false">' +
+          "</figure>";
+      }
+    }
+
+    var pat = WK_PATTERNS[i % WK_PATTERNS.length];
+    var style = w.acc ? accVars(w.acc) : "";
+    style += (style ? ";" : "") + "z-index:" + (total - i);
+    var cls =
+      "wk-scene wk-pat-" + pat +
+      (i === 0 ? " is-first" : "") +
+      (i === total - 1 ? " is-last" : "") +
+      (i % 2 ? " is-flip" : "");
 
     return (
-      '<article class="wk-slide wk-slide-project" id="work-' + esc(w.id) + '" data-slide="' + (i + 1) + '"' +
-      ' data-wk-id="' + esc(w.id) + '" role="group" aria-roledescription="slide" aria-label="Slide ' +
-      (i + 2) + " of " + (total + 1) + ": " + esc(w.title) + '"' +
-      (w.acc ? ' style="' + accVars(w.acc) + '"' : "") + ">" +
-        '<span class="wk-ghost" aria-hidden="true">' + n + "</span>" +
-        '<div class="wk-inner">' +
-          '<header class="wk-slide-head wk-anim" style="--d:0ms">' +
-            '<p class="wk-meta">' +
-              '<span class="wk-meta-num">' + n + '</span><span class="wk-meta-of">/ ' + pad + "</span>" +
-              '<i class="wk-meta-rule" aria-hidden="true"></i>' +
-              (w.kind ? '<span class="wk-kind">' + esc(w.kind) + "</span>" : "") +
-              (w.year ? '<span class="wk-year">' + esc(w.year) + "</span>" : "") +
-            "</p>" +
-            '<h3 class="wk-title">' + esc(w.title) + "</h3>" +
-          "</header>" +
-          '<div class="wk-slide-body">' +
+      '<article class="' + cls + '" id="work-' + esc(w.id) + '" data-wk-id="' + esc(w.id) + '"' +
+      ' aria-labelledby="wk-title-' + esc(w.id) + '" style="' + style + '">' +
+        '<div class="wk-stage">' +
+          '<div class="wk-panel" aria-hidden="true">' +
+            '<span class="wk-pat"></span><span class="wk-glow"></span>' +
+          "</div>" +
+          '<div class="wk-grid">' +
             '<div class="wk-copy">' +
-              (w.lede ? '<p class="wk-lede wk-anim" style="--d:70ms">' + esc(w.lede) + "</p>" : "") +
-              (statsHTML ? '<dl class="wk-stats wk-anim" style="--d:130ms">' + statsHTML + "</dl>" : "") +
-              (tagsHTML ? '<ul class="wk-tags wk-anim" style="--d:190ms">' + tagsHTML + "</ul>" : "") +
-              '<div class="wk-actions wk-anim" style="--d:250ms">' + actionsHTML + "</div>" +
+              '<p class="wk-meta wk-anim" style="--d:0ms">' +
+                '<span class="wk-meta-num">' + n + '</span><span class="wk-meta-of">/ ' + pad + "</span>" +
+                '<i class="wk-meta-rule" aria-hidden="true"></i>' +
+                (w.kind ? '<span class="wk-kind">' + esc(w.kind) + "</span>" : "") +
+                (w.year ? '<span class="wk-year">' + esc(w.year) + "</span>" : "") +
+              "</p>" +
+              '<h3 class="wk-title" id="wk-title-' + esc(w.id) + '"><span class="wk-title-in">' + esc(w.title) + "</span></h3>" +
+              (w.lede ? '<p class="wk-lede wk-anim" style="--d:80ms">' + esc(w.lede) + "</p>" : "") +
+              (statsHTML ? '<dl class="wk-stats wk-anim" style="--d:150ms">' + statsHTML + "</dl>" : "") +
+              (tagsHTML ? '<ul class="wk-tags wk-anim" style="--d:210ms">' + tagsHTML + "</ul>" : "") +
+              '<div class="wk-actions wk-anim" style="--d:270ms">' + actionsHTML + "</div>" +
             "</div>" +
-            previewHTML +
+            '<div class="wk-vis">' + layersHTML + "</div>" +
           "</div>" +
-          '<footer class="wk-foot wk-anim" style="--d:300ms">' +
-            "<span>" + n + " / " + pad + "</span>" +
-            '<i class="wk-foot-rule" aria-hidden="true"></i>' +
-            nextHTML +
-          "</footer>" +
         "</div>" +
       "</article>"
     );
   }
 
-  function workDeckCoverHTML(items, work) {
-    var total = items.length;
-    var years = [];
-    items.forEach(function (w) {
-      if (w.year) years.push(String(w.year));
-    });
-    years.sort();
-    var firstYear = years[0] || "";
-    var lastYear = years[years.length - 1] || "";
-    var span = "";
-    if (firstYear) span = firstYear === lastYear ? firstYear : firstYear + "\u2013" + lastYear;
-
-    var art = [];
-    var picks = [0, 1, Math.min(7, total - 1)];
-    var seen = {};
-    picks.forEach(function (k) {
-      if (seen[k] || k < 0 || k >= total) return;
-      seen[k] = true;
-      var w = items[k];
-      var img = COVERS[w.id] || "";
-      if (!img) return;
-      art.push(
-        '<figure class="wk-cover-card wk-cover-card-' + "abc".charAt(art.length) + '"' +
-        (w.acc ? ' style="' + accVars(w.acc) + '"' : "") + ">" +
-          '<span class="wk-cover-bar" aria-hidden="true"><i></i><i></i><i></i></span>' +
-          '<img src="' + img + '" alt="" width="1280" height="800" draggable="false">' +
-        "</figure>"
-      );
-    });
-
-    var metaHTML = '<div><dt>Projects</dt><dd>' + total + "</dd></div>";
-    if (span) metaHTML += '<div><dt>' + (firstYear === lastYear ? "Year" : "Years") + "</dt><dd>" + span + "</dd></div>";
-
-    return (
-      '<article class="wk-slide wk-slide-cover" id="work-cover" data-slide="0" role="group" aria-roledescription="slide" aria-label="Slide 1 of ' +
-      (total + 1) + ': Cover">' +
-        '<div class="wk-inner wk-cover">' +
-          '<div class="wk-cover-copy">' +
-            '<p class="wk-cover-k wk-anim" style="--d:0ms"><i aria-hidden="true"></i>03 / Work <span>&#183;</span> ' + total + " projects</p>" +
-            '<h3 class="wk-cover-title wk-anim" style="--d:60ms">Things I<br /><em>made</em></h3>' +
-            (work && work.intro ? '<p class="wk-cover-lede wk-anim" style="--d:120ms">' + esc(work.intro) + "</p>" : "") +
-            '<dl class="wk-cover-meta wk-anim" style="--d:180ms">' + metaHTML + "</dl>" +
-            '<div class="wk-cover-actions wk-anim" style="--d:240ms">' +
-              '<button class="wk-btn wk-btn-primary wk-btn-lg" type="button" data-wk-go="1">Start the deck <i aria-hidden="true">&#8594;</i></button>' +
-              '<p class="wk-cover-hint"><kbd>&#8592;</kbd><kbd>&#8594;</kbd><span>or swipe</span></p>' +
-            "</div>" +
-          "</div>" +
-          (art.length
-            ? '<div class="wk-cover-art wk-anim" style="--d:160ms" aria-hidden="true">' +
-              '<span class="wk-cover-glow"></span>' + art.join("") +
-              '<span class="wk-cover-badge"><b>' + total + "</b><i>projects</i></span>" +
-              "</div>"
-            : "") +
-        "</div>" +
-      "</article>"
-    );
-  }
-
-  function workDeckSortHTML(items) {
-    var total = items.length;
-    var cards = [
-      '<button class="wk-sort-card wk-sort-cover" type="button" data-wk-sort="0" aria-label="Slide 1: Cover">' +
-        '<span class="wk-sort-top"><b>00</b><span>Cover</span></span>' +
-        '<span class="wk-sort-title">Things I made</span>' +
-        '<span class="wk-sort-meta">' + (total + 1) + " slides</span>" +
-        '<span class="wk-sort-art"><span class="wk-sort-glyph">03</span></span>' +
-        '<span class="wk-sort-flag">Now</span>' +
-        '<i class="wk-sort-bar" aria-hidden="true"></i>' +
-      "</button>"
-    ];
-    items.forEach(function (w, i) {
-      var cover = COVERS[w.id] || "";
-      var meta = [w.year, w.role].filter(Boolean).join(" \u00b7 ");
-      var n = String(i + 1).padStart(2, "0");
-      cards.push(
-        '<button class="wk-sort-card" type="button" data-wk-sort="' + (i + 1) + '" aria-label="Slide ' + (i + 2) + ": " + esc(w.title) + '"' +
-        (w.acc ? ' style="' + accVars(w.acc) + '"' : "") + ">" +
-          '<span class="wk-sort-top"><b>' + n + "</b><span>" + esc(w.kind || "Project") + "</span></span>" +
-          '<span class="wk-sort-title">' + esc(w.title) + "</span>" +
-          '<span class="wk-sort-meta">' + esc(meta) + "</span>" +
-          '<span class="wk-sort-art">' +
-            (cover
-              ? '<img src="' + cover + '" alt="" width="1280" height="800" loading="lazy" decoding="async">'
-              : '<span class="wk-sort-glyph">' + n + "</span>") +
-          "</span>" +
-          '<span class="wk-sort-flag">Now</span>' +
-          '<i class="wk-sort-bar" aria-hidden="true"></i>' +
-        "</button>"
-      );
-    });
-    return cards.join("");
-  }
-
-  function workDeckDotsHTML(items) {
-    var dots = ['<button class="wk-dot" type="button" data-wk-go="0" aria-label="Slide 1: Cover"><i></i></button>'];
-    items.forEach(function (w, i) {
-      dots.push(
-        '<button class="wk-dot" type="button" data-wk-go="' + (i + 1) + '" aria-label="Slide ' + (i + 2) + ": " + esc(w.title) + '"' +
-        (w.acc ? ' style="' + accVars(w.acc) + '"' : "") + "><i></i></button>"
-      );
-    });
-    return dots.join("");
-  }
-
-  function workDeckRender(items, work) {
-    var track = $("wkTrack");
-    if (!track) return;
-    var total = items.length + 1;
-    if ($("wkDeckMeta")) $("wkDeckMeta").textContent = total + " slides";
-    if ($("wkTotal")) $("wkTotal").textContent = String(total).padStart(2, "0");
-    track.innerHTML =
-      workDeckCoverHTML(items, work) +
-      items
-        .map(function (w, i) {
-          return workDeckSlideHTML(w, i, items);
-        })
-        .join("");
-    if ($("wkDots")) $("wkDots").innerHTML = workDeckDotsHTML(items);
-    if ($("wkSortGrid")) $("wkSortGrid").innerHTML = workDeckSortHTML(items);
-    if ($("wkSortTitle")) $("wkSortTitle").textContent = "All " + total + " slides";
+  function workReelRender(items) {
+    var reel = $("workReel");
+    if (!reel) return;
+    if ($("wkIntroCount")) $("wkIntroCount").textContent = String(items.length);
+    var intro = $("wkIntro");
+    if (intro) {
+      var accents = items.slice(0, 5).map(function (w) {
+        return w.acc || "#f2efe8";
+      });
+      Array.prototype.forEach.call(intro.querySelectorAll(".wk-intro-bars i"), function (bar, i) {
+        bar.style.setProperty("--c", accents[i % accents.length] || "#f2efe8");
+      });
+      if (accents[0]) intro.style.setProperty("--wk-acc", accents[0]);
+    }
+    reel.innerHTML = items
+      .map(function (w, i) {
+        return workReelSceneHTML(w, i, items);
+      })
+      .join("");
   }
 
   /* ---------- text ---------- */
@@ -418,7 +343,7 @@
 
     var workItems = (C.work && C.work.items) || [];
     if ($("workIntro") && C.work) $("workIntro").textContent = C.work.intro || "";
-    if (workItems.length) workDeckRender(workItems, C.work);
+    if (workItems.length) workReelRender(workItems, C.work);
 
     if ($("stackIntro") && C.stack) $("stackIntro").textContent = C.stack.intro || "";
 
@@ -1769,11 +1694,15 @@
     var bar = document.querySelector(".bar");
     var barH = (bar && bar.offsetHeight) || 60;
     var y = window.scrollY || window.pageYOffset || 0;
-    /* Work slides share one spot in the page; a deep link to any of
-       them lands on the work section itself. */
-    var slide = target.closest ? target.closest(".wk-slide") : null;
-    var el = slide ? document.getElementById("work") || slide : target;
-    var top = el.getBoundingClientRect().top + y;
+    var scene = target.closest ? target.closest(".wk-scene") : null;
+    if (scene && scene.closest(".work-section.wk-pin")) {
+      /* A reel scene deep link lands where the previous scene's curtain
+         has cleared and this scene's copy and layers have arrived. The
+         stage is full height, so the header lift does not apply. */
+      var span = Math.max(0, scene.offsetHeight - (window.innerHeight || 0));
+      return Math.max(0, Math.round(scene.getBoundingClientRect().top + y + span * 0.62));
+    }
+    var top = target.getBoundingClientRect().top + y;
     return Math.max(0, Math.round(top - barH - 12));
   }
 
@@ -3271,637 +3200,387 @@
     });
   }
 
-  /* ---------- work deck: one slide at a time, driven by buttons, keys and swipes ---------- */
+  /* ---------- work reel: a pinned scene per project, driven by scroll ---------- */
 
   function workSetup() {
     var section = $("work");
-    var deck = $("workDeck");
-    var frame = $("wkFrame");
-    var stage = $("wkStage");
-    var track = $("wkTrack");
-    if (!section || !deck || !frame || !stage || !track) return;
+    var reel = $("workReel");
+    var intro = $("wkIntro");
+    if (!section || !reel) return;
 
-    var slides = Array.prototype.slice.call(track.querySelectorAll(".wk-slide"));
-    if (slides.length < 2) return;
-
-    var items = (C.work && C.work.items) || [];
-    var byId = {};
-    items.forEach(function (w) {
-      byId[w.id] = w;
+    var scenes = Array.prototype.slice.call(reel.querySelectorAll(".wk-scene")).map(function (el) {
+      return {
+        el: el,
+        panel: el.querySelector(".wk-panel"),
+        pat: el.querySelector(".wk-pat"),
+        glow: el.querySelector(".wk-glow"),
+        copy: el.querySelector(".wk-copy"),
+        main: el.querySelector(".wk-main"),
+        shot: el.querySelector(".wk-shot img"),
+        layers: Array.prototype.map.call(el.querySelectorAll(".wk-lay"), function (l) {
+          return { el: l, d: parseFloat(l.getAttribute("data-d")) || 1 };
+        }),
+        counts: Array.prototype.map.call(el.querySelectorAll(".cnt"), function (c) {
+          return { el: c, to: Number(c.getAttribute("data-to")) || 0, comma: c.getAttribute("data-comma") === "1" };
+        }),
+        flip: el.classList.contains("is-flip"),
+        first: el.classList.contains("is-first"),
+        last: el.classList.contains("is-last"),
+        on: false,
+        counted: false,
+        countRaf: 0
+      };
     });
+    if (!scenes.length) return;
 
-    var prevBtn = $("wkPrev");
-    var nextBtn = $("wkNext");
-    var numEl = $("wkNum");
-    var nowEl = $("wkNow");
-    var progEl = $("wkProgress");
-    var liveEl = $("wkLive");
-    var dotsWrap = $("wkDots");
-    var dots = dotsWrap ? Array.prototype.slice.call(dotsWrap.querySelectorAll(".wk-dot")) : [];
-    var notesBtn = $("wkNotesBtn");
-    var sortBtn = $("wkSortBtn");
-    var presentBtn = $("wkPresentBtn");
-    var barNotesBtn = $("wkBarNotes");
-    var barExitBtn = $("wkBarExit");
-    var notesEl = $("wkNotes");
-    var sortEl = $("wkSort");
-    var notesBody = $("wkNotesBody");
-    var notesTitle = $("wkNotesTitle");
-    var notesPos = $("wkNotesPos");
-    var sortGrid = $("wkSortGrid");
-    var viewport = $("wkViewport");
+    var introEls = null;
+    if (intro) {
+      var barEls = Array.prototype.slice.call(intro.querySelectorAll(".wk-intro-bars i"));
+      introEls = {
+        el: intro,
+        word: intro.querySelector(".wk-intro-title"),
+        bars: barEls,
+        barH: barEls.map(function (b) {
+          return parseFloat(b.style.getPropertyValue("--h")) || 0.7;
+        }),
+        sub: $("workIntro"),
+        hint: intro.querySelector(".wk-intro-hint")
+      };
+    }
+
+    var pinQuery = window.matchMedia("(min-width: 900px)");
     var reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var fineQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
 
-    var titles = slides.map(function (el, i) {
-      if (i === 0) return "Cover";
-      var h = el.querySelector(".wk-title");
-      return h ? h.textContent.replace(/\s+/g, " ").trim() : "Project";
-    });
+    var mode = "";
+    var active = false;
+    var raf = 0;
+    var lastT = 0;
+    var mx = 0, my = 0, smx = 0, smy = 0;
+    var flowStops = [];
 
-    var counts = slides.map(function (el) {
-      return Array.prototype.slice.call(el.querySelectorAll(".wk-stats .cnt")).map(function (c) {
-        return {
-          el: c,
-          to: Number(c.getAttribute("data-to")) || 0,
-          comma: c.getAttribute("data-comma") === "1"
-        };
-      });
-    });
+    function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+    function range(v, a, b) { return clamp((v - a) / (b - a), 0, 1); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+    function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
 
-    var current = -1;
-    var countRaf = 0;
-    var openSheet = null;
-    var lastFocus = null;
-    var present = false;
+    /* Area of the unit square where k <= x + y <= m, as a clip-path. */
+    function band(k, m) {
+      var pts = [];
+      var sq = [[0, 0], [1, 0], [1, 1], [0, 1]];
+      function inside(p) { return p[0] + p[1] >= k - 1e-6 && p[0] + p[1] <= m + 1e-6; }
+      function cut(a, b, c) {
+        var t = (c - a[0] - a[1]) / (b[0] + b[1] - a[0] - a[1]);
+        return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      }
+      for (var i = 0; i < 4; i += 1) {
+        var a = sq[i], b = sq[(i + 1) % 4];
+        if (inside(a)) pts.push(a);
+        var sa = a[0] + a[1], sb = b[0] + b[1];
+        var cuts = sa < sb ? [k, m] : [m, k];
+        for (var j = 0; j < 2; j += 1) {
+          var c = cuts[j];
+          if ((sa - c) * (sb - c) < 0) pts.push(cut(a, b, c));
+        }
+      }
+      if (pts.length < 3) return "polygon(100% 100%, 100% 100%, 100% 100%)";
+      return "polygon(" + pts.map(function (p) {
+        return (p[0] * 100).toFixed(2) + "% " + (p[1] * 100).toFixed(2) + "%";
+      }).join(",") + ")";
+    }
 
     function still() {
-      return (
-        reduceQuery.matches ||
-        window.__LEAN__ === true ||
-        document.documentElement.classList.contains("is-lean")
-      );
+      return reduceQuery.matches || window.__LEAN__ === true || document.documentElement.classList.contains("is-lean");
+    }
+    function pickMode() {
+      if (still()) return "still";
+      return pinQuery.matches ? "pin" : "flow";
     }
 
-    function fmt(c, n) {
-      return c.comma ? n.toLocaleString("en-US") : String(n);
-    }
+    /* ----- stat counters ----- */
 
-    function settleCounts(idx) {
-      var list = counts[idx] || [];
-      for (var i = 0; i < list.length; i += 1) list[i].el.textContent = fmt(list[i], list[i].to);
-    }
+    function fmtCount(c, n) { return c.comma ? n.toLocaleString("en-US") : String(n); }
 
-    function runCounts(idx) {
-      if (countRaf) cancelAnimationFrame(countRaf);
-      countRaf = 0;
-      var list = counts[idx] || [];
-      if (!list.length) return;
-      if (still()) {
-        settleCounts(idx);
-        return;
+    function settleCounts(s) {
+      if (s.countRaf) { cancelAnimationFrame(s.countRaf); s.countRaf = 0; }
+      for (var i = 0; i < s.counts.length; i += 1) {
+        s.counts[i].el.textContent = fmtCount(s.counts[i], s.counts[i].to);
       }
-      for (var i = 0; i < list.length; i += 1) list[i].el.textContent = fmt(list[i], 0);
+    }
+
+    function runCounts(s) {
+      if (s.counted) return;
+      s.counted = true;
+      if (!s.counts.length) return;
       var t0 = performance.now();
-      var dur = 780;
+      var dur = 950;
+      for (var i = 0; i < s.counts.length; i += 1) s.counts[i].el.textContent = fmtCount(s.counts[i], 0);
       function step(now) {
-        var p = Math.min(1, (now - t0) / dur);
-        var eased = 1 - Math.pow(1 - p, 3);
-        for (var j = 0; j < list.length; j += 1) {
-          list[j].el.textContent = fmt(list[j], Math.round(list[j].to * eased));
+        var t = Math.min(1, (now - t0) / dur);
+        var e = 1 - Math.pow(1 - t, 3);
+        for (var j = 0; j < s.counts.length; j += 1) {
+          s.counts[j].el.textContent = fmtCount(s.counts[j], Math.round(s.counts[j].to * e));
         }
-        countRaf = p < 1 ? requestAnimationFrame(step) : 0;
+        if (t < 1) s.countRaf = requestAnimationFrame(step);
+        else { s.countRaf = 0; settleCounts(s); }
       }
-      countRaf = requestAnimationFrame(step);
+      s.countRaf = requestAnimationFrame(step);
     }
 
-    function setActive(idx) {
-      if (idx === current) return;
-      var prev = current;
-      current = idx;
-      if (countRaf) {
-        cancelAnimationFrame(countRaf);
-        countRaf = 0;
-      }
-      if (prev >= 0) settleCounts(prev);
+    /* ----- inline styles ----- */
 
-      slides.forEach(function (el, i) {
-        var on = i === idx;
-        el.classList.toggle("is-active", on);
-        el.setAttribute("aria-hidden", on ? "false" : "true");
-        if (on) el.removeAttribute("inert");
-        else el.setAttribute("inert", "");
-      });
-
-      var el = slides[idx];
-      var acc = (el.style.getPropertyValue("--acc") || "").trim();
-      var soft = (el.style.getPropertyValue("--acc-soft") || "").trim();
-      if (acc) frame.style.setProperty("--acc", acc);
-      else frame.style.removeProperty("--acc");
-      if (soft) frame.style.setProperty("--acc-soft", soft);
-      else frame.style.removeProperty("--acc-soft");
-      if (dotsWrap) {
-        if (acc) dotsWrap.style.setProperty("--nav-acc", acc);
-        else dotsWrap.style.removeProperty("--nav-acc");
-      }
-
-      dots.forEach(function (d, i) {
-        var on = i === idx;
-        d.classList.toggle("is-active", on);
-        if (on) d.setAttribute("aria-current", "true");
-        else d.removeAttribute("aria-current");
-      });
-      if (prevBtn) prevBtn.disabled = idx === 0;
-      if (nextBtn) nextBtn.disabled = idx === slides.length - 1;
-
-      if (numEl) numEl.textContent = String(idx + 1).padStart(2, "0");
-      if (nowEl) nowEl.textContent = titles[idx];
-      if (progEl) progEl.style.transform = "scaleX(" + ((idx + 1) / slides.length).toFixed(4) + ")";
-      if (liveEl) liveEl.textContent = "Slide " + (idx + 1) + " of " + slides.length + ": " + titles[idx];
-      runCounts(idx);
-      refreshNotes();
-    }
-
-    function goTo(idx, opts) {
-      idx = Math.max(0, Math.min(slides.length - 1, idx));
-      if (idx === current) return;
-      opts = opts || {};
-      var instant = !!(opts.instant || still());
-      if (instant) track.style.transition = "none";
-      else track.style.transition = "";
-      track.style.transform = "translate3d(" + (-idx * 100) + "%,0,0)";
-      if (instant) {
-        void track.offsetWidth;
-        track.style.transition = "";
-      }
-      setActive(idx);
-      if (opts.hash && history.replaceState) {
-        var want = "#" + slides[idx].id;
-        if (location.hash !== want) {
-          try {
-            history.replaceState(null, "", want);
-          } catch (err) {}
-        }
+    function resetScene(s) {
+      if (s.panel) s.panel.style.clipPath = "";
+      if (s.pat) { s.pat.style.removeProperty("--px"); s.pat.style.removeProperty("--py"); }
+      if (s.glow) s.glow.style.transform = "";
+      if (s.copy) { s.copy.style.transform = ""; s.copy.style.opacity = ""; }
+      if (s.main) s.main.style.removeProperty("--glare");
+      if (s.shot) s.shot.style.transform = "";
+      for (var i = 0; i < s.layers.length; i += 1) {
+        s.layers[i].el.style.transform = "";
+        s.layers[i].el.style.opacity = "";
       }
     }
 
-    function userGo(idx) {
-      goTo(idx, { hash: true });
+    function resetIntro() {
+      if (!introEls) return;
+      if (introEls.word) { introEls.word.style.transform = ""; introEls.word.style.opacity = ""; }
+      for (var i = 0; i < introEls.bars.length; i += 1) {
+        introEls.bars[i].style.transform = "";
+        introEls.bars[i].style.opacity = "";
+      }
+      if (introEls.sub) { introEls.sub.style.opacity = ""; introEls.sub.style.transform = ""; }
+      if (introEls.hint) introEls.hint.style.opacity = "";
     }
 
-    /* ----- overlays: speaker notes and the slide sorter ----- */
+    /* ----- pin mode: draw the intro and visible scenes each frame ----- */
 
-    function sheetFocusables(panel) {
-      return Array.prototype.slice
-        .call(panel.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'))
-        .filter(function (el) {
-          return el.getClientRects().length > 0 && !el.hidden;
-        });
+    function drawIntro(vh) {
+      if (!introEls) return;
+      var r = introEls.el.getBoundingClientRect();
+      var p = clamp((vh - r.top) / (r.height + vh * 0.2), 0, 1);
+      var a = easeOut(range(p, 0.1, 0.45));
+      var out = easeInOut(range(p, 0.62, 0.95));
+      if (introEls.word) {
+        introEls.word.style.transform =
+          "translate3d(" + (lerp(45, -4, a) - out * 70).toFixed(2) + "vw,-50%,0) scale(" + lerp(1.15, 1, a).toFixed(3) + ")";
+        introEls.word.style.opacity = (a * (1 - out * 0.9)).toFixed(3);
+      }
+      for (var i = 0; i < introEls.bars.length; i += 1) {
+        var g = easeOutQuart(range(p, 0.25 + i * 0.05, 0.55 + i * 0.05));
+        introEls.bars[i].style.transform =
+          "translate3d(0," + (-out * vh * (0.7 + i * 0.15)).toFixed(1) + "px,0) scaleY(" + (g * introEls.barH[i]).toFixed(3) + ")";
+        introEls.bars[i].style.opacity = (1 - out).toFixed(3);
+      }
+      if (introEls.sub) {
+        var subIn = range(p, 0.33, 0.48);
+        introEls.sub.style.opacity = (subIn * (1 - range(p, 0.6, 0.74))).toFixed(3);
+        introEls.sub.style.transform = "translate3d(0," + ((1 - subIn) * 18).toFixed(1) + "px,0)";
+      }
+      if (introEls.hint) introEls.hint.style.opacity = (1 - range(p, 0.5, 0.62)).toFixed(3);
     }
 
-    function syncTools() {
-      var nOn = !!(notesEl && !notesEl.hidden);
-      var sOn = !!(sortEl && !sortEl.hidden);
-      if (notesBtn) {
-        notesBtn.setAttribute("aria-pressed", nOn ? "true" : "false");
-        notesBtn.classList.toggle("is-on", nOn);
-      }
-      if (barNotesBtn) {
-        barNotesBtn.setAttribute("aria-pressed", nOn ? "true" : "false");
-        barNotesBtn.classList.toggle("is-on", nOn);
-      }
-      if (sortBtn) {
-        sortBtn.setAttribute("aria-pressed", sOn ? "true" : "false");
-        sortBtn.classList.toggle("is-on", sOn);
-        sortBtn.setAttribute("aria-expanded", sOn ? "true" : "false");
-      }
-      if (presentBtn) {
-        presentBtn.setAttribute("aria-pressed", present ? "true" : "false");
-        presentBtn.classList.toggle("is-on", present);
-        presentBtn.textContent = present ? "Exit" : "Present";
-      }
-    }
+    function drawScene(s, r, vh, vw) {
+      var span = r.height - vh;
+      var p = span > 0 ? clamp(-r.top / span, 0, 1) : 0;
+      var o = s.first ? 0 : 0.12;
+      var dir = s.flip ? -1 : 1;
 
-    function markSort() {
-      if (!sortGrid) return;
-      Array.prototype.forEach.call(sortGrid.querySelectorAll(".wk-sort-card"), function (card) {
-        var on = Number(card.getAttribute("data-wk-sort")) === current;
-        card.classList.toggle("is-current", on);
-        if (on) card.setAttribute("aria-current", "true");
-        else card.removeAttribute("aria-current");
-      });
-    }
-
-    function noteBlock(title, body, extra) {
-      return '<section class="wk-note' + (extra ? " " + extra : "") + '"><p class="wk-note-k">' + title + "</p>" + body + "</section>";
-    }
-
-    function notesHTML(idx) {
-      var el = slides[idx];
-      if (!el) return "";
-      if (idx === 0) {
-        var intro = (C.work && C.work.intro) || "";
-        return (
-          (intro ? '<p class="wk-note-lead">' + esc(intro) + "</p>" : "") +
-          '<div class="wk-note-grid">' +
-            noteBlock(
-              "How to move",
-              '<ul class="wk-note-list">' +
-                "<li>Use the arrow keys, the buttons under the slide, or swipe on a touch screen.</li>" +
-                "<li>All slides opens the sorter. N toggles these notes. Present goes fullscreen.</li>" +
-                "<li>Each project slide keeps the short version; the details live here.</li>" +
-              "</ul>",
-              "wk-note-wide"
-            ) +
-          "</div>"
-        );
+      if (s.panel && (s.first || s.last)) {
+        var pin = s.first ? easeInOut(range(p, 0, 0.2)) : 1;
+        var pout = s.last ? easeInOut(range(p, 0.84, 1)) : 0;
+        s.panel.style.clipPath = band(lerp(2.02, -0.02, pin), lerp(2.02, -0.02, pout));
       }
-      var w = byId[el.getAttribute("data-wk-id")] || {};
-      var html = "";
-      if (w.problem) html += noteBlock("The problem", "<p>" + esc(w.problem) + "</p>");
-      if (w.hard) html += noteBlock("The hard part", "<p>" + esc(w.hard) + "</p>");
-      if (w.did && w.did.length) {
-        html += noteBlock(
-          "What I did",
-          '<ul class="wk-note-list">' +
-            w.did
-              .map(function (d) {
-                return "<li>" + esc(d) + "</li>";
-              })
-              .join("") +
-            "</ul>",
-          "wk-note-did"
-        );
+      if (s.pat) {
+        s.pat.style.setProperty("--px", (-p * 150).toFixed(1) + "px");
+        s.pat.style.setProperty("--py", (-p * 84).toFixed(1) + "px");
       }
-      if (w.next) html += noteBlock("What I'd change next", "<p>" + esc(w.next) + "</p>");
-      return (
-        (w.outcome ? '<p class="wk-note-outcome"><i aria-hidden="true"></i>' + esc(w.outcome) + "</p>" : "") +
-        '<div class="wk-note-grid">' + html + "</div>"
-      );
-    }
+      if (s.glow) {
+        s.glow.style.transform =
+          "translate3d(" + ((0.5 - p) * 70 - smx * 26).toFixed(1) + "px," + ((0.5 - p) * -48 - smy * 18).toFixed(1) + "px,0)";
+      }
 
-    function refreshNotes() {
-      if (!notesEl || notesEl.hidden || current < 0) return;
-      if (notesTitle) notesTitle.textContent = titles[current];
-      if (notesPos) notesPos.textContent = String(current + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0");
-      if (notesBody) {
-        notesBody.innerHTML = notesHTML(current);
-        notesBody.scrollTop = 0;
+      var on = p > 0.1 + o && (p < 0.9 || !s.last);
+      if (on !== s.on) {
+        s.on = on;
+        s.el.classList.toggle("is-in", on);
+        if (on) runCounts(s);
       }
-      var back = notesEl.querySelector('[data-wk-step="-1"]');
-      var fwd = notesEl.querySelector('[data-wk-step="1"]');
-      if (back) back.disabled = current === 0;
-      if (fwd) fwd.disabled = current === slides.length - 1;
-    }
 
-    function openOverlay(sheet, opener) {
-      if (!sheet) return;
-      if (openSheet && openSheet !== sheet) closeOverlay(true);
-      openSheet = sheet;
-      lastFocus = opener || document.activeElement;
-      sheet.hidden = false;
-      deck.classList.add("has-sheet");
-      document.documentElement.classList.add("wk-sheet-open");
-      if (sheet === notesEl) refreshNotes();
-      if (sheet === sortEl) markSort();
-      syncTools();
-      var panel = sheet.querySelector(".wk-sheet-panel");
-      var focusEl = panel;
-      if (sheet === sortEl && sortGrid) {
-        focusEl = sortGrid.querySelector(".wk-sort-card.is-current") || panel;
-      } else if (panel) {
-        focusEl = panel.querySelector("[data-wk-close]") || panel;
+      var exit = s.last ? easeInOut(range(p, 0.8, 0.97)) : 0;
+      var fade = s.last ? 1 - range(p, 0.9, 0.99) : 1;
+
+      for (var i = 0; i < s.layers.length; i += 1) {
+        var lay = s.layers[i];
+        var d = lay.d;
+        var a = easeOutQuart(range(p, 0.05 + o + d * 0.03, 0.3 + o + d * 0.03));
+        var y = (1 - a) * vh * (0.42 + d * 0.1) + (0.5 - p) * 60 * d - exit * vh * (0.5 + d * 0.12) - smy * d * 10;
+        var x = (1 - a) * dir * vw * 0.11 * d - smx * d * 18;
+        var z = (1 - a) * -460;
+        var ry = dir * -(12 - d * 2) + smx * 6 + (1 - a) * dir * -16;
+        var rx = 6 - smy * 4 + (1 - a) * 22 - exit * 14;
+        var rz = (1 - a) * dir * -3;
+        lay.el.style.transform =
+          "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px," + z.toFixed(1) + "px)" +
+          " rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg) rotateZ(" + rz.toFixed(2) + "deg)";
+        lay.el.style.opacity = (Math.min(1, a * 1.5) * fade).toFixed(3);
       }
-      if (focusEl && focusEl.focus) {
-        try {
-          focusEl.focus({ preventScroll: true });
-        } catch (err) {
-          focusEl.focus();
-        }
+
+      if (s.main) s.main.style.setProperty("--glare", lerp(-70, 70, p).toFixed(1) + "%");
+      if (s.shot) {
+        s.shot.style.transform =
+          "scale(" + (1.05 + Math.min(p, 0.55) * 0.045).toFixed(3) + ") translate3d(0," + ((0.5 - p) * -4).toFixed(2) + "%,0)";
+      }
+      if (s.copy) {
+        s.copy.style.transform = "translate3d(0," + ((0.5 - p) * 48 - exit * vh * 0.2).toFixed(1) + "px,0)";
+        s.copy.style.opacity = (s.last ? 1 - range(p, 0.88, 0.98) : 1).toFixed(3);
       }
     }
 
-    function closeOverlay(skipFocus) {
-      if (!openSheet) return;
-      openSheet.hidden = true;
-      openSheet = null;
-      deck.classList.remove("has-sheet");
-      document.documentElement.classList.remove("wk-sheet-open");
-      syncTools();
-      if (!skipFocus && lastFocus && lastFocus.isConnected && lastFocus.focus) {
-        try {
-          lastFocus.focus({ preventScroll: true });
-        } catch (err) {
-          lastFocus.focus();
-        }
-      }
-      if (!skipFocus) lastFocus = null;
-    }
-
-    /* ----- fullscreen present mode ----- */
-
-    function setPresent(on) {
-      on = !!on;
-      if (present === on) {
-        syncTools();
-        return;
-      }
-      present = on;
-      deck.classList.toggle("is-present", present);
-      document.documentElement.classList.toggle("wk-presenting", present);
-      /* A notes or sorter sheet never outlives present mode. Native
-         fullscreen can end on a browser-level Esc that never reaches the
-         page's key handler, so clean up here rather than relying on it. */
-      if (openSheet) closeOverlay(true);
-      syncTools();
-      if (present && stage.focus) {
-        try {
-          stage.focus({ preventScroll: true });
-        } catch (err) {
-          stage.focus();
-        }
-      }
-    }
-
-    function exitFullscreen() {
-      var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-      if (fsEl !== deck) return;
-      var exit = document.exitFullscreen || document.webkitExitFullscreen;
-      if (!exit) return;
-      try {
-        var res = exit.call(document);
-        if (res && res.catch) res.catch(function () {});
-      } catch (err) {}
-    }
-
-    function onFullscreenChange() {
-      var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-      if (fsEl === deck) setPresent(true);
-      else if (present) setPresent(false);
-    }
-
-    /* ----- hash deep links: #work-signal opens the Signal slide ----- */
-
-    function slideFromHash() {
-      var h = location.hash || "";
-      if (h.indexOf("#work") !== 0) return -1;
-      var el = document.getElementById(h.slice(1));
-      if (!el) return -1;
-      return slides.indexOf(el);
-    }
-
-    function syncFromHash() {
-      var idx = slideFromHash();
-      if (idx >= 0) goTo(idx);
-    }
-
-    /* ----- events ----- */
-
-    if (prevBtn) {
-      prevBtn.addEventListener("click", function () {
-        userGo(current - 1);
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener("click", function () {
-        userGo(current + 1);
-      });
-    }
-    if (notesBtn) {
-      notesBtn.addEventListener("click", function () {
-        if (notesEl && !notesEl.hidden) closeOverlay();
-        else openOverlay(notesEl, notesBtn);
-      });
-    }
-    if (barNotesBtn) {
-      barNotesBtn.addEventListener("click", function () {
-        if (notesEl && !notesEl.hidden) closeOverlay();
-        else openOverlay(notesEl, barNotesBtn);
-      });
-    }
-    if (sortBtn) {
-      sortBtn.addEventListener("click", function () {
-        if (sortEl && !sortEl.hidden) closeOverlay();
-        else openOverlay(sortEl, sortBtn);
-      });
-    }
-    if (presentBtn) {
-      presentBtn.addEventListener("click", function () {
-        if (present) {
-          setPresent(false);
-          exitFullscreen();
-          return;
-        }
-        setPresent(true);
-        var req = deck.requestFullscreen || deck.webkitRequestFullscreen;
-        if (req) {
-          try {
-            var res = req.call(deck);
-            if (res && res.catch) res.catch(function () {});
-          } catch (err) {}
-        }
-      });
-    }
-    if (barExitBtn) {
-      barExitBtn.addEventListener("click", function () {
-        setPresent(false);
-        exitFullscreen();
-      });
-    }
-    document.addEventListener("fullscreenchange", onFullscreenChange);
-    document.addEventListener("webkitfullscreenchange", onFullscreenChange);
-
-    deck.addEventListener("click", function (e) {
-      var t = e.target;
-      if (!t || !t.closest) return;
-      var close = t.closest("[data-wk-close]");
-      if (close && deck.contains(close)) {
-        e.preventDefault();
-        closeOverlay();
-        return;
-      }
-      var go = t.closest("[data-wk-go]");
-      if (go && deck.contains(go)) {
-        e.preventDefault();
-        userGo(Number(go.getAttribute("data-wk-go")));
-        return;
-      }
-      var step = t.closest("[data-wk-step]");
-      if (step && deck.contains(step)) {
-        e.preventDefault();
-        userGo(current + Number(step.getAttribute("data-wk-step")));
-      }
-    });
-
-    if (sortGrid) {
-      sortGrid.addEventListener("click", function (e) {
-        var card = e.target && e.target.closest ? e.target.closest(".wk-sort-card") : null;
-        if (!card || !sortGrid.contains(card)) return;
-        var idx = Number(card.getAttribute("data-wk-sort"));
-        closeOverlay();
-        userGo(idx);
-      });
-    }
-
-    [notesEl, sortEl].forEach(function (sheet) {
-      if (!sheet) return;
-      sheet.addEventListener("pointerdown", function (e) {
-        if (e.target === sheet) closeOverlay();
-      });
-    });
-
-    function workInView() {
-      var r = frame.getBoundingClientRect();
+    function frame(now) {
+      raf = 0;
+      if (!active || mode !== "pin") return;
+      var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0.016;
+      lastT = now;
       var vh = window.innerHeight || document.documentElement.clientHeight || 0;
-      var shown = Math.min(r.bottom, vh) - Math.max(r.top, 0);
-      return shown > Math.min(r.height * 0.45, 260);
+      var vw = window.innerWidth || document.documentElement.clientWidth || 0;
+      var k = Math.min(1, dt * 3.2);
+      smx += (mx - smx) * k;
+      smy += (my - smy) * k;
+
+      drawIntro(vh);
+      for (var i = 0; i < scenes.length; i += 1) {
+        var s = scenes[i];
+        var r = s.el.getBoundingClientRect();
+        if (r.bottom < -vh * 0.25 || r.top > vh * 2.4) continue;
+        drawScene(s, r, vh, vw);
+      }
+      raf = requestAnimationFrame(frame);
     }
 
-    document.addEventListener("keydown", function (e) {
-      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
-      var key = e.key;
-      var ae = document.activeElement;
+    function startLoop() {
+      if (raf || mode !== "pin") return;
+      lastT = 0;
+      raf = requestAnimationFrame(frame);
+    }
+    function stopLoop() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
 
-      if (openSheet) {
-        if (key === "Escape") {
-          e.preventDefault();
-          closeOverlay();
+    /* ----- flow mode (stacked scenes) and still mode ----- */
+
+    function setupFlow() {
+      flowStops = [];
+      scenes.forEach(function (s) {
+        if (!window.viewportWatch) {
+          s.el.classList.add("is-in");
           return;
         }
-        if (key === "n" || key === "N") {
-          e.preventDefault();
-          closeOverlay();
-          return;
-        }
-        if (key === "Tab") {
-          var panel = openSheet.querySelector(".wk-sheet-panel");
-          if (!panel) return;
-          var list = sheetFocusables(panel);
-          if (!list.length) {
-            e.preventDefault();
-            return;
-          }
-          var first = list[0];
-          var last = list[list.length - 1];
-          var inside = panel.contains(ae);
-          if (e.shiftKey) {
-            if (!inside || ae === first) {
-              e.preventDefault();
-              last.focus();
+        flowStops.push(
+          window.viewportWatch(
+            s.el,
+            function (r, vh) {
+              return r.top < vh * 0.84 && r.bottom > vh * 0.12;
+            },
+            function (on) {
+              s.el.classList.toggle("is-in", on);
+              if (on) runCounts(s);
             }
-          } else if (!inside || ae === last) {
-            e.preventDefault();
-            first.focus();
-          }
-          return;
-        }
-        if (openSheet === sortEl) {
-          if (key === "ArrowRight" || key === "ArrowDown" || key === "ArrowLeft" || key === "ArrowUp") {
-            if (!sortGrid) return;
-            var cards = Array.prototype.slice.call(sortGrid.querySelectorAll(".wk-sort-card"));
-            if (!cards.length) return;
-            var at = cards.indexOf(ae);
-            if (at < 0) {
-              at = cards.findIndex(function (c) {
-                return c.classList.contains("is-current");
-              });
-            }
-            if (at < 0) at = 0;
-            var dir = key === "ArrowRight" || key === "ArrowDown" ? 1 : -1;
-            e.preventDefault();
-            cards[(at + dir + cards.length) % cards.length].focus();
-          }
-          return;
-        }
-        if (openSheet === notesEl) {
-          if (key === "ArrowLeft" || key === "PageUp") {
-            e.preventDefault();
-            userGo(current - 1);
-          } else if (key === "ArrowRight" || key === "PageDown") {
-            e.preventDefault();
-            userGo(current + 1);
-          }
-          return;
-        }
-        return;
+          )
+        );
+      });
+    }
+
+    function setupStill() {
+      scenes.forEach(function (s) {
+        s.el.classList.add("is-in");
+        settleCounts(s);
+      });
+    }
+
+    function applyMode() {
+      var next = pickMode();
+      if (next === mode) return;
+      mode = next;
+      stopLoop();
+      flowStops.forEach(function (stop) { if (stop) stop(); });
+      flowStops = [];
+      scenes.forEach(function (s) {
+        resetScene(s);
+        settleCounts(s);
+        s.el.classList.remove("is-in");
+        s.on = false;
+      });
+      resetIntro();
+
+      section.classList.remove("wk-pin", "wk-flow", "wk-still");
+      section.classList.add("wk-" + mode);
+
+      if (mode === "pin") {
+        var r = section.getBoundingClientRect();
+        active = r.bottom > 0 && r.top < (window.innerHeight || 0);
+        if (active) startLoop();
+      } else if (mode === "flow") {
+        setupFlow();
+      } else {
+        setupStill();
       }
+    }
 
-      if (key === "Escape" && present) {
-        setPresent(false);
-        exitFullscreen();
-        return;
-      }
+    if (window.viewportWatch) {
+      window.viewportWatch(
+        section,
+        function (r, vh) {
+          return r.bottom > -80 && r.top < vh + 80;
+        },
+        function (on) {
+          active = on;
+          if (mode === "pin") {
+            if (on) startLoop();
+            else stopLoop();
+          }
+        }
+      );
+    } else {
+      active = true;
+    }
 
-      var aeTag = ae && ae.tagName ? ae.tagName : "";
-      if (aeTag === "INPUT" || aeTag === "TEXTAREA" || aeTag === "SELECT" || (ae && ae.isContentEditable)) return;
+    function onMediaChange() {
+      applyMode();
+    }
+    if (pinQuery.addEventListener) {
+      pinQuery.addEventListener("change", onMediaChange);
+      reduceQuery.addEventListener("change", onMediaChange);
+    } else if (pinQuery.addListener) {
+      pinQuery.addListener(onMediaChange);
+      reduceQuery.addListener(onMediaChange);
+    }
 
-      var inDeck = !!(ae && deck.contains(ae));
-      var live = inDeck;
-      if (!live) {
-        /* Clicking a sheet backdrop focuses the work section itself.
-           Keep the deck keys live there instead of going dead. */
-        if (ae && section.contains(ae)) live = true;
-        else if (ae && ae !== document.body && ae !== document.documentElement) return;
-        else live = workInView();
-      }
-      if (!live) return;
+    section.addEventListener("pointermove", function (e) {
+      if (mode !== "pin" || !fineQuery.matches) return;
+      mx = e.clientX / (window.innerWidth || 1) - 0.5;
+      my = e.clientY / (window.innerHeight || 1) - 0.5;
+    });
+    section.addEventListener("pointerleave", function () {
+      mx = 0;
+      my = 0;
+    });
 
-      if (key === "n" || key === "N") {
-        e.preventDefault();
-        if (notesEl && !notesEl.hidden) closeOverlay();
-        else openOverlay(notesEl, notesBtn || stage);
-      } else if (key === "ArrowLeft") {
-        e.preventDefault();
-        userGo(current - 1);
-      } else if (key === "ArrowRight") {
-        e.preventDefault();
-        userGo(current + 1);
-      } else if (key === "Home") {
-        e.preventDefault();
-        userGo(0);
-      } else if (key === "End") {
-        e.preventDefault();
-        userGo(slides.length - 1);
-      } else if (inDeck && key === "PageUp") {
-        e.preventDefault();
-        userGo(current - 1);
-      } else if (inDeck && key === "PageDown") {
-        e.preventDefault();
-        userGo(current + 1);
+    /* Deep links to a scene (#work-signal) land with its copy already in. */
+    window.addEventListener("hashchange", function () {
+      var h = location.hash || "";
+      if (h.indexOf("#work-") !== 0) return;
+      var target = document.getElementById(h.slice(1));
+      if (!target || !target.classList.contains("wk-scene")) return;
+      if (mode === "pin") {
+        window.scrollTo({ top: landingTop(target), behavior: "smooth" });
       }
     });
 
-    if (viewport) {
-      var sx = 0;
-      var sy = 0;
-      var trackId = -1;
-      viewport.addEventListener("pointerdown", function (e) {
-        if (e.pointerType === "mouse") return;
-        trackId = e.pointerId;
-        sx = e.clientX;
-        sy = e.clientY;
-      });
-      window.addEventListener("pointerup", function (e) {
-        if (trackId === -1 || e.pointerId !== trackId) return;
-        trackId = -1;
-        var dx = e.clientX - sx;
-        var dy = e.clientY - sy;
-        if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-        userGo(dx < 0 ? current + 1 : current - 1);
-      });
-      window.addEventListener("pointercancel", function () {
-        trackId = -1;
-      });
-    }
-
-    window.addEventListener("hashchange", syncFromHash);
-    window.addEventListener("popstate", syncFromHash);
-
-    deck.classList.add("wk-ready");
-    void track.offsetWidth;
-    var initial = slideFromHash();
-    if (initial < 0) initial = 0;
-    goTo(initial, { instant: true });
-    syncTools();
+    applyMode();
   }
 
   /* ---------- start ---------- */
