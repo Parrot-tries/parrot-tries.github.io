@@ -2832,6 +2832,8 @@
       panel.style.left = "";
       panel.style.top = "";
       if (inner) inner.style.maxHeight = "";
+      manual = false;
+      colliding = false;
       try {
         localStorage.removeItem(POS_KEY);
       } catch (err) {}
@@ -2869,6 +2871,7 @@
       if (panel.classList.contains("is-placed")) {
         var r = panel.getBoundingClientRect();
         place(r.left, r.top, true);
+        scheduleTuck();
       }
     }
 
@@ -3223,11 +3226,20 @@
     }
 
     function checkTuck() {
+      /* A dock dragged elsewhere still must not sit on top of text or
+         controls. If it does, send it home so the parked rule below can
+         decide between the full dock and the tucked button. */
       if (panel.classList.contains("is-placed")) {
-        colliding = false;
-        manual = false;
-        panel.classList.remove("is-mini");
-        return;
+        if (panel.classList.contains("is-dragging") || !dock) return;
+        var dr = dock.getBoundingClientRect();
+        if (contentHit({ left: dr.left, right: dr.right, top: dr.top, bottom: dr.bottom })) {
+          resetPlace();
+        } else {
+          colliding = false;
+          manual = false;
+          panel.classList.remove("is-mini");
+          return;
+        }
       }
       var rect = parkRect();
       if (!rect) return;
