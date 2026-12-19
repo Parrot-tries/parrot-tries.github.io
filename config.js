@@ -576,21 +576,22 @@ const SITE_CONFIG = {
     /* First-loader sequence: hold fills the ring, a short held-breath
        suspense tightens and darkens the screen, the burst fires, then
        one second later the Reflections run plays from "We were too close
-       to the stars" through the second chorus (1:43) via YouTube's embed
-       player, before switching to Side Street. The loader's hold, riser
-       and knock are synthesised with WebAudio inside the gesture (silent
-       if audio is blocked). Repeat and reduced-motion visits skip the
-       loader and go straight to Side Street. */
+       to the stars" through the bridge and closing chorus (3:10) via
+       YouTube's embed player, before switching to Side Street. The
+       loader's hold, riser and knock are synthesised with WebAudio
+       inside the gesture (silent if audio is blocked). Repeat and
+       reduced-motion visits skip the loader and go straight to Side
+       Street. */
     intro: {
       waitMs: 1000,
-      excerpt: 103,
+      excerpt: 190,
       startAt: 41.77,
       title: "Reflections",
       artist: "The Neighbourhood",
       credit:
-        "The Neighbourhood \u2014 \u201cReflections\u201d, from Hard To Imagine The Neighbourhood Ever Changing, streamed through YouTube. Side Street follows after the second chorus.",
+        "The Neighbourhood \u2014 \u201cReflections\u201d, from Hard To Imagine The Neighbourhood Ever Changing, streamed through YouTube. Side Street follows after the closing chorus.",
       note:
-        "The 1:43 excerpt opens at \u201cWe were too close to the stars\u201d one second after the loader bursts, runs through the second chorus, then switches to the full Side Street instrumental.",
+        "The 3:10 excerpt opens at \u201cWe were too close to the stars\u201d one second after the loader bursts, runs through the bridge and closing chorus, then switches to the full Side Street instrumental.",
       videoIds: ["GJNdR_MKuDM", "NqyJFJpvlTA", "JB0zDhfsiWM", "am9qs3HrPvw"],
       lyrics: [
         [
@@ -627,6 +628,36 @@ const SITE_CONFIG = {
           "(I see myself in you)",
           "I see my reflection in your eyes",
           "(Tell me you see it too)"
+        ],
+        [
+          "So close, so close",
+          "Yet so far away (so far)",
+          "I don't know (I don't) how to be solo (no)",
+          "So don't go, oh, no, just stay"
+        ],
+        [
+          "You and I were bright, shootin' through the sky daily (yeah)",
+          "Lightin' up the night, wasn't always right, baby (mm-hm)",
+          "Yeah, every time that we realign, it's crazy",
+          "And you save me"
+        ],
+        [
+          "We were too close to the stars",
+          "I never knew somebody like you, somebody",
+          "Fallin' just as hard",
+          "I'd rather lose somebody than use somebody",
+          "Maybe it's a blessing in disguise",
+          "(I see myself in you)",
+          "I see my reflection in your eyes",
+          "(I sold my soul for you, I know you see it too)"
+        ],
+        [
+          "Yeah, I bought the same ones too",
+          "I know you're tired, I know you tried",
+          "To say your point of view, yeah",
+          "Sick of all the poison in me",
+          "What the hell do you want from me, babe? Uh-huh",
+          "I see myself in you, I see myself in you, baby"
         ]
       ],
       /* `at` is seconds after the Reflections excerpt starts (original
@@ -679,7 +710,74 @@ const SITE_CONFIG = {
           { at: 84.86, pop: 4.6, text: "Maybe it's a blessing in disguise", hook: 5 },
           { at: 90.68, pop: 1.8, text: "(I see myself in you)", hook: 4 },
           { at: 93.23, pop: 3.4, text: "I see my reflection in your eyes", hook: 6 },
-          { at: 99.19, pop: 3.4, text: "(Tell me you see it too)", hook: 5 }
+          { at: 99.19, pop: 3.4, text: "(Tell me you see it too)", hook: 5 },
+          { at: 103.43, pop: 2.8, text: "So close, so close", hook: 1 },
+          { at: 107.58, pop: 2.8, text: "Yet so far away (so far)", hook: 2 },
+          {
+            at: 111.85,
+            pop: 2.8,
+            text: "I don't know (I don't) how to be solo (no)",
+            hook: 8
+          },
+          { at: 115.74, pop: 3.4, text: "So don't go, oh, no, just stay", hook: 6 },
+          {
+            at: 120.85,
+            pop: 3.2,
+            text: "You and I were bright, shootin' through the sky daily (yeah)",
+            hook: 4
+          },
+          {
+            at: 124.95,
+            pop: 3.2,
+            text: "Lightin' up the night, wasn't always right, baby (mm-hm)",
+            hook: 3
+          },
+          {
+            at: 128.81,
+            pop: 3.0,
+            text: "Yeah, every time that we realign, it's crazy",
+            hook: 5
+          },
+          { at: 132.78, pop: 1.8, text: "And you save me", hook: 2 },
+          { at: 135.01, pop: 3.2, text: "We were too close to the stars", hook: 6 },
+          {
+            at: 138.48,
+            pop: 4.0,
+            text: "I never knew somebody like you, somebody",
+            hook: 6
+          },
+          { at: 143.70, pop: 2.8, text: "Fallin' just as hard", hook: 3 },
+          {
+            at: 147.11,
+            pop: 4.4,
+            text: "I'd rather lose somebody than use somebody",
+            hook: 6
+          },
+          { at: 152.32, pop: 4.4, text: "Maybe it's a blessing in disguise", hook: 5 },
+          { at: 158.23, pop: 1.8, text: "(I see myself in you)", hook: 4 },
+          { at: 160.69, pop: 3.4, text: "I see my reflection in your eyes", hook: 6 },
+          {
+            at: 165.75,
+            pop: 3.8,
+            text: "(I sold my soul for you, I know you see it too)",
+            hook: 3
+          },
+          { at: 170.86, pop: 2.6, text: "Yeah, I bought the same ones too", hook: 6 },
+          { at: 174.04, pop: 1.9, text: "I know you're tired, I know you tried", hook: 7 },
+          { at: 176.18, pop: 2.6, text: "To say your point of view, yeah", hook: 5 },
+          { at: 179.65, pop: 3.0, text: "Sick of all the poison in me", hook: 4 },
+          {
+            at: 183.73,
+            pop: 3.2,
+            text: "What the hell do you want from me, babe? Uh-huh",
+            hook: 8
+          },
+          {
+            at: 187.66,
+            pop: 2.6,
+            text: "I see myself in you, I see myself in you, baby",
+            hook: 10
+          }
         ]
       }
     }

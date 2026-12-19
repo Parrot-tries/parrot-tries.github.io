@@ -1,6 +1,6 @@
 # Sugat Bhattarai — portfolio
 
- One page, dark and editorial. No framework, no build step. Plain HTML, CSS and
+One page, dark and editorial. No framework, no build step. Plain HTML, CSS and
 JavaScript, plus one Worker for the guestbook and one for the map data.
 
 Live: https://parrot-tries.github.io/ (GitHub Pages)
@@ -203,14 +203,15 @@ holding the primary pointer (or Space / Enter) charges the ring and bursts it.
 A quick click cancels. The hold also opens the first gesture the browser needs
 for sound: Side Street is primed inaudible and looping while the ring charges,
 and rewound if the hold is released early. When the ring bursts, the player
-waits one second, then switches to the 1:43 "Reflections" excerpt (The
+waits one second, then switches to the 3:10 "Reflections" excerpt (The
 Neighbourhood, streamed through the YouTube IFrame embed), which runs from
-"We were too close to the stars" through the second chorus, while the lyric reel
-runs on the right and the panel shows the excerpt's lyrics. The excerpt clock
-is read from the player's own playback time and eased between samples, so the
-words, the progress rule and the player clock stay on the sung line even if
-the stream buffers. After the second chorus the embedded player stops
-and mutes, Side Street restarts at 0:00 unmuted and loops the full 1:33, the
+"We were too close to the stars" through the bridge and closing chorus, while
+the lyric reel runs on the right and the panel shows the excerpt's lyrics.
+The excerpt clock is read from the player's own playback time and eased
+between samples, so the words, the progress rule and the player clock stay on
+the sung line even if the stream buffers. After the closing chorus the
+embedded player stops and mutes, Side Street restarts at 0:00 unmuted and
+loops the full 1:33, the
 speed slider unlocks and the panel returns to Side Street's notes. If YouTube
 fails, is blocked or stalls, the page hands over to Side Street at the next
 moment instead of sitting in silence. Repeat visits (sessionStorage
@@ -271,7 +272,8 @@ Audio is served as MP3 (2.2 MB, 93 seconds) with `preload="none"`.
 ### First-visit intro excerpt
 
 `config.js` keeps the excerpt under `song.intro`: `waitMs` (1000 ms after the
-loader burst), `excerpt` (103 s, ending just before the bridge), `startAt` (41.77 s into the YouTube upload,
+loader burst), `excerpt` (190 s, running through the bridge and closing
+chorus), `startAt` (41.77 s into the YouTube upload,
 the line "We were too close to the stars"), four embeddable `videoIds` tried in
 order, the panel's Reflections text, and the reel lines with their `at` times
 and word-pop durations. `app.js` drives the reel from

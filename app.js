@@ -2026,7 +2026,7 @@
       document.documentElement.classList.contains("is-loading") &&
       !!$("loader");
     var introWaitMs = Math.max(0, Number(intro.waitMs) || 0);
-    var refTotal = Math.max(1, Number(intro.excerpt) || 103);
+    var refTotal = Math.max(1, Number(intro.excerpt) || 190);
     var refStartAt = Math.max(0, Number(intro.startAt) || 0);
     var refVideoIds = (intro.videoIds || []).slice();
     var mode = introActive ? "reflections" : "side";
