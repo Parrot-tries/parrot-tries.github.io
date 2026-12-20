@@ -1,4 +1,5 @@
-/* Shared shell for the static pages: privacy, terms, thank-you, 404. */
+/* Shared shell for the static pages: privacy, terms, thank-you, 404, resume, moderation.
+   Legacy names kept for the resume inline block: --ink is the page background, --cream is text. */
 
 @font-face {
   font-family: "Instrument Serif";
@@ -19,16 +20,19 @@
 }
 
 :root {
-  --ink: #0a0a0c;
-  --cream: #f2efe8;
-  --body: #c9c4ba;
-  --muted: #948f85;
-  --faint: #888277;
-  --line: rgba(242, 239, 232, 0.12);
-  --line-2: rgba(242, 239, 232, 0.22);
-  --line-strong: rgba(242, 239, 232, 0.42);
-  --err: #f0a08f;
-  --ok: #9fd6a8;
+  --ink: #f4f1ea;
+  --cream: #17160f;
+  --surface: #ece8df;
+  --body: #45433a;
+  --muted: #736f64;
+  --faint: #8a8578;
+  --accent: #66754b;
+  --accent-deep: #3f4b2f;
+  --line: rgba(23, 22, 15, 0.12);
+  --line-2: rgba(23, 22, 15, 0.22);
+  --line-strong: rgba(23, 22, 15, 0.42);
+  --err: #a8402e;
+  --ok: #4f7a45;
   --radius: 2px;
   --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -53,6 +57,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+::selection {
+  background: var(--cream);
+  color: var(--ink);
+}
+
 :focus-visible {
   outline: 2px solid var(--cream);
   outline-offset: 3px;
@@ -71,21 +80,25 @@ p.code,
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--accent);
 }
 
 h1 {
   margin: 0 0 18px;
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(2.4rem, 8vw, 4rem);
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(2.3rem, 7.4vw, 3.7rem);
   line-height: 0.98;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
 h1 em {
+  font-family: var(--serif);
   font-style: italic;
-  color: var(--muted);
+  font-weight: 400;
+  font-size: 1.1em;
+  color: var(--accent);
 }
 
 p.lead {
@@ -98,10 +111,11 @@ p.lead {
 
 h2 {
   margin: 34px 0 10px;
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: 1.7rem;
-  line-height: 1.1;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1.45rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 main p,
@@ -120,9 +134,13 @@ main li {
   margin-bottom: 6px;
 }
 
+main li::marker {
+  color: var(--accent);
+}
+
 code {
   padding: 1px 5px;
-  background: #15151a;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   font-family: var(--mono);
@@ -173,7 +191,7 @@ nav.actions a:hover,
 nav.actions a:focus-visible,
 .btn:hover {
   border-color: var(--line-strong);
-  background: rgba(242, 239, 232, 0.06);
+  background: rgba(23, 22, 15, 0.05);
 }
 
 nav.actions a.primary,
@@ -186,9 +204,9 @@ nav.actions a.primary,
 nav.actions a.primary:hover,
 nav.actions a.primary:focus-visible,
 .btn-solid:hover {
-  background: #ffffff;
-  border-color: #ffffff;
-  color: var(--ink);
+  background: var(--accent-deep);
+  border-color: var(--accent-deep);
+  color: #f4f1ea;
 }
 
 hr {
@@ -235,7 +253,7 @@ footer a:focus-visible {
   }
 
   h2 {
-    font-size: 1.45rem;
+    font-size: 1.3rem;
   }
 
   nav.actions a,

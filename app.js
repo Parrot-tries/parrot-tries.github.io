@@ -153,6 +153,48 @@
     });
   }
 
+  /* ---------- stack tabs: the list works without JS, tabs layer on top ---------- */
+
+  var tablist = document.querySelector(".stack-tabs");
+  if (tablist) {
+    var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+    var panels = tabs.map(function (tab) {
+      return document.getElementById(tab.getAttribute("aria-controls"));
+    });
+    var tabsReady = tabs.length > 0 && panels.every(function (panel) {
+      return panel !== null;
+    });
+    if (tabsReady) {
+      var selectTab = function (index, moveFocus) {
+        tabs.forEach(function (tab, i) {
+          var selected = i === index;
+          tab.setAttribute("aria-selected", selected ? "true" : "false");
+          tab.setAttribute("tabindex", selected ? "0" : "-1");
+          panels[i].hidden = !selected;
+        });
+        if (moveFocus) tabs[index].focus();
+      };
+      tablist.removeAttribute("hidden");
+      tabs.forEach(function (tab, i) {
+        tab.addEventListener("click", function () {
+          selectTab(i, false);
+        });
+        tab.addEventListener("keydown", function (event) {
+          var next = null;
+          if (event.key === "ArrowRight") next = (i + 1) % tabs.length;
+          else if (event.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+          else if (event.key === "Home") next = 0;
+          else if (event.key === "End") next = tabs.length - 1;
+          if (next !== null) {
+            event.preventDefault();
+            selectTab(next, true);
+          }
+        });
+      });
+      selectTab(0, false);
+    }
+  }
+
   /* ---------- footer year and mobile menu ---------- */
 
   if ($("footerYear")) $("footerYear").textContent = String(new Date().getFullYear());

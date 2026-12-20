@@ -10,8 +10,8 @@
     />
     <meta name="author" content="Sugat Bhattarai" />
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
-    <meta name="theme-color" content="#0a0a0c" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#f4f1ea" />
+    <meta name="color-scheme" content="light" />
     <meta name="geo.region" content="NP-BA" />
     <meta name="geo.placename" content="Kathmandu, Nepal" />
     <meta name="geo.position" content="27.7172;85.3240" />
@@ -372,7 +372,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=2026-12-20e" />
+    <link rel="stylesheet" href="styles.css?v=2026-12-20f" />
   </head>
 
   <body>
@@ -386,12 +386,12 @@
         </a>
 
         <nav class="site-nav" aria-label="Sections">
-          <a href="#work">Work</a>
-          <a href="#services">Services</a>
-          <a href="#about">About</a>
-          <a href="#stack">Stack</a>
-          <a href="#map">Map</a>
-          <a href="#guestbook">Guestbook</a>
+          <a href="#work"><span>01</span>Work</a>
+          <a href="#services"><span>02</span>Services</a>
+          <a href="#about"><span>03</span>About</a>
+          <a href="#stack"><span>05</span>Stack</a>
+          <a href="#map"><span>06</span>Map</a>
+          <a href="#guestbook"><span>07</span>Guestbook</a>
         </nav>
 
         <a class="btn btn-solid header-cta" href="#contact">Contact</a>
@@ -414,42 +414,68 @@
 
     <main id="main" tabindex="-1">
       <section class="hero" id="top" aria-labelledby="heroTitle">
-        <div class="shell hero-grid">
-          <div class="hero-copy">
-            <p class="eyebrow">Web developer · Kathmandu, Nepal</p>
-            <h1 id="heroTitle">Sugat<br /><em>Bhattarai</em></h1>
-            <p class="hero-lede" id="heroLede">I design and build fast, accessible websites by hand with HTML, CSS and JavaScript. No frameworks, no build step, no unnecessary dependencies.</p>
-            <div class="hero-actions">
-              <a class="btn btn-solid" href="#work">See the work</a>
-              <a class="btn btn-outline" href="#contact">Get in touch</a>
-              <a class="btn btn-outline" href="resume.html">Résumé</a>
+        <div class="shell">
+          <div class="hero-strip">
+            <span>Web developer / Kathmandu, Nepal</span>
+            <span class="hero-strip-mid">Available for freelance and remote roles</span>
+            <a href="#work">08 projects · index <span aria-hidden="true">↓</span></a>
+          </div>
+
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <h1 id="heroTitle">Sugat Bhattarai builds fast, accessible websites <em>by hand.</em></h1>
+              <p class="hero-lede" id="heroLede">I design and build fast, accessible websites by hand with HTML, CSS and JavaScript. No frameworks, no build step, no unnecessary dependencies.</p>
+              <div class="hero-actions">
+                <a class="btn btn-solid" href="#work">See the work</a>
+                <a class="btn btn-outline" href="#contact">Get in touch</a>
+                <a class="btn btn-outline" href="resume.html">Résumé</a>
+              </div>
+            </div>
+
+            <div class="hero-side">
+              <div class="hero-stamp" aria-hidden="true">
+                <svg class="stamp-ring" viewBox="0 0 100 100">
+                  <defs>
+                    <path id="stampCircle" d="M50,50 m-35,0 a35,35 0 1,1 70,0 a35,35 0 1,1 -70,0" />
+                  </defs>
+                  <text>
+                    <textPath href="#stampCircle" textLength="216" lengthAdjust="spacing">FAST · ACCESSIBLE · HAND-BUILT · MEASURED · </textPath>
+                  </text>
+                </svg>
+                <span class="stamp-core">SB</span>
+              </div>
+
+              <aside class="hero-panel" aria-label="At a glance">
+                <dl class="hero-facts">
+                  <div>
+                    <dt>Based in</dt>
+                    <dd>Kathmandu, Nepal</dd>
+                  </div>
+                  <div>
+                    <dt>Focus</dt>
+                    <dd>Fast, accessible websites</dd>
+                  </div>
+                  <div>
+                    <dt>Local time</dt>
+                    <dd><span id="heroClock">--:--</span> <span class="dim">NPT</span></dd>
+                  </div>
+                  <div>
+                    <dt>Shipped</dt>
+                    <dd>8 projects, listed below</dd>
+                  </div>
+                </dl>
+                <p class="hero-status" id="heroStatus">
+                  <span class="status-dot" aria-hidden="true"></span
+                  ><span>Available for freelance projects, remote internships and junior front-end roles.</span>
+                </p>
+              </aside>
             </div>
           </div>
 
-          <aside class="hero-panel" aria-label="At a glance">
-            <dl class="hero-facts">
-              <div>
-                <dt>Based in</dt>
-                <dd>Kathmandu, Nepal</dd>
-              </div>
-              <div>
-                <dt>Focus</dt>
-                <dd>Fast, accessible websites</dd>
-              </div>
-              <div>
-                <dt>Local time</dt>
-                <dd><span id="heroClock">--:--</span> <span class="dim">NPT</span></dd>
-              </div>
-              <div>
-                <dt>Shipped</dt>
-                <dd>8 projects, listed below</dd>
-              </div>
-            </dl>
-            <p class="hero-status" id="heroStatus">
-              <span class="status-dot" aria-hidden="true"></span
-              ><span>Available for freelance projects, remote internships and junior front-end roles.</span>
-            </p>
-          </aside>
+          <div class="hero-foot">
+            <p class="hero-disc">Front-end · Back-end · Systems · Tooling · Performance · Accessibility</p>
+            <p class="hero-scroll">Scroll <span class="scroll-line" aria-hidden="true"></span><span aria-hidden="true">↓</span></p>
+          </div>
         </div>
       </section>
 
@@ -1012,7 +1038,7 @@
         <div class="shell band-grid">
           <div class="band-copy">
             <p class="section-label" id="hireKicker">Availability</p>
-            <h2 id="hireTitle">Have a project that needs building?</h2>
+            <h2 id="hireTitle">Have a project that needs <em>building?</em></h2>
             <p class="band-text" id="hireText">I have shipped eight projects that run in production and I am ready for the next one. Tell me what you need, your deadline and any constraints. I will reply with a clear scope, what I can deliver and when.</p>
             <div class="band-actions">
               <a class="btn btn-solid" id="hireMail" href="mailto:sugatbhattarai15@gmail.com">Email me</a>
@@ -1038,104 +1064,106 @@
             <p class="section-lede" id="stackIntro">The tools behind these projects, listed plainly. No score bars and no invented years of experience.</p>
           </header>
 
-          <ul class="stack-list" id="stackList">
-            <li class="stack-row">
-              <div class="stack-top">
-                <h3>HTML</h3>
-                <span class="state is-use">Use</span>
-              </div>
-              <p class="stack-role">Structure</p>
-              <p class="stack-note">Every section is written by hand: semantic headings, landmarks and forms that still work without a mouse.</p>
-            </li>
-            <li class="stack-row">
-              <div class="stack-top">
-                <h3>CSS</h3>
-                <span class="state is-use">Use</span>
-              </div>
-              <p class="stack-role">Style</p>
-              <p class="stack-note">One stylesheet, custom properties, grid and flex, solid colours and visible focus states.</p>
-            </li>
-            <li class="stack-row">
-              <div class="stack-top">
-                <h3>JavaScript</h3>
-                <span class="state is-use">Use</span>
-              </div>
-              <p class="stack-role">Language</p>
-              <p class="stack-note">Plain scripts loaded with defer. Fetch, canvas and DOM APIs. No bundle step, so what ships is what I wrote.</p>
-            </li>
-            <li class="stack-row">
-              <div class="stack-top">
-                <h3>TypeScript</h3>
-                <span class="state is-use">Use</span>
-              </div>
-              <p class="stack-role">Types</p>
-              <p class="stack-note">Strict mode across the newer repos. The types catch the renamed field before the browser does.</p>
-            </li>
-            <li class="stack-row">
-              <div class="stack-top">
-                <h3>React</h3>
-                <span class="state is-use">Use</span>
-              </div>
-              <p class="stack-role">UI</p>
-              <p class="stack-note">Signal is React 19 with a small set of components. Reads a lot closer to HTML than the tutorials suggest.</p>
-            </li>
-            <li class="stack-row">
-              <div class="stack-top">
-                <h3>Next.js</h3>
-                <span class="state is-use">Use</span>
-              </div>
-              <p class="stack-role">Framework</p>
-              <p class="stack-note">The Ghostcheck web app runs on it. Server routes for scans, a client for the finding list.</p>
-            </li>
-            <li class="stack-row">
-              <div class="stack-top">
-                <h3>Tailwind</h3>
-                <span class="state is-use">Use</span>
-              </div>
-              <p class="stack-role">Styling</p>
-              <p class="stack-note">Signal uses Tailwind 4 tokens with a hand-written layer for the parts that repeat. Utilities for layout, CSS for the design.</p>
-            </li>
-            <li class="stack-row">
-              <div class="stack-top">
-                <h3>Node.js</h3>
-                <span class="state is-use">Use</span>
-              </div>
-              <p class="stack-role">Runtime</p>
-              <p class="stack-note">Runs the tests, local servers and browser verification workers behind the newer repos. Nothing on this page needs it to load.</p>
-            </li>
-            <li class="stack-row">
-              <div class="stack-top">
-                <h3>Python</h3>
-                <span class="state is-use">Use</span>
-              </div>
-              <p class="stack-role">Scripts</p>
-              <p class="stack-note">Scriptguard is a FastAPI pipeline. Regex, Unicode and PDF work reads cleaner here than anywhere else.</p>
-            </li>
-            <li class="stack-row">
-              <div class="stack-top">
-                <h3>Rust</h3>
-                <span class="state is-use">Use</span>
-              </div>
-              <p class="stack-role">Systems</p>
-              <p class="stack-note">Echo Forge is a Rust workspace with five crates: Clap for the command line, SQLx for SQLite, explicit error handling and 91 passing tests.</p>
-            </li>
-            <li class="stack-row">
-              <div class="stack-top">
-                <h3>SQLite</h3>
-                <span class="state is-use">Use</span>
-              </div>
-              <p class="stack-role">Storage</p>
-              <p class="stack-note">Local storage for the guestbook, Echo Forge history and Trace Zero runs. Embedded, easy to back up and private by default.</p>
-            </li>
-            <li class="stack-row">
-              <div class="stack-top">
-                <h3>Git</h3>
-                <span class="state is-use">Use</span>
-              </div>
-              <p class="stack-role">History</p>
-              <p class="stack-note">Small commits that explain what changed and why. The log is the first place I look when something breaks.</p>
-            </li>
-          </ul>
+          <div class="stack-tabs" role="tablist" aria-label="Stack categories" hidden>
+            <button class="stack-tab" type="button" id="stackTab-0" role="tab" aria-selected="true" aria-controls="stackPanel-0">Front-end <span class="count">5</span></button>
+            <button class="stack-tab" type="button" id="stackTab-1" role="tab" aria-selected="false" aria-controls="stackPanel-1" tabindex="-1">Back-end &amp; data <span class="count">3</span></button>
+            <button class="stack-tab" type="button" id="stackTab-2" role="tab" aria-selected="false" aria-controls="stackPanel-2" tabindex="-1">Languages &amp; systems <span class="count">4</span></button>
+          </div>
+
+          <div class="stack-panels" id="stackList">
+            <section class="stack-panel" id="stackPanel-0" role="tabpanel" aria-labelledby="stackTab-0">
+              <h3 class="stack-group">Front-end</h3>
+              <p class="stack-group-note">Where people actually meet the software: structure, style and behaviour, written by hand.</p>
+              <ul class="stack-rows">
+                <li class="stack-row">
+                  <h4>HTML</h4>
+                  <p class="stack-role">Structure</p>
+                  <p class="stack-note">Every section is written by hand: semantic headings, landmarks and forms that still work without a mouse.</p>
+                  <span class="state is-use">Use</span>
+                </li>
+                <li class="stack-row">
+                  <h4>CSS</h4>
+                  <p class="stack-role">Style</p>
+                  <p class="stack-note">One stylesheet, custom properties, grid and flex, solid colours and visible focus states.</p>
+                  <span class="state is-use">Use</span>
+                </li>
+                <li class="stack-row">
+                  <h4>JavaScript</h4>
+                  <p class="stack-role">Language</p>
+                  <p class="stack-note">Plain scripts loaded with defer. Fetch, canvas and DOM APIs. No bundle step, so what ships is what I wrote.</p>
+                  <span class="state is-use">Use</span>
+                </li>
+                <li class="stack-row">
+                  <h4>React</h4>
+                  <p class="stack-role">UI</p>
+                  <p class="stack-note">Signal is React 19 with a small set of components. Reads a lot closer to HTML than the tutorials suggest.</p>
+                  <span class="state is-use">Use</span>
+                </li>
+                <li class="stack-row">
+                  <h4>Tailwind</h4>
+                  <p class="stack-role">Styling</p>
+                  <p class="stack-note">Signal uses Tailwind 4 tokens with a hand-written layer for the parts that repeat. Utilities for layout, CSS for the design.</p>
+                  <span class="state is-use">Use</span>
+                </li>
+              </ul>
+            </section>
+
+            <section class="stack-panel" id="stackPanel-1" role="tabpanel" aria-labelledby="stackTab-1">
+              <h3 class="stack-group">Back-end &amp; data</h3>
+              <p class="stack-group-note">The server side and the storage behind the pages: routes, workers, feeds and local databases.</p>
+              <ul class="stack-rows">
+                <li class="stack-row">
+                  <h4>Node.js</h4>
+                  <p class="stack-role">Runtime</p>
+                  <p class="stack-note">Runs the tests, local servers and browser verification workers behind the newer repos. Nothing on this page needs it to load.</p>
+                  <span class="state is-use">Use</span>
+                </li>
+                <li class="stack-row">
+                  <h4>Next.js</h4>
+                  <p class="stack-role">Framework</p>
+                  <p class="stack-note">The Ghostcheck web app runs on it. Server routes for scans, a client for the finding list.</p>
+                  <span class="state is-use">Use</span>
+                </li>
+                <li class="stack-row">
+                  <h4>SQLite</h4>
+                  <p class="stack-role">Storage</p>
+                  <p class="stack-note">Local storage for the guestbook, Echo Forge history and Trace Zero runs. Embedded, easy to back up and private by default.</p>
+                  <span class="state is-use">Use</span>
+                </li>
+              </ul>
+            </section>
+
+            <section class="stack-panel" id="stackPanel-2" role="tabpanel" aria-labelledby="stackTab-2">
+              <h3 class="stack-group">Languages &amp; systems</h3>
+              <p class="stack-group-note">Typed languages, scripts and the tools that keep every project readable and repeatable.</p>
+              <ul class="stack-rows">
+                <li class="stack-row">
+                  <h4>TypeScript</h4>
+                  <p class="stack-role">Types</p>
+                  <p class="stack-note">Strict mode across the newer repos. The types catch the renamed field before the browser does.</p>
+                  <span class="state is-use">Use</span>
+                </li>
+                <li class="stack-row">
+                  <h4>Python</h4>
+                  <p class="stack-role">Scripts</p>
+                  <p class="stack-note">Scriptguard is a FastAPI pipeline. Regex, Unicode and PDF work reads cleaner here than anywhere else.</p>
+                  <span class="state is-use">Use</span>
+                </li>
+                <li class="stack-row">
+                  <h4>Rust</h4>
+                  <p class="stack-role">Systems</p>
+                  <p class="stack-note">Echo Forge is a Rust workspace with five crates: Clap for the command line, SQLx for SQLite, explicit error handling and 91 passing tests.</p>
+                  <span class="state is-use">Use</span>
+                </li>
+                <li class="stack-row">
+                  <h4>Git</h4>
+                  <p class="stack-role">History</p>
+                  <p class="stack-note">Small commits that explain what changed and why. The log is the first place I look when something breaks.</p>
+                  <span class="state is-use">Use</span>
+                </li>
+              </ul>
+            </section>
+          </div>
         </div>
       </section>
 
@@ -1303,7 +1331,7 @@
         <div class="shell">
           <header class="section-head">
             <p class="section-label">08 / Contact</p>
-            <h2 id="contactTitle">Get in <em>touch</em></h2>
+            <h2 id="contactTitle">Have a project in <em>mind?</em></h2>
           </header>
 
           <div class="contact-grid">
@@ -1378,11 +1406,12 @@
     <footer class="site-footer">
       <div class="shell footer-grid">
         <div class="footer-about">
-          <p class="footer-name">Sugat Bhattarai</p>
+          <p class="footer-name">Sugat Bhattarai<span aria-hidden="true">.</span></p>
           <p class="footer-tag">
             Web developer in Kathmandu, Nepal. Fast, accessible websites built by hand. No
             frameworks, no trackers.
           </p>
+          <a class="footer-mail" href="mailto:sugatbhattarai15@gmail.com">sugatbhattarai15@gmail.com</a>
         </div>
         <nav class="footer-col" aria-label="Sections">
           <p class="footer-label">Sections</p>
@@ -1407,13 +1436,14 @@
       </div>
       <div class="shell footer-base">
         <p>© <span id="footerYear">2026</span> Sugat Bhattarai</p>
-        <p>Hand-built. No frameworks, no trackers.</p>
+        <p>Built in Kathmandu. No frameworks, no trackers.</p>
+        <p><a href="#top">Back to top <span aria-hidden="true">↑</span></a></p>
       </div>
     </footer>
 
     <script src="config.js?v=2026-12-20d" defer></script>
-    <script src="globe.js?v=2026-12-20d" defer></script>
+    <script src="globe.js?v=2026-12-20e" defer></script>
     <script src="guestbook.js?v=2026-12-20d" defer></script>
-    <script src="app.js?v=2026-12-20d" defer></script>
+    <script src="app.js?v=2026-12-20e" defer></script>
   </body>
 </html>
