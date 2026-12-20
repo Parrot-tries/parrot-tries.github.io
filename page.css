@@ -91,7 +91,9 @@ nav.actions {
   margin: 0 0 8px;
 }
 nav.actions a {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 11px 18px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -124,14 +126,24 @@ hr {
 footer {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
+  align-items: center;
+  gap: 0 18px;
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
 }
+footer .foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+}
 footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--muted);
   text-decoration: none;
 }
@@ -149,5 +161,13 @@ footer a:focus-visible {
   nav.actions a {
     padding: 10px 14px;
     font-size: 0.78rem;
+  }
+  footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  footer .foot-links {
+    gap: 0 16px;
   }
 }
