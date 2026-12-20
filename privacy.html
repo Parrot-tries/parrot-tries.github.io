@@ -56,10 +56,11 @@
       <ul>
         <li>
           <strong>Page counts.</strong> If you press “Accept” on the cookie banner, a single
-          request per page view is sent to a public counter (abacus.jasoncameron.dev) with the
-          page path and, for clicks, an event label such as <code>cta_click</code>. No IP
-          address, device fingerprint or identifier is stored by this site, and the count
-          cannot be tied back to you. If you press “Decline”, nothing is sent.
+          badge request per page view is sent to hits.sh with a counter name built from the
+          page path and, for clicks, an event label such as <code>event/cta-click</code>. The
+          site stores no IP address, device fingerprint or identifier, and the count cannot
+          be tied back to you; hits.sh receives the badge request like any other web request
+          and keeps only the running number. If you press “Decline”, nothing is sent.
         </li>
         <li>
           <strong>Guestbook notes.</strong> If you leave a note, the name (optional) and

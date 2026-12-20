@@ -1,11 +1,11 @@
-# Sugat Bhattarai — portfolio
+﻿# Sugat Bhattarai â€” portfolio
 
 One page, dark and editorial. No framework, no build step. Plain HTML, CSS and
 JavaScript, plus one Worker for the guestbook and one for the map data.
 
 Live: https://parrot-tries.github.io/ (GitHub Pages)
 Free domains in review: `sugat.is-a.dev` (is-a-dev/register PR #66077) and `sugat.is-a.bot` (free-domains/is-a.bot PR #1076)
-Short links: https://is.gd/sugat and https://is.gd/sugatbhattarai — both land on the portfolio.
+Short links: https://is.gd/sugat and https://is.gd/sugatbhattarai â€” both land on the portfolio.
 
 GitHub Pages serves the files at `https://parrot-tries.github.io/`; canonical,
 Open Graph, JSON-LD, `sitemap.xml` and `config.js` `meta.url` all point there
@@ -20,8 +20,8 @@ The site is live on GitHub Pages at `https://parrot-tries.github.io/`. Two free
 personal domains are pending volunteer review; both are CNAME records to
 `parrot-tries.github.io`:
 
-- `sugat.is-a.dev` — `is-a-dev/register#66077`, CI green, awaiting merge
-- `sugat.is-a.bot` — `free-domains/is-a.bot#1076`, mirror request
+- `sugat.is-a.dev` â€” `is-a-dev/register#66077`, CI green, awaiting merge
+- `sugat.is-a.bot` â€” `free-domains/is-a.bot#1076`, mirror request
 
 Once either PR is merged the maintainers publish the CNAME automatically. Then
 add that domain as the Pages custom domain (`CNAME` in the repo), turn on
@@ -40,9 +40,9 @@ frame; hovering or focusing a row in the dossier below lights the matching pin.
 
 Both the dossier and the presence card are driven by `config.js`:
 
-- `person.provinces` — seven objects with `name`, `capital`, `districts`,
+- `person.provinces` â€” seven objects with `name`, `capital`, `districts`,
   `cities` (array) and the capital's `lat` / `lon`.
-- `person.discord` — `handle`, `display`, `initials`, `avatar` and `id`.
+- `person.discord` â€” `handle`, `display`, `initials`, `avatar` and `id`.
   Leave `id` empty and the card is a quiet handle-and-clock card. Put the
   numeric Discord user ID in `id` to pull live status from Lanyard
   (`api.lanyard.rest`, no token, refreshed every 30 seconds while the tab is
@@ -255,10 +255,10 @@ Append `?lean=1` to the URL to test the lean path on any device.
 The bottom-right mini player plays "Side Street", an original rock
 instrumental written for this page: 148 BPM in E, with a piano intro, palm-muted
 verse, pre-chorus, two choruses, a half-time bridge and a last chord left
-ringing. Two electric guitars, bass, drum kit and piano — every part
+ringing. Two electric guitars, bass, drum kit and piano â€” every part
 synthesised sample by sample in `tools/make-track.js`, with no samples and no
 borrowed recording. The Lyrics button extends it into the full panel, where the
-notes and a 0.50× to 1.50× playback-speed slider live.
+notes and a 0.50Ã— to 1.50Ã— playback-speed slider live.
 
 Grab the player by its dotted handle and drag it anywhere on screen. The same
 handle in the open lyrics header moves the whole player too, so the panel can be
@@ -316,10 +316,10 @@ the one page.
 
 - `privacy.html`, `terms.html`, `thank-you.html` + shared `page.css`; linked from the footer and sitemap (`privacy`, `terms`). `thank-you.html` is `noindex` and reads `?from=guestbook|email|hire`.
 - Cookie banner (`cookie.js` + `.cookie-banner` in `styles.css`): choice saved in `localStorage["cookie-consent"]`; footer "Cookie settings" reopens it.
-- Analytics (`analytics.js`, config in `config.js` under `analytics`): loads only after Accept. Default provider `counter` posts one hit per page view to `abacus.jasoncameron.dev` under namespace `parrot-tries-portfolio`; switch `provider` to `cloudflare` and paste the beacon token in `analytics.cloudflare.token` to use Cloudflare Web Analytics. Also supports `plausible` and `goatcounter`. Events: `cta_click`, `mail_click`, `project_open`, `guestbook_submit`.
-- Sticky mobile CTA (`.m-cta`): fixed bottom Email + Hire me bar at ≤720px, hidden while the cookie banner is open; `body` gets bottom padding for it.
+- Analytics (`analytics.js`, config in `config.js` under `analytics`): loads only after Accept. Default provider `counter` requests one badge per page view from `hits.sh` (`parrot-tries.github.io/page/<slug>.svg`, events under `event/<label>.svg`); switch `provider` to `cloudflare` and paste the beacon token in `analytics.cloudflare.token` to use Cloudflare Web Analytics. Also supports `plausible` and `goatcounter`. Events: `cta_click`, `mail_click`, `project_open`, `guestbook_submit`.
+- Sticky mobile CTA (`.m-cta`): fixed bottom Email + Hire me bar at â‰¤720px, hidden while the cookie banner is open; `body` gets bottom padding for it.
 - Favicon set: `favicon.svg`, `favicon-32.png`, `favicon.ico`, `apple-touch-icon.png`, `site.webmanifest`. All pages (including demos, 404, moderate) reference the set; demos also gained canonical + `og:url`.
 - Contact section now shows the studio address (`Dhumbarahi, Kathmandu 44600, Nepal`) and hours from `config.js` `contact.address` / `contact.hours`; JSON-LD PostalAddress updated; `person.address` added to config.
 - `404.html` and `moderate.html` gained meta descriptions and Open Graph tags; `thank-you.html` has OG/Twitter cards.
-- Guestbook: wall list gets `aria-busy` + `.is-loading` while fetching; invalid note sets `aria-invalid` + `.has-error` on the form; a successful post appends a "Thank-you page →" link to `thank-you.html?from=guestbook`.
+- Guestbook: wall list gets `aria-busy` + `.is-loading` while fetching; invalid note sets `aria-invalid` + `.has-error` on the form; a successful post appends a "Thank-you page â†’" link to `thank-you.html?from=guestbook`.
 - `sitemap.xml` updated with `privacy.html` and `terms.html`; cache-busting bumped to `2026-12-20a` for `styles.css`, `config.js`, `app.js`, `guestbook.js`, `analytics.js`, `cookie.js`, `page.css`.

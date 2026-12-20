@@ -6,7 +6,7 @@
    a public counter, labelled by page path and event name.
 
    Providers (SITE_CONFIG.analytics.provider):
-     counter     abacus.jasoncameron.dev hit counter, no account
+     counter     hits.sh badge counter, no account
      cloudflare  Cloudflare Web Analytics beacon (needs token)
      plausible   Plausible script (needs domain)
      goatcounter GoatCounter script (needs code)
@@ -45,12 +45,17 @@
   function hit(countPath, eventName) {
     var counter = cfg.counter || {};
     var base = String(counter.base || "").replace(/\/+$/, "");
-    var ns = counter.namespace || "parrot-tries-portfolio";
-    if (!base || !ns || !countPath) return;
-    var url = base + "/hit/" + encodeURIComponent(ns) + "/" + encodeURIComponent(countPath);
+    var site = counter.site || "parrot-tries.github.io";
+    if (!base || !site || !countPath) return;
+    var parts = String(countPath).split("/").filter(Boolean);
+    var url = base + "/" + site + "/" + parts.map(encodeURIComponent).join("/") + ".svg";
     try {
-      if (navigator.sendBeacon) navigator.sendBeacon(url);
-      else fetch(url, { method: "POST", keepalive: true, mode: "cors" });
+      /* hits.sh answers with an SVG badge; an Image request needs no CORS. */
+      var img = new Image();
+      img.alt = "";
+      img.width = 1;
+      img.height = 1;
+      img.src = url;
     } catch (err) {}
     if (window.console && window.console.debug) {
       window.console.debug("[analytics]", eventName || "pageview", countPath);
@@ -91,8 +96,8 @@
       loadScript("https://gc.zgo.at/count.js", { "data-goatcounter": "https://" + code + ".goatcounter.com/count" });
       return;
     }
-    /* counter: first-party path hits, no third-party script */
-    hit("page/" + slug(location.pathname + location.search), "pageview");
+    /* counter: page-path hits through hits.sh, no third-party script */
+    hit("page/" + slug(location.pathname), "pageview");
   }
 
   function track(name, data) {

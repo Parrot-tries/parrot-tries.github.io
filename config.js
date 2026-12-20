@@ -815,8 +815,8 @@ const SITE_CONFIG = {
   analytics: {
     provider: "counter",
     counter: {
-      base: "https://abacus.jasoncameron.dev",
-      namespace: "parrot-tries-portfolio"
+      base: "https://hits.sh",
+      site: "parrot-tries.github.io"
     },
     cloudflare: { token: "" },
     plausible: { domain: "parrot-tries.github.io", src: "https://plausible.io/js/script.js" },
