@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Skyline Nepal — live mountain weather, a demo by Sugat Bhattarai</title>
+    <title>Skyline Nepal: live mountain weather, a demo by Sugat Bhattarai</title>
     <meta
       name="description"
       content="Live weather for Kathmandu, Pokhara, Namche Bazaar and Lukla. Real numbers from Open-Meteo, a seven day forecast and a trek planner. A demo by Sugat Bhattarai."
@@ -16,17 +16,11 @@
     <link rel="manifest" href="../site.webmanifest" />
     <link rel="canonical" href="https://parrot-tries.github.io/demos/weather.html" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Skyline Nepal — live mountain weather" />
+    <meta property="og:title" content="Skyline Nepal: live mountain weather" />
     <meta property="og:description" content="Live weather for four places in Nepal, a seven day forecast and a trek planner. A demo by Sugat Bhattarai." />
     <meta property="og:url" content="https://parrot-tries.github.io/demos/weather.html" />
     <meta property="og:image" content="https://parrot-tries.github.io/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
     <style>
       :root {
         --bg: #07090f;
@@ -40,8 +34,10 @@
         --ok: #43d68a;
         --warn: #ffc44d;
         --bad: #ff6b6b;
-        --sky-a: #12203a;
-        --sky-b: #07090f;
+        --sky-a: #101a2e;
+        --radius: 2px;
+        --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
       }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; }
@@ -49,7 +45,7 @@
         margin: 0;
         background: var(--bg);
         color: var(--text);
-        font-family: "Inter", system-ui, sans-serif;
+        font-family: var(--sans);
         font-size: 16px;
         line-height: 1.6;
         -webkit-font-smoothing: antialiased;
@@ -70,15 +66,16 @@
       }
       .logo {
         display: flex; align-items: center; gap: 9px;
-        font-family: "Archivo", sans-serif; font-weight: 800;
+        font-weight: 800;
         font-size: 17px; letter-spacing: -0.01em; text-decoration: none;
       }
       .logo-mark {
-        width: 26px; height: 26px; border-radius: 8px;
-        background: linear-gradient(145deg, var(--accent), var(--accent-2));
+        width: 26px; height: 26px; border-radius: var(--radius);
+        background: var(--accent);
         display: grid; place-items: center;
-        font-size: 14px; color: #1a0d04;
+        color: #1a0d04;
       }
+      .logo-mark svg { display: block; }
       .nav-links { display: flex; gap: 22px; font-size: 13.5px; }
       .nav-links a { text-decoration: none; color: var(--muted); }
       .nav-links a:hover { color: var(--text); }
@@ -89,18 +86,14 @@
         color: var(--muted);
       }
       .live i {
-        width: 7px; height: 7px; border-radius: 50%;
-        background: var(--ok); box-shadow: 0 0 0 4px rgba(67, 214, 138, 0.16);
-        animation: pulse 2.2s infinite;
-      }
-      @keyframes pulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.35; }
+        width: 7px; height: 7px; border-radius: 1px;
+        background: var(--ok);
       }
       .clock {
-        font-variant-numeric: tabular-nums; font-size: 13px;
+        font-family: var(--mono);
+        font-variant-numeric: tabular-nums; font-size: 12.5px;
         color: var(--text); padding: 5px 11px;
-        border: 1px solid var(--line); border-radius: 8px;
+        border: 1px solid var(--line); border-radius: var(--radius);
         background: var(--panel);
       }
 
@@ -108,26 +101,22 @@
       .hero {
         position: relative; overflow: hidden;
         padding: 54px 0 44px;
-        background:
-          radial-gradient(1100px 460px at 78% -12%, rgba(255, 106, 43, 0.2), transparent 62%),
-          linear-gradient(180deg, var(--sky-a), var(--sky-b));
+        background: var(--sky-a);
         border-bottom: 1px solid var(--line);
-        transition: background 0.6s ease;
       }
       .hero[data-mood="rain"] { --sky-a: #16202c; }
-      .hero[data-mood="rain"] .sun { opacity: 0.1; }
+      .hero[data-mood="rain"] .sun { opacity: 0.12; }
       .hero[data-mood="snow"] { --sky-a: #26303d; }
-      .hero[data-mood="snow"] .sun { opacity: 0.35; transform: scale(1.1); }
+      .hero[data-mood="snow"] .sun { opacity: 0.35; }
       .hero[data-mood="storm"] { --sky-a: #171a26; }
-      .hero[data-mood="storm"] .sun { opacity: 0.05; }
+      .hero[data-mood="storm"] .sun { opacity: 0.08; }
       .hero[data-mood="fog"] { --sky-a: #2a2f38; }
-      .hero[data-mood="fog"] .sun { opacity: 0.25; filter: blur(9px); }
+      .hero[data-mood="fog"] .sun { opacity: 0.2; }
       .sun {
-        position: absolute; right: 4%; top: 12%;
-        width: 330px; height: 330px; border-radius: 50%;
-        background: radial-gradient(circle, rgba(255, 176, 61, 0.5), transparent 66%);
-        filter: blur(2px); pointer-events: none;
-        transition: opacity 0.6s ease, transform 0.6s ease, filter 0.6s ease;
+        position: absolute; right: 5%; top: 10%;
+        width: 280px; height: 280px; border-radius: 50%;
+        background: #ffb03d; opacity: 0.22;
+        pointer-events: none;
       }
       .hero-grid {
         position: relative;
@@ -135,11 +124,12 @@
         align-items: end;
       }
       .kicker {
-        font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase;
-        color: var(--accent); font-weight: 600; margin: 0 0 12px;
+        font-family: var(--mono);
+        font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+        color: var(--accent); font-weight: 500; margin: 0 0 12px;
       }
       h1 {
-        font-family: "Archivo", sans-serif; font-weight: 800;
+        font-weight: 800;
         font-size: clamp(30px, 4.2vw, 46px); line-height: 1.06;
         letter-spacing: -0.025em; margin: 0 0 14px;
       }
@@ -147,32 +137,31 @@
         color: var(--muted); font-size: 15px; max-width: 46ch; margin: 0 0 22px;
       }
       .picker {
-        display: flex; flex-wrap: wrap; gap: 8px;
-        padding: 5px; border: 1px solid var(--line);
-        border-radius: 12px; background: rgba(0, 0, 0, 0.28);
+        display: flex; flex-wrap: wrap; gap: 4px;
+        padding: 4px; border: 1px solid var(--line);
+        border-radius: 4px; background: rgba(0, 0, 0, 0.28);
         width: fit-content; max-width: 100%;
       }
       .pick {
         appearance: none; border: 0; cursor: pointer;
         background: transparent; color: var(--muted);
         font: inherit; font-size: 13.5px; font-weight: 500;
-        padding: 8px 14px; border-radius: 9px;
-        transition: background 0.18s, color 0.18s;
+        padding: 8px 14px; border-radius: var(--radius);
+        transition: background-color 0.15s, color 0.15s;
         white-space: nowrap;
       }
       .pick:hover { color: var(--text); }
       .pick[aria-pressed="true"] {
-        background: linear-gradient(150deg, var(--accent), var(--accent-2));
+        background: var(--accent);
         color: #1b0d03; font-weight: 600;
       }
       .pick small { opacity: 0.72; font-weight: 400; margin-left: 5px; }
 
       /* ---------- now card ---------- */
       .now {
-        border: 1px solid var(--line); border-radius: 18px;
-        background: linear-gradient(170deg, var(--panel-2), rgba(255, 255, 255, 0.02));
+        border: 1px solid var(--line); border-radius: 6px;
+        background: #111a2b;
         padding: 22px;
-        backdrop-filter: blur(10px);
       }
       .now-top {
         display: flex; align-items: flex-start; justify-content: space-between;
@@ -182,19 +171,20 @@
       .place b { color: var(--text); font-weight: 600; }
       .big { display: flex; align-items: flex-start; gap: 4px; }
       .temp {
-        font-family: "Archivo", sans-serif; font-weight: 800;
+        font-weight: 800;
         font-size: 74px; line-height: 1; letter-spacing: -0.045em;
         font-variant-numeric: tabular-nums;
       }
       .deg { font-size: 27px; font-weight: 600; color: var(--muted); margin-top: 8px; }
       .cond { font-size: 15px; font-weight: 500; margin: 8px 0 0; }
-      .icon { font-size: 34px; line-height: 1; }
+      .icon { width: 38px; height: 38px; color: var(--accent-2); }
+      .icon svg, .day-icon svg { display: block; width: 100%; height: 100%; }
       .chips {
         display: grid; grid-template-columns: 1fr 1fr; gap: 9px;
         margin-top: 18px;
       }
       .chip {
-        border: 1px solid var(--line); border-radius: 10px;
+        border: 1px solid var(--line); border-radius: 4px;
         padding: 9px 11px; background: rgba(0, 0, 0, 0.2);
       }
       .chip span {
@@ -207,7 +197,7 @@
       section { padding: 48px 0; }
       .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 22px; }
       h2 {
-        font-family: "Archivo", sans-serif; font-weight: 700;
+        font-weight: 700;
         font-size: clamp(21px, 2.4vw, 27px); letter-spacing: -0.02em;
         margin: 0;
       }
@@ -215,7 +205,7 @@
       .ghost-btn {
         appearance: none; cursor: pointer; font: inherit; font-size: 13.5px;
         color: var(--text); background: var(--panel);
-        border: 1px solid var(--line); border-radius: 10px;
+        border: 1px solid var(--line); border-radius: var(--radius);
         padding: 9px 15px; transition: background 0.18s, border-color 0.18s;
       }
       .ghost-btn:hover { background: var(--panel-2); border-color: rgba(255, 255, 255, 0.22); }
@@ -228,7 +218,7 @@
         grid-template-columns: 92px 34px 1fr 84px 74px;
         align-items: center; gap: 14px;
         padding: 13px 16px;
-        border: 1px solid var(--line); border-radius: 12px;
+        border: 1px solid var(--line); border-radius: 4px;
         background: var(--panel);
         transition: background 0.18s, border-color 0.18s;
       }
@@ -236,14 +226,14 @@
       .day.today { border-color: rgba(255, 106, 43, 0.45); }
       .day-name { font-size: 13.5px; font-weight: 600; }
       .day-name small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
-      .day-icon { font-size: 20px; text-align: center; }
+      .day-icon { width: 22px; height: 22px; margin: 0 auto; color: var(--muted); }
       .track {
-        position: relative; height: 6px; border-radius: 99px;
+        position: relative; height: 6px; border-radius: 2px;
         background: rgba(255, 255, 255, 0.09);
       }
       .bar {
-        position: absolute; top: 0; bottom: 0; border-radius: 99px;
-        background: linear-gradient(90deg, #4f9dff, #ffb03d 72%, #ff6a2b);
+        position: absolute; top: 0; bottom: 0; border-radius: 2px;
+        background: var(--accent);
       }
       .lows, .highs { font-variant-numeric: tabular-nums; font-size: 13.5px; }
       .lows { text-align: right; color: var(--muted); }
@@ -251,13 +241,13 @@
       .rain {
         font-size: 12px; color: var(--muted);
         display: inline-flex; align-items: center; gap: 5px;
-        justify-content: flex-end;
+        justify-content: flex-end; margin-left: 6px;
       }
 
       /* ---------- trek planner ---------- */
       .treks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
       .trek {
-        border: 1px solid var(--line); border-radius: 16px;
+        border: 1px solid var(--line); border-radius: 6px;
         background: var(--panel); padding: 20px;
       }
       .trek-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
@@ -265,7 +255,7 @@
       .trek small { color: var(--muted); font-size: 12.5px; }
       .verdict {
         font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
-        text-transform: uppercase; padding: 5px 10px; border-radius: 99px;
+        text-transform: uppercase; padding: 5px 10px; border-radius: 2px;
         border: 1px solid currentColor; white-space: nowrap;
       }
       .verdict.good { color: var(--ok); }
@@ -276,13 +266,13 @@
         margin: 16px 0 6px; font-size: 13.5px; color: var(--muted);
       }
       .trek-line b { color: var(--text); font-size: 15px; font-weight: 600; }
-      .trek-bar { height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
-      .trek-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+      .trek-bar { height: 5px; border-radius: 2px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
+      .trek-bar i { display: block; height: 100%; border-radius: 2px; background: var(--accent); }
       .trek p { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); }
 
       /* ---------- note ---------- */
       .note {
-        border: 1px solid var(--line); border-radius: 16px;
+        border: 1px solid var(--line); border-radius: 6px;
         background: var(--panel); padding: 20px 22px;
         display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap;
       }
@@ -299,20 +289,14 @@
       .foot-links a:hover { color: var(--accent-2); }
 
       .skeleton {
-        border-radius: 10px;
-        background: linear-gradient(90deg, rgba(255,255,255,0.05), rgba(255,255,255,0.12), rgba(255,255,255,0.05));
-        background-size: 200% 100%;
-        animation: shimmer 1.4s infinite;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.07);
         color: transparent;
-      }
-      @keyframes shimmer {
-        0% { background-position: 200% 0; }
-        100% { background-position: -200% 0; }
       }
       .error {
         border: 1px solid rgba(255, 107, 107, 0.4);
         background: rgba(255, 107, 107, 0.08);
-        color: #ffc9c9; border-radius: 12px; padding: 14px 16px;
+        color: #ffc9c9; border-radius: 4px; padding: 14px 16px;
         font-size: 13.5px; margin-bottom: 14px;
       }
 
@@ -343,7 +327,7 @@
     <header class="top" id="top">
       <div class="wrap nav">
         <a class="logo" href="#top">
-          <span class="logo-mark">▲</span> Skyline Nepal
+          <span class="logo-mark" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M8 2.5 14 13H2Z" fill="currentColor"/></svg></span> Skyline Nepal
         </a>
         <nav class="nav-links" aria-label="Sections">
           <a href="#now">Now</a>
@@ -437,7 +421,7 @@
 
     <footer>
       <div class="wrap foot">
-        <span>Skyline Nepal — a demo project</span>
+        <span>Skyline Nepal · a demo project</span>
         <span id="stamp"></span>
         <nav class="foot-links" aria-label="Site">
           <a href="../privacy.html">Privacy</a>
@@ -486,41 +470,51 @@
         ];
 
         var CODES = {
-          0: ["Clear sky", "☀️", "clear"],
-          1: ["Mostly clear", "🌤️", "clear"],
-          2: ["Partly cloudy", "⛅", "cloud"],
-          3: ["Overcast", "☁️", "cloud"],
-          45: ["Fog", "🌫️", "fog"],
-          48: ["Freezing fog", "🌫️", "fog"],
-          51: ["Light drizzle", "🌦️", "rain"],
-          53: ["Drizzle", "🌦️", "rain"],
-          55: ["Heavy drizzle", "🌧️", "rain"],
-          56: ["Freezing drizzle", "🌧️", "rain"],
-          57: ["Freezing drizzle", "🌧️", "rain"],
-          61: ["Light rain", "🌦️", "rain"],
-          63: ["Rain", "🌧️", "rain"],
-          65: ["Heavy rain", "🌧️", "rain"],
-          66: ["Freezing rain", "🌧️", "rain"],
-          67: ["Freezing rain", "🌧️", "rain"],
-          71: ["Light snow", "🌨️", "snow"],
-          73: ["Snow", "🌨️", "snow"],
-          75: ["Heavy snow", "❄️", "snow"],
-          77: ["Snow grains", "🌨️", "snow"],
-          80: ["Light showers", "🌦️", "rain"],
-          81: ["Showers", "🌧️", "rain"],
-          82: ["Heavy showers", "⛈️", "storm"],
-          85: ["Snow showers", "🌨️", "snow"],
-          86: ["Heavy snow showers", "❄️", "snow"],
-          95: ["Thunderstorm", "⛈️", "storm"],
-          96: ["Storm with hail", "⛈️", "storm"],
-          99: ["Storm with hail", "⛈️", "storm"]
+          0: ["Clear sky", "clear"],
+          1: ["Mostly clear", "clear"],
+          2: ["Partly cloudy", "cloud"],
+          3: ["Overcast", "cloud"],
+          45: ["Fog", "fog"],
+          48: ["Freezing fog", "fog"],
+          51: ["Light drizzle", "rain"],
+          53: ["Drizzle", "rain"],
+          55: ["Heavy drizzle", "rain"],
+          56: ["Freezing drizzle", "rain"],
+          57: ["Freezing drizzle", "rain"],
+          61: ["Light rain", "rain"],
+          63: ["Rain", "rain"],
+          65: ["Heavy rain", "rain"],
+          66: ["Freezing rain", "rain"],
+          67: ["Freezing rain", "rain"],
+          71: ["Light snow", "snow"],
+          73: ["Snow", "snow"],
+          75: ["Heavy snow", "snow"],
+          77: ["Snow grains", "snow"],
+          80: ["Light showers", "rain"],
+          81: ["Showers", "rain"],
+          82: ["Heavy showers", "storm"],
+          85: ["Snow showers", "snow"],
+          86: ["Heavy snow showers", "snow"],
+          95: ["Thunderstorm", "storm"],
+          96: ["Storm with hail", "storm"],
+          99: ["Storm with hail", "storm"]
+        };
+
+        var SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+        var ICONS = {
+          clear: SVG_OPEN + '<circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>',
+          cloud: SVG_OPEN + '<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6 9.5 4.25 4.25 0 0 0 7 18Z"/></svg>',
+          fog: SVG_OPEN + '<path d="M4 10h16M3 14h18M6 18h12M8 6h8"/></svg>',
+          rain: SVG_OPEN + '<path d="M7 15h10a3.5 3.5 0 0 0 .5-6.96A5.5 5.5 0 0 0 7 7.6 3.8 3.8 0 0 0 7 15Z"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/></svg>',
+          snow: SVG_OPEN + '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/></svg>',
+          storm: SVG_OPEN + '<path d="M7 14h10a3.5 3.5 0 0 0 .5-6.96A5.5 5.5 0 0 0 7 6.6 3.8 3.8 0 0 0 7 14Z"/><path d="M12.5 15.5 10 19h3l-1.5 3"/></svg>'
         };
 
         var state = { data: {}, active: "kathmandu", busy: false };
         var $ = function (id) { return document.getElementById(id); };
 
         function desc(code) {
-          return CODES[code] || ["Mixed sky", "🌥️", "cloud"];
+          return CODES[code] || ["Mixed sky", "cloud"];
         }
         function round(n) { return Math.round(n); }
 
@@ -580,14 +574,14 @@
           var c = row.json.current;
           var d = row.json.daily;
           var info = desc(c.weather_code);
-          $("now").setAttribute("data-mood", info[2]);
+          $("now").setAttribute("data-mood", info[1]);
           card.innerHTML =
             '<div class="now-top">' +
               '<div>' +
                 '<p class="place"><b>' + row.place.name + "</b> · " + row.place.alt + "</p>" +
                 '<p class="cond">' + info[0] + "</p>" +
               "</div>" +
-              '<div class="icon" aria-hidden="true">' + info[1] + "</div>" +
+              '<div class="icon" aria-hidden="true">' + (ICONS[info[1]] || ICONS.cloud) + "</div>" +
             "</div>" +
             '<div class="big"><span class="temp">' + round(c.temperature_2m) +
               '</span><span class="deg">°C</span></div>' +
@@ -596,7 +590,7 @@
               '<div class="chip"><span>Wind</span><b>' + round(c.wind_speed_10m) + " km/h</b></div>" +
               '<div class="chip"><span>Humidity</span><b>' + round(c.relative_humidity_2m) + " %</b></div>" +
               '<div class="chip"><span>Sun</span><b>' + d.sunrise[0].slice(11, 16) +
-                " – " + d.sunset[0].slice(11, 16) + "</b></div>" +
+                " to " + d.sunset[0].slice(11, 16) + "</b></div>" +
             "</div>";
         }
 
@@ -627,12 +621,12 @@
             return (
               '<div class="day' + (t === today ? " today" : "") + '">' +
                 '<div class="day-name">' + dayName + "<small>" + shortDate + "</small></div>" +
-                '<div class="day-icon" title="' + info[0] + '" aria-hidden="true">' + info[1] + "</div>" +
+                '<div class="day-icon" title="' + info[0] + '" aria-hidden="true">' + (ICONS[info[1]] || ICONS.cloud) + "</div>" +
                 '<div class="track"><span class="bar" style="left:' + left.toFixed(1) +
                   "%;width:" + width.toFixed(1) + '%"></span></div>' +
                 '<div class="lows">' + round(mins[i]) + "°</div>" +
                 '<div class="highs">' + round(maxs[i]) + "°" +
-                  '<span class="rain">💧 ' + (prob == null ? "–" : prob + "%") + "</span></div>" +
+                  '<span class="rain" title="Chance of rain">' + (prob == null ? "--" : prob + "%") + "</span></div>" +
               "</div>"
             );
           }).join("");

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Game stats — a small demo by Sugat Bhattarai</title>
+    <title>Game stats: a small demo by Sugat Bhattarai</title>
     <meta
       name="description"
       content="A game stats page built with plain HTML, CSS and JavaScript. Rounds, scores, a CSS bar chart, filters and a round table."
@@ -16,17 +16,11 @@
     <link rel="manifest" href="../site.webmanifest" />
     <link rel="canonical" href="https://parrot-tries.github.io/demos/game-stats.html" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Round log — a small demo by Sugat Bhattarai" />
+    <meta property="og:title" content="Round log: a small demo by Sugat Bhattarai" />
     <meta property="og:description" content="A sample season of game rounds with a CSS bar chart, filters and a table. Plain HTML, CSS and JavaScript." />
     <meta property="og:url" content="https://parrot-tries.github.io/demos/game-stats.html" />
     <meta property="og:image" content="https://parrot-tries.github.io/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
     <style>
       :root {
         --bg: #07070a;
@@ -41,7 +35,9 @@
         --accent-2: #b9b2a6;
         --win: #f2efe8;
         --loss: #8d887e;
-        --radius: 6px;
+        --radius: 2px;
+        --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
       }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; }
@@ -49,7 +45,7 @@
         margin: 0;
         background: var(--bg);
         color: var(--text);
-        font-family: "Inter", system-ui, sans-serif;
+        font-family: var(--sans);
         font-size: 15px;
         line-height: 1.55;
         -webkit-font-smoothing: antialiased;
@@ -63,8 +59,8 @@
         gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line);
       }
       .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-      .brand-dot { width: 9px; height: 9px; background: var(--accent); border-radius: 50%; }
-      .brand b { font-family: "Archivo", sans-serif; font-size: 15px; letter-spacing: 0.01em; }
+      .brand-dot { width: 9px; height: 9px; background: var(--accent); border-radius: 1px; }
+      .brand b { font-size: 15px; letter-spacing: 0.01em; }
       .top-right { display: flex; align-items: center; gap: 18px; }
       .tagline {
         color: var(--muted); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
@@ -79,7 +75,7 @@
         text-transform: uppercase; margin: 0 0 14px;
       }
       h1 {
-        font-family: "Archivo", sans-serif; font-weight: 900;
+        font-weight: 900;
         font-size: clamp(2.5rem, 7vw, 4.4rem); line-height: 0.94;
         letter-spacing: -0.035em; margin: 0;
       }
@@ -92,20 +88,20 @@
       .player-top { display: flex; align-items: center; gap: 14px; }
       .avatar {
         width: 46px; height: 46px; display: grid; place-items: center;
-        border-radius: 4px; background: linear-gradient(140deg, var(--accent), #2b2824);
-        font-family: "Archivo", sans-serif; font-weight: 800; font-size: 17px; color: #0a0a0c;
+        border-radius: 2px; background: var(--accent);
+        font-weight: 800; font-size: 17px; color: #0a0a0c;
       }
-      .player-name { font-family: "Archivo", sans-serif; font-weight: 700; font-size: 15px; margin: 0; }
+      .player-name { font-weight: 700; font-size: 15px; margin: 0; }
       .player-sub { color: var(--muted); font-size: 12px; margin: 2px 0 0; }      .rank { margin-top: 16px; }
       .rank-row {
         display: flex; justify-content: space-between; align-items: baseline;
         font-size: 12px; color: var(--muted); margin-bottom: 7px;
       }
       .rank-row b { color: var(--text); font-weight: 600; }
-      .track { height: 5px; background: #1c1c25; border-radius: 999px; overflow: hidden; }
+      .track { height: 5px; background: #1c1c25; border-radius: 2px; overflow: hidden; }
       .track i {
-        display: block; height: 100%; border-radius: 999px;
-        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        display: block; height: 100%; border-radius: 2px;
+        background: var(--accent);
       }
       .player-foot {
         display: flex; justify-content: space-between; gap: 10px;
@@ -121,7 +117,7 @@
       }
       .stat { background: var(--panel); padding: 18px; }
       .stat b {
-        display: block; font-family: "Archivo", sans-serif;
+        display: block;
         font-size: clamp(1.45rem, 4.6vw, 2rem); font-weight: 800; letter-spacing: -0.02em;
         line-height: 1.1;
       }
@@ -135,7 +131,7 @@
       section { padding: 44px 0; border-top: 1px solid var(--line); }
       .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; margin-bottom: 20px; }
       .sec-head h2 {
-        font-family: "Archivo", sans-serif; font-size: 1.05rem; font-weight: 700;
+        font-size: 1.05rem; font-weight: 700;
         letter-spacing: 0.01em; margin: 0; text-transform: uppercase; letter-spacing: 0.08em;
       }
       .sec-head p { color: var(--muted); font-size: 12.5px; margin: 0; }
@@ -148,11 +144,11 @@
       .controls { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; }
       .seg {
         display: inline-flex; background: #0b0b10; border: 1px solid var(--line);
-        border-radius: 999px; padding: 3px; gap: 2px;
+        border-radius: 4px; padding: 3px; gap: 2px;
       }
       .seg button {
         border: 0; background: transparent; color: var(--muted); cursor: pointer;
-        font: inherit; font-size: 12.5px; padding: 6px 13px; border-radius: 999px;
+        font: inherit; font-size: 12.5px; padding: 6px 13px; border-radius: 2px;
         transition: background 0.2s, color 0.2s;
       }
       .seg button:hover { color: var(--text); }
@@ -171,16 +167,16 @@
         gap: 6px; min-width: 0;
       }
       .bar .val {
-        font-family: "JetBrains Mono", monospace; font-size: 12px;
+        font-family: var(--mono); font-size: 12px;
         color: var(--muted); font-variant-numeric: tabular-nums;
       }
       .bar .col { flex: 1; width: 100%; display: flex; align-items: flex-end; }
       .bar i {
-        display: block; width: 100%; border-radius: 3px 3px 0 0;
-        background: linear-gradient(180deg, var(--accent), #6e250a);
+        display: block; width: 100%; border-radius: 2px 2px 0 0;
+        background: var(--accent);
         transition: height 0.4s ease, filter 0.2s;
       }
-      .bar.loss i { background: linear-gradient(180deg, #3a3a46, #22222c); }
+      .bar.loss i { background: #3a3a46; }
       .bar:hover i { filter: brightness(1.3); }
       .bar .lab {
         font-size: 12px; color: var(--dim); letter-spacing: 0.04em; white-space: nowrap;
@@ -212,11 +208,11 @@
       tr:last-child td { border-bottom: 0; }
       tbody tr:hover td { background: rgba(255, 255, 255, 0.015); }
       td.date { color: var(--muted); white-space: nowrap; }
-      td.num { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
-      td.kda { font-family: "JetBrains Mono", monospace; font-size: 12.5px; color: var(--muted); }
+      td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+      td.kda { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
       td.kda b { color: var(--text); font-weight: 500; }
       .res {
-        display: inline-block; padding: 2px 9px; border-radius: 999px;
+        display: inline-block; padding: 2px 9px; border-radius: 2px;
         font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
       }
       .res.w { background: rgba(242, 239, 232, 0.12); color: var(--win); }
@@ -230,8 +226,8 @@
       .weapon { margin-top: 14px; }
       .weapon:first-of-type { margin-top: 0; }
       .weapon-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
-      .weapon-top span { color: var(--muted); font-family: "JetBrains Mono", monospace; font-size: 12px; }
-      .weapon .track i { background: linear-gradient(90deg, #f2efe8, #8d8b86); }
+      .weapon-top span { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+      .weapon .track i { background: var(--accent-2); }
 
       /* insights */
       .insight { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); font-size: 13.5px; }
@@ -246,7 +242,7 @@
         padding-left: 14px; border-left: 2px solid var(--accent);
       }
       .note code {
-        font-family: "JetBrains Mono", monospace; font-size: 12px;
+        font-family: var(--mono); font-size: 12px;
         background: #16161e; padding: 1px 6px; border-radius: 3px; color: var(--accent-2);
       }
       footer {
@@ -376,7 +372,7 @@
           </div>
           <div class="side-stack">
             <div class="panel">
-              <h2 class="sec-head" style="margin: 0 0 16px"><span style="font-size: 1rem; letter-spacing: 0.08em; text-transform: uppercase; font-family: 'Archivo', sans-serif">Weapons</span></h2>
+              <h2 class="sec-head" style="margin: 0 0 16px"><span style="font-size: 1rem; letter-spacing: 0.08em; text-transform: uppercase; font-family: inherit">Weapons</span></h2>
               <div id="weaponList"></div>
             </div>
             <div class="panel" id="insights"></div>
@@ -535,7 +531,7 @@
               bestMap = { name: m, avg: row.avg, n: row.n };
             }
           });
-          if (!bestMap) bestMap = { name: "—", avg: 0, n: 0 };
+          if (!bestMap) bestMap = { name: "--", avg: 0, n: 0 };
 
           var agentCount = {};
           rows.forEach(function (r) {
@@ -543,7 +539,7 @@
           });
           var topAgent = Object.keys(agentCount).sort(function (a, b) {
             return agentCount[b] - agentCount[a];
-          })[0] || "—";
+          })[0] || "--";
 
           var streak = 0, best = 0;
           rows.slice().reverse().forEach(function (r) {

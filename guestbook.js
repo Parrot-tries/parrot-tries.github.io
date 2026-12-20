@@ -199,7 +199,6 @@
             status.appendChild(document.createTextNode(" "));
             status.appendChild(thanks);
           }
-          if (window.SiteAnalytics) window.SiteAnalytics.track("guestbook_submit");
           form.reset();
           if (count) count.textContent = "0";
           if (out.body.note) {
@@ -249,17 +248,20 @@
   }
 
   var box = document.getElementById("guestbook");
-  if (box && window.viewportWatch) {
-    window.viewportWatch(
-      box,
-      function (r, vh) {
-        return r.top < vh + 500 && r.bottom > -500;
+  if (box && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(
+      function (entries) {
+        for (var i = 0; i < entries.length; i += 1) {
+          if (entries[i].isIntersecting) {
+            start();
+            io.disconnect();
+            break;
+          }
+        }
       },
-      function () {
-        start();
-      },
-      { once: true }
+      { rootMargin: "500px 0px", threshold: 0 }
     );
+    io.observe(box);
   } else {
     start();
   }

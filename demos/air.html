@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Air Kathmandu — live PM2.5 and air quality</title>
+    <title>Air Kathmandu: live PM2.5 and air quality</title>
     <meta
       name="description"
       content="Live PM2.5, PM10 and US AQI for Kathmandu, read from the CAMS hourly feed through Open-Meteo. A small dashboard by Sugat Bhattarai."
@@ -17,18 +17,26 @@
     <link rel="manifest" href="../site.webmanifest" />
     <link rel="canonical" href="https://parrot-tries.github.io/demos/air.html" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Air Kathmandu — live PM2.5 and air quality" />
+    <meta property="og:title" content="Air Kathmandu: live PM2.5 and air quality" />
     <meta property="og:description" content="The current hourly air reading for Kathmandu, plus 48 hours of PM2.5 and the US AQI band." />
     <meta property="og:url" content="https://parrot-tries.github.io/demos/air.html" />
     <meta property="og:image" content="https://parrot-tries.github.io/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
     <style>
+      @font-face {
+        font-family: "Instrument Serif";
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url("../fonts/instrument-serif-normal-400.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Instrument Serif";
+        font-style: italic;
+        font-weight: 400;
+        font-display: swap;
+        src: url("../fonts/instrument-serif-italic-400.woff2") format("woff2");
+      }
       :root {
         --ink: #080a09;
         --panel: #0d110f;
@@ -38,19 +46,16 @@
         --muted: #97a59a;
         --band: #c8f05a;
         --band-deep: #26330e;
-        --serif: "Instrument Serif", Georgia, serif;
-        --sans: "Inter", system-ui, sans-serif;
-        --mono: "JetBrains Mono", ui-monospace, monospace;
+        --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+        --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
       }
       * { box-sizing: border-box; }
       html { background: var(--ink); scroll-behavior: smooth; }
       body {
         margin: 0; color: var(--paper); font-family: var(--sans);
         font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;
-        background:
-          linear-gradient(rgba(236, 244, 232, 0.026) 1px, transparent 1px) 0 0 / 100% 46px,
-          radial-gradient(800px 400px at 78% -8%, rgba(200, 240, 90, 0.10), transparent 70%),
-          var(--ink);
+        background: var(--ink);
       }
       a { color: inherit; }
       .wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
@@ -90,7 +95,7 @@
       .sub b { color: var(--paper); font-weight: 500; }
 
       .reading {
-        border: 1px solid var(--line); background: linear-gradient(155deg, rgba(236, 244, 232, 0.055), rgba(236, 244, 232, 0.012));
+        border: 1px solid var(--line); background: var(--panel);
         padding: 20px; position: relative; overflow: hidden;
       }
       .reading::before {
@@ -102,7 +107,7 @@
         font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em;
         text-transform: uppercase; color: var(--muted);
       }
-      .read-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--band); box-shadow: 0 0 0 4px color-mix(in srgb, var(--band) 18%, transparent); }
+      .read-status i { width: 6px; height: 6px; border-radius: 1px; background: var(--band); }
       .big { display: flex; align-items: flex-start; gap: 8px; margin: 18px 0 0; }
       .big b {
         font-family: var(--mono); font-size: clamp(66px, 10vw, 94px);
@@ -137,7 +142,7 @@
       .chart-legend { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 8px; padding: 0 8px 8px; font-family: var(--mono); font-size: 10px; color: var(--muted); }
       .chart-legend span { display: inline-flex; align-items: center; gap: 7px; }
       .chart-legend i { width: 16px; height: 2px; background: var(--band); display: inline-block; }
-      .chart-legend .dash { background: repeating-linear-gradient(90deg, var(--paper) 0 3px, transparent 3px 6px); height: 1px; }
+      .chart-legend .dash { background: none; border-top: 1px dashed var(--paper); height: 0; }
       .chart-legend .who { background: rgba(237, 244, 232, 0.38); }
 
       .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
@@ -152,7 +157,7 @@
       .notes a { color: var(--band); text-underline-offset: 3px; }
       .bands { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 22px; }
       .band-row { background: var(--panel); padding: 11px 13px; display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 10px; }
-      .band-row i { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+      .band-row i { width: 8px; height: 8px; border-radius: 1px; flex: 0 0 auto; }
       .band-row b { margin-left: auto; font-weight: 500; color: var(--paper); }
       .backlink {
         display: inline-flex; margin-top: 14px; padding: 10px 14px; border: 1px solid var(--line);
@@ -197,7 +202,7 @@
         <div class="wrap hero-grid">
           <div>
             <p class="kicker">Kathmandu · live hourly model</p>
-            <h1>Kathmandu is<br />breathing <em id="bandWord">—</em>.</h1>
+            <h1>Kathmandu is<br />breathing <em id="bandWord">--</em>.</h1>
             <p class="sub">
               The current PM2.5 reading for the Kathmandu valley, straight from the CAMS hourly feed.
               <b>No sample data.</b> If the feed fails, the page says so and leaves the numbers empty.
@@ -205,9 +210,9 @@
           </div>
           <aside class="reading" aria-label="Current air reading">
             <p class="read-status"><i></i><span id="stamp">Reading the hourly feed…</span></p>
-            <div class="big"><b id="pm25">—</b><span>µg/m³</span></div>
+            <div class="big"><b id="pm25">--</b><span>µg/m³</span></div>
             <p class="big-label">PM2.5 · fine particles</p>
-            <div class="aqi-row"><span>US AQI</span><b id="aqi">—</b><span class="aqi-tag" id="aqiTag">waiting</span></div>
+            <div class="aqi-row"><span>US AQI</span><b id="aqi">--</b><span class="aqi-tag" id="aqiTag">waiting</span></div>
           </aside>
         </div>
       </section>
@@ -244,10 +249,10 @@
             </div>
           </div>
           <div class="stats">
-            <div class="stat"><span>PM2.5 now</span><b id="sPm25">—</b><em>fine particles</em></div>
-            <div class="stat"><span>PM10 now</span><b id="sPm10">—</b><em>coarser dust</em></div>
-            <div class="stat"><span>24h PM2.5 mean</span><b id="sMean">—</b><em>ending at this hour</em></div>
-            <div class="stat"><span>24h PM2.5 peak</span><b id="sPeak">—</b><em>highest hourly value</em></div>
+            <div class="stat"><span>PM2.5 now</span><b id="sPm25">--</b><em>fine particles</em></div>
+            <div class="stat"><span>PM10 now</span><b id="sPm10">--</b><em>coarser dust</em></div>
+            <div class="stat"><span>24h PM2.5 mean</span><b id="sMean">--</b><em>ending at this hour</em></div>
+            <div class="stat"><span>24h PM2.5 peak</span><b id="sPeak">--</b><em>highest hourly value</em></div>
           </div>
         </div>
       </section>
@@ -269,11 +274,11 @@
               The <strong>US AQI</strong> number comes from the same hourly record. PM2.5 bands:
             </p>
             <div class="bands" aria-label="US AQI bands">
-              <div class="band-row"><i style="background:#7bd88f"></i> Good <b>0–50</b></div>
-              <div class="band-row"><i style="background:#f3d36b"></i> Moderate <b>51–100</b></div>
-              <div class="band-row"><i style="background:#f0a35e"></i> Sensitive groups <b>101–150</b></div>
-              <div class="band-row"><i style="background:#e57070"></i> Unhealthy <b>151–200</b></div>
-              <div class="band-row"><i style="background:#b58be8"></i> Very unhealthy <b>201–300</b></div>
+              <div class="band-row"><i style="background:#7bd88f"></i> Good <b>0-50</b></div>
+              <div class="band-row"><i style="background:#f3d36b"></i> Moderate <b>51-100</b></div>
+              <div class="band-row"><i style="background:#f0a35e"></i> Sensitive groups <b>101-150</b></div>
+              <div class="band-row"><i style="background:#e57070"></i> Unhealthy <b>151-200</b></div>
+              <div class="band-row"><i style="background:#b58be8"></i> Very unhealthy <b>201-300</b></div>
               <div class="band-row"><i style="background:#b46a72"></i> Hazardous <b>301+</b></div>
             </div>
             <p style="margin-top:18px">
@@ -337,12 +342,12 @@
         }
 
         function niceNumber(n) {
-          if (n == null || !isFinite(n)) return "—";
+          if (n == null || !isFinite(n)) return "--";
           return Math.round(n).toLocaleString("en-GB");
         }
 
         function niceOne(n) {
-          if (n == null || !isFinite(n)) return "—";
+          if (n == null || !isFinite(n)) return "--";
           return Number(n).toLocaleString("en-GB", { maximumFractionDigits: 1 });
         }
 
@@ -388,12 +393,12 @@
           var x = function (i) { return left + (i / Math.max(1, values.length - 1)) * innerW; };
           var y = function (v) { return topPad + innerH - (v / top) * innerH; };
           var parts = [];
-          parts.push('<defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + getComputedStyle(document.documentElement).getPropertyValue("--band").trim() + '" stop-opacity=".28"/><stop offset="1" stop-color="' + getComputedStyle(document.documentElement).getPropertyValue("--band").trim() + '" stop-opacity="0"/></linearGradient></defs>');
+          var bandColor = getComputedStyle(document.documentElement).getPropertyValue("--band").trim();
           for (var g = 0; g <= 4; g += 1) {
             var gy = topPad + (innerH / 4) * g;
             var gv = Math.round(top - (top / 4) * g);
             parts.push('<line x1="' + left + '" y1="' + gy + '" x2="' + (W - right) + '" y2="' + gy + '" stroke="rgba(236,244,232,.08)" stroke-width="1"/>');
-            parts.push('<text x="' + (left - 10) + '" y="' + (gy + 4) + '" text-anchor="end" fill="#97a59a" font-family="JetBrains Mono, monospace" font-size="10">' + gv + "</text>");
+            parts.push('<text x="' + (left - 10) + '" y="' + (gy + 4) + '" text-anchor="end" fill="#97a59a" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10">' + gv + "</text>");
           }
           var d = "";
           var started = false;
@@ -415,24 +420,24 @@
               if (values[k] != null) areaD += "L" + x(k).toFixed(1) + " " + y(values[k]).toFixed(1) + " ";
             }
             areaD += "L" + x(last).toFixed(1) + " " + (topPad + innerH) + " L" + x(first).toFixed(1) + " " + (topPad + innerH) + " Z";
-            parts.push('<path d="' + areaD + '" fill="url(#fill)"/>');
+            parts.push('<path d="' + areaD + '" fill="' + bandColor + '" fill-opacity=".1"/>');
           }
-          parts.push('<path d="' + d + '" fill="none" stroke="' + getComputedStyle(document.documentElement).getPropertyValue("--band").trim() + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>');
+          parts.push('<path d="' + d + '" fill="none" stroke="' + bandColor + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>');
           var whoY = y(15);
           parts.push('<line x1="' + left + '" y1="' + whoY + '" x2="' + (W - right) + '" y2="' + whoY + '" stroke="rgba(237,244,232,.35)" stroke-width="1" stroke-dasharray="3 6"/>');
-          parts.push('<text x="' + (W - right) + '" y="' + (whoY - 7) + '" text-anchor="end" fill="#97a59a" font-family="JetBrains Mono, monospace" font-size="9">WHO 15</text>');
+          parts.push('<text x="' + (W - right) + '" y="' + (whoY - 7) + '" text-anchor="end" fill="#97a59a" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9">WHO 15</text>');
           var nowX = x(idx - start);
           parts.push('<line x1="' + nowX + '" y1="' + topPad + '" x2="' + nowX + '" y2="' + (topPad + innerH) + '" stroke="rgba(237,244,232,.5)" stroke-width="1" stroke-dasharray="2 5"/>');
-          parts.push('<text x="' + Math.min(nowX + 8, W - right - 24) + '" y="' + (topPad + 12) + '" fill="#edf4e8" font-family="JetBrains Mono, monospace" font-size="9">NOW</text>');
+          parts.push('<text x="' + Math.min(nowX + 8, W - right - 24) + '" y="' + (topPad + 12) + '" fill="#edf4e8" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9">NOW</text>');
           for (var t = start; t <= end; t += 6) {
             var label = chartTime(hourly.time[t]);
-            parts.push('<text x="' + x(t - start).toFixed(1) + '" y="' + (H - 20) + '" text-anchor="middle" fill="#97a59a" font-family="JetBrains Mono, monospace" font-size="9">' + label + "</text>");
+            parts.push('<text x="' + x(t - start).toFixed(1) + '" y="' + (H - 20) + '" text-anchor="middle" fill="#97a59a" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9">' + label + "</text>");
           }
           var currentValue = hourly.pm2_5[idx];
           if (currentValue != null) {
-            parts.push('<circle cx="' + nowX + '" cy="' + y(currentValue) + '" r="4.5" fill="' + getComputedStyle(document.documentElement).getPropertyValue("--band").trim() + '" stroke="#080a09" stroke-width="2"/>');
+            parts.push('<rect x="' + (nowX - 4) + '" y="' + (y(currentValue) - 4) + '" width="8" height="8" fill="' + bandColor + '" stroke="#080a09" stroke-width="2"/>');
           }
-          parts.push('<text x="' + left + '" y="' + (H - 4) + '" fill="#97a59a" font-family="JetBrains Mono, monospace" font-size="9">NPT</text>');
+          parts.push('<text x="' + left + '" y="' + (H - 4) + '" fill="#97a59a" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9">NPT</text>');
           chart.innerHTML = parts.join("");
         }
 
@@ -476,14 +481,14 @@
             .then(render)
             .catch(function () {
               $("stamp").textContent = "Feed unavailable";
-              $("pm25").textContent = "—";
-              $("aqi").textContent = "—";
+              $("pm25").textContent = "--";
+              $("aqi").textContent = "--";
               $("aqiTag").textContent = "offline";
               $("bandWord").textContent = "waiting";
-              $("sPm25").textContent = "—";
-              $("sPm10").textContent = "—";
-              $("sMean").textContent = "—";
-              $("sPeak").textContent = "—";
+              $("sPm25").textContent = "--";
+              $("sPm10").textContent = "--";
+              $("sMean").textContent = "--";
+              $("sPeak").textContent = "--";
               fail.hidden = false;
               fail.textContent = "The CAMS feed could not be reached. No numbers are filled in when the source is down.";
               chart.innerHTML = "";

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Monsoon Ledger — thirty years of Kathmandu weather</title>
+    <title>Monsoon Ledger: thirty years of Kathmandu weather</title>
     <meta
       name="description"
       content="Thirty years of Kathmandu rain and heat in one ledger: 10,958 days of ERA5 data from the Open-Meteo archive, 1991 to 2020."
@@ -17,18 +17,26 @@
     <link rel="manifest" href="../site.webmanifest" />
     <link rel="canonical" href="https://parrot-tries.github.io/demos/monsoon.html" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Monsoon Ledger — thirty years of Kathmandu weather" />
+    <meta property="og:title" content="Monsoon Ledger: thirty years of Kathmandu weather" />
     <meta property="og:description" content="10,958 days of rain and heat for Kathmandu, arranged as a month-by-month climate ledger." />
     <meta property="og:url" content="https://parrot-tries.github.io/demos/monsoon.html" />
     <meta property="og:image" content="https://parrot-tries.github.io/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
     <style>
+      @font-face {
+        font-family: "Instrument Serif";
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url("../fonts/instrument-serif-normal-400.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Instrument Serif";
+        font-style: italic;
+        font-weight: 400;
+        font-display: swap;
+        src: url("../fonts/instrument-serif-italic-400.woff2") format("woff2");
+      }
       :root {
         --ink: #080b0e;
         --panel: #0d1217;
@@ -41,18 +49,16 @@
         --rain-deep: #1b4f82;
         --heat: #ff8a5b;
         --heat-deep: #6b2d1a;
-        --serif: "Instrument Serif", Georgia, serif;
-        --sans: "Inter", system-ui, sans-serif;
-        --mono: "JetBrains Mono", ui-monospace, monospace;
+        --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+        --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
       }
       * { box-sizing: border-box; }
       html { background: var(--ink); scroll-behavior: smooth; }
       body {
         margin: 0;
         color: var(--paper);
-        background:
-          radial-gradient(900px 460px at 82% -8%, rgba(99, 179, 255, 0.09), transparent 65%),
-          var(--ink);
+        background: var(--ink);
         font-family: var(--sans);
         font-size: 16px;
         line-height: 1.6;
@@ -152,7 +158,7 @@
         font-family: var(--mono); font-size: 13px; color: var(--muted);
       }
       .readout b { color: var(--paper); font-weight: 500; font-size: 17px; }
-      .readout .dot { width: 5px; height: 5px; background: var(--rain); border-radius: 50%; }
+      .readout .dot { width: 6px; height: 6px; background: var(--rain); border-radius: 1px; }
       .readout .heat-dot { background: var(--heat); }
 
       .matrix-frame { overflow: hidden; }
@@ -180,17 +186,12 @@
       .cell:hover { transform: scale(1.08); z-index: 2; }
       .cell:focus-visible { outline: 2px solid var(--paper); outline-offset: 1px; z-index: 3; }
       .cell.is-on { box-shadow: inset 0 0 0 2px var(--paper); }
-      .cell::after {
-        content: ""; position: absolute; inset: 0;
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 60%);
-        pointer-events: none;
-      }
       .legend {
         display: flex; align-items: center; gap: 10px; margin-top: 14px;
         font-family: var(--mono); font-size: 10px; color: var(--muted);
       }
-      .legend-line { height: 8px; flex: 1; max-width: 240px; background: linear-gradient(90deg, #121b22, #1b4f82, #63b3ff, #dcefff); }
-      .legend-line.heat { background: linear-gradient(90deg, #16222c, #35516a, #ff8a5b, #ffe0c2); }
+      .legend-line { height: 8px; flex: 1; max-width: 240px; background: var(--rain); }
+      .legend-line.heat { background: var(--heat); }
       .note { margin: 18px 0 0; color: var(--muted); font-size: 13px; max-width: 68ch; }
 
       .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1px; background: var(--line); padding: 0; }
@@ -230,11 +231,11 @@
       }
       .bar {
         flex: 1; min-width: 2px; position: relative;
-        background: linear-gradient(180deg, var(--rain), var(--rain-deep));
-        opacity: 0.8; transition: opacity 0.18s;
+        background: var(--rain);
+        opacity: 0.72; transition: opacity 0.18s;
       }
       .bar:hover { opacity: 1; }
-      .bar.is-top { background: linear-gradient(180deg, #f2efe8, var(--rain)); }
+      .bar.is-top { background: var(--paper); opacity: 0.9; }
       .bar span { position: absolute; top: -19px; left: 50%; transform: translateX(-50%); font: 9px var(--mono); color: var(--muted); white-space: nowrap; }
       .annual-axis { display: flex; justify-content: space-between; margin-top: 9px; font-family: var(--mono); font-size: 9px; color: var(--muted); }
       .annual-foot { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-top: 20px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
@@ -292,7 +293,7 @@
     <main id="main">
       <section class="hero">
         <div class="wrap">
-          <p class="kicker">Kathmandu · 1991—2020</p>
+          <p class="kicker">Kathmandu · 1991 to 2020</p>
           <h1>Thirty<br /><em>monsoons.</em></h1>
           <div class="hero-grid">
             <p class="sub">
@@ -309,7 +310,7 @@
           </div>
           <p class="stamp">
             Source: <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener">Open-Meteo ERA5 archive</a>
-            · 27.72°N, 85.32°E · generated <span id="generated">—</span>
+            · 27.72°N, 85.32°E · generated <span id="generated">--</span>
           </p>
         </div>
       </section>
@@ -369,16 +370,16 @@
           <div class="head">
             <div>
               <p class="eyebrow">04 / the years</p>
-              <h2>Annual rain, 1991—2020</h2>
+              <h2>Annual rain, 1991 to 2020</h2>
               <p>The dashed line is the 30-year mean. The pale bar is the wettest year.</p>
             </div>
           </div>
           <div class="annual-chart" id="annualChart" aria-label="Annual rainfall by year, 1991 to 2020"></div>
           <div class="annual-axis" aria-hidden="true"><span>1991</span><span>1995</span><span>2000</span><span>2005</span><span>2010</span><span>2015</span><span>2020</span></div>
           <div class="annual-foot">
-            <span>Wettest year <b id="wettestYear">—</b></span>
-            <span>Driest year <b id="driestYear">—</b></span>
-            <span>Mean <b id="meanYear">—</b></span>
+            <span>Wettest year <b id="wettestYear">--</b></span>
+            <span>Driest year <b id="driestYear">--</b></span>
+            <span>Mean <b id="meanYear">--</b></span>
           </div>
         </div>
       </section>
@@ -397,8 +398,8 @@
               The full query and build date are in the page source and in the JSON file.
             </p>
             <p>
-              The first decade in the ledger (1991–2000) averaged <strong id="decadeRain">—</strong> of rain;
-              the last decade (2011–2020) averaged <strong id="decadeRainLast">—</strong>.
+              The first decade in the ledger (1991 to 2000) averaged <strong id="decadeRain">--</strong> of rain;
+              the last decade (2011 to 2020) averaged <strong id="decadeRainLast">--</strong>.
               That is a comparison of two ten-year slices in one model cell, not a forecast and not proof of a trend.
             </p>
             <p>
@@ -443,7 +444,7 @@
         }
 
         function fmt(n, digits) {
-          if (n == null || !isFinite(n)) return "—";
+          if (n == null || !isFinite(n)) return "--";
           return Number(n).toLocaleString("en-GB", {
             minimumFractionDigits: digits || 0,
             maximumFractionDigits: digits == null ? 1 : digits
@@ -511,8 +512,8 @@
           readout.innerHTML =
             "<b>" + MONTHS_LONG[cell._m] + " " + cell._y + "</b>" +
             '<span class="dot' + (mode === "heat" ? " heat-dot" : "") + '"></span>' +
-            "<span>" + (cell._p == null ? "—" : fmt(cell._p) + " mm") + " rain</span>" +
-            "<span>" + (cell._t == null ? "—" : fmt(cell._t, 1) + " °C") + " mean</span>";
+            "<span>" + (cell._p == null ? "--" : fmt(cell._p) + " mm") + " rain</span>" +
+            "<span>" + (cell._t == null ? "--" : fmt(cell._t, 1) + " °C") + " mean</span>";
           if (focus) cell.focus();
         }
 

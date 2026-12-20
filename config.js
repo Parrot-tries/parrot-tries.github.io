@@ -2,15 +2,14 @@
    ALL EDITABLE CONTENT LIVES HERE.
 
    Change a value in this file and the whole site follows. Nothing is
-   invented: every fact below comes from Sugat's own information.
-   Items marked TODO are placeholders that he can fill in.
+   invented: every fact below comes from Sugat's own projects.
 ------------------------------------------------------------------ */
 
 const SITE_CONFIG = {
   meta: {
-    title: "Sugat Bhattarai",
+    title: "Sugat Bhattarai | Web Developer in Kathmandu",
     description:
-      "Sugat Bhattarai, 16, Kathmandu. Eight projects: Echo Forge in Rust, Trace Zero browser verification, a curated web archive, two developer tools, 30 years of climate data, a solar clock and a sample game log.",
+      "Sugat Bhattarai is a web developer in Kathmandu, Nepal. Eight projects built by hand with HTML, CSS and JavaScript, including Echo Forge, Trace Zero, Monsoon Ledger and Sunline.",
     url: "https://parrot-tries.github.io",
     themeColor: "#0a0a0c"
   },
@@ -21,7 +20,7 @@ const SITE_CONFIG = {
     last: "Bhattarai",
     role: "Web developer",
     age: 16,
-    location: "Nepal",
+    location: "Kathmandu, Nepal",
     timeZone: "Asia/Kathmandu",
     coordinates: { lat: 28.3949, lon: 84.124, label: "Nepal" },
     places: [
@@ -97,53 +96,27 @@ const SITE_CONFIG = {
       country: "Nepal",
       full: "Dhumbarahi, Kathmandu 44600, Nepal"
     },
-    intro: "I build small, fast websites by hand. No framework, no build step, no bloat.",
-    heroNote:
-      "16, Kathmandu. I learned to code through games, browser tabs and a lot of broken pages. Now I ship small sites by hand: a live weather page, a round log with a real chart, and this one. The work is the receipt.",
+    intro:
+      "I build small, fast websites by hand with HTML, CSS and JavaScript. No framework and no build step.",
     availability: {
       open: true,
-      label: "Open to work · remote friendly"
+      label: "Open to freelance work, remote internships and junior front-end roles"
     },
     pitch:
-      "Sugat Bhattarai, a 16-year-old self-taught web developer in Kathmandu, Nepal. Builds small, fast sites by hand with HTML, CSS and JavaScript: no frameworks, no build step. Recent work: live weather for four places in Nepal, a 30-year Kathmandu climate ledger, a live air-quality page, a solar clock, and this portfolio with a canvas globe and a Worker-backed guestbook. Open to freelance work, remote internships and junior front-end roles.",
+      "Sugat Bhattarai, a 16-year-old self-taught web developer in Kathmandu, Nepal. Builds small, fast sites by hand with HTML, CSS and JavaScript: no frameworks, no build step. Recent work: Echo Forge, a local-first Rust workspace history tool; Trace Zero, a browser verification platform; Signal, a curated web archive; Ghostcheck and Scriptguard, two developer tools; Monsoon Ledger, 30 years of Kathmandu climate data; Sunline, a solar clock; and this portfolio with a canvas globe and a guestbook. Open to freelance work, remote internships and junior front-end roles.",
     socials: [
       { label: "GitHub", handle: "parrot-tries", url: "https://github.com/parrot-tries" },
       { label: "Instagram", handle: "sugatbhattar.ai", url: "https://instagram.com/sugatbhattar.ai" },
       { label: "Discord", handle: "itzhermit_", copy: true },
       { label: "Email", handle: "sugatbhattarai15@gmail.com", url: "mailto:sugatbhattarai15@gmail.com" }
-    ],
-    /* The presence card reads live status from Lanyard once the numeric
-       Discord user id is filled in. With id empty it stays a quiet copy
-       card: handle, local time, no invented "online" claim. When Lanyard
-       answers, the card renders the live status, custom status, Spotify
-       (art, track, progress) and other rich activities, refreshed every
-       30s while visible. The account must join the Lanyard Discord server
-       (https://discord.gg/UrXF2cfJ7F) for the API to monitor it. `avatar`
-       is the fallback face shown until Lanyard answers (and if it never
-       does). */
-    discord: {
-      handle: "itzhermit_",
-      display: "ItzHermit_",
-      initials: "IH",
-      id: "1536744353131929731",
-      avatar:
-        "https://cdn.discordapp.com/avatars/1536744353131929731/71b30926bd2e6ac8938e7c80863eac5d.png?size=128",
-      note: "Kathmandu time · UTC+5:45"
-    }
+    ]
   },
-
-  receipts: [
-    { value: "8", label: "projects shipped" },
-    { value: "0", label: "frameworks" },
-    { value: "29 KB", label: "weather page" },
-    { value: "16", label: "years old · Kathmandu" }
-  ],
 
   about: {
     lead:
-      "16. Kathmandu. Self-taught. I got into computers through games, then wanted a page that was actually mine — so I learned HTML, CSS and JavaScript one broken layout at a time.",
+      "I am 16, based in Kathmandu, and self-taught. I got into computers through games, then wanted a page that was actually mine, so I learned HTML, CSS and JavaScript one broken layout at a time.",
     paragraphs: [
-      "No CS degree yet, no office badge. What I have is finished work: eight projects that run, a live guestbook backed by a real database, and a bug list I keep for myself. I build the whole thing — the layout, the code, and the place where it lives.",
+      "No CS degree yet, no office badge. What I have is finished work: eight projects that run, a live guestbook backed by a real database, and a bug list I keep for myself. I build the whole thing: the layout, the code, and the place where it lives.",
       "Everything here is plain HTML, CSS and JavaScript. It has to open on a slow phone with two bars of signal, or it does not count.",
       "I learn by building the thing badly first, then fixing it. I read the source of pages I like. I keep notes on what broke, so I do not break it twice. Most of what I know came from games, esports streams and a browser with the inspect panel open.",
       "Next, I want harder problems and real users: a live map, a form that saves, a page that survives a dropped connection. When I am not at the screen I am gaming or watching esports."
@@ -155,10 +128,10 @@ const SITE_CONFIG = {
       "Leave the code easy for the next person to read."
     ],
     facts: [
-      { k: "Based in", v: "Nepal" },
+      { k: "Based in", v: "Kathmandu, Nepal" },
       { k: "Age", v: "16" },
       { k: "Focus", v: "Small, fast websites" },
-      { k: "Tools", v: "HTML · CSS · JavaScript" },
+      { k: "Tools", v: "HTML, CSS, JavaScript" },
       { k: "State", v: "Self taught, still learning" }
     ]
   },
@@ -166,8 +139,8 @@ const SITE_CONFIG = {
   now: {
     heading: "Right now",
     items: [
-      { k: "Building", v: "Echo Forge, plus a climate ledger, an air-quality page and a solar clock for Kathmandu." },
-      { k: "Learning", v: "Canvas, page speed, and my first TypeScript." },
+      { k: "Building", v: "New demos and fixes for the eight projects above." },
+      { k: "Learning", v: "Canvas rendering, web performance and TypeScript patterns." },
       { k: "Fixing", v: "Bugs I find rereading my own code. There are always some." },
       { k: "Reading", v: "Other people's source code, one page at a time." },
       { k: "Open to", v: "Small sites, remote internships, anything with a deadline." }
@@ -177,13 +150,10 @@ const SITE_CONFIG = {
   work: {
     heading: "Work",
     intro:
-      "Eight builds I shipped and still look after. Each one names the problem, the hard part, and what I would change next.",
-    /* acc is sampled from each demo's own stylesheet, so the reel takes
-       on the colour the project already uses instead of a decorative one. */
+      "Eight projects I have shipped and still look after. Each entry covers the problem, the hard part, and what comes next.",
     items: [
       {
         id: "echoforge",
-        acc: "#2f6fbe",
         title: "Echo Forge",
         year: "2026",
         role: "Design and code",
@@ -214,11 +184,11 @@ const SITE_CONFIG = {
         tags: ["Rust", "SQLite", "SQLx", "Clap", "Notify"],
         live: "https://parrot-tries.github.io/echoforge/",
         repo: "https://github.com/Parrot-tries/echoforge",
-        preview: "echoforge"
+        image: "images/echoforge.jpg",
+        imageAlt: "Echo Forge project page"
       },
       {
         id: "tracezero",
-        acc: "#6ea8ff",
         title: "Trace Zero",
         year: "2026",
         role: "Design and code",
@@ -249,11 +219,11 @@ const SITE_CONFIG = {
         tags: ["TypeScript", "Next.js", "Playwright", "Prisma", "Zod"],
         live: "https://parrot-tries.github.io/tracezero/",
         repo: "https://github.com/Parrot-tries/tracezero",
-        preview: "tracezero"
+        image: "images/tracezero.jpg",
+        imageAlt: "Trace Zero project page"
       },
       {
         id: "signal",
-        acc: "#c8ff3d",
         title: "Signal",
         year: "2026",
         role: "Design and code",
@@ -284,11 +254,11 @@ const SITE_CONFIG = {
         tags: ["React 19", "TypeScript", "Vite", "Tailwind", "Framer Motion"],
         live: "https://parrot-tries.github.io/signal-internet-discovery/",
         repo: "https://github.com/Parrot-tries/signal-internet-discovery",
-        preview: "signal"
+        image: "images/signal.jpg",
+        imageAlt: "Signal project page"
       },
       {
         id: "ghostcheck",
-        acc: "#8b8cf6",
         title: "Ghostcheck",
         year: "2026",
         role: "Design and code",
@@ -319,11 +289,11 @@ const SITE_CONFIG = {
         tags: ["TypeScript", "Next.js", "SQLite", "Node", "Playwright"],
         live: "",
         repo: "https://github.com/Parrot-tries/ghostcheck",
-        preview: "ghostcheck"
+        image: "images/ghostcheck.jpg",
+        imageAlt: "Ghostcheck project page"
       },
       {
         id: "scriptguard",
-        acc: "#b4763a",
         title: "Scriptguard",
         year: "2026",
         role: "Design and code",
@@ -354,11 +324,11 @@ const SITE_CONFIG = {
         tags: ["Python", "FastAPI", "Next.js", "HarfBuzz", "MuPDF"],
         live: "",
         repo: "https://github.com/Parrot-tries/scriptguard",
-        preview: "scriptguard"
+        image: "images/scriptguard.jpg",
+        imageAlt: "Scriptguard project page"
       },
       {
         id: "monsoon-ledger",
-        acc: "#63b3ff",
         title: "Monsoon Ledger",
         year: "2026",
         role: "Design and code",
@@ -389,11 +359,11 @@ const SITE_CONFIG = {
         tags: ["HTML", "CSS", "JavaScript", "ERA5", "Open-Meteo"],
         live: "demos/monsoon.html",
         repo: "",
-        preview: "climate"
+        image: "images/monsoon.jpg",
+        imageAlt: "Monsoon Ledger climate grid"
       },
       {
         id: "sunline",
-        acc: "#f7c873",
         title: "Sunline",
         year: "2026",
         role: "Design and code",
@@ -424,11 +394,11 @@ const SITE_CONFIG = {
         tags: ["HTML", "CSS", "JavaScript", "SVG", "Open-Meteo"],
         live: "demos/sunline.html",
         repo: "",
-        preview: "clock"
+        image: "images/sunline.jpg",
+        imageAlt: "Sunline daylight clock"
       },
       {
         id: "game-stats",
-        acc: "#b9b2a6",
         title: "Round log",
         year: "2025",
         role: "Design and code",
@@ -458,101 +428,92 @@ const SITE_CONFIG = {
         tags: ["HTML", "CSS", "JavaScript"],
         live: "demos/game-stats.html",
         repo: "",
-        preview: "chart"
+        image: "images/game-stats.jpg",
+        imageAlt: "Round log data page with a bar chart"
       }
     ]
   },
 
   hiring: {
-    kicker: "The pitch, short",
-    titleA: "Hire the kid",
-    titleB: "who ships.",
+    kicker: "Availability",
+    title: "Have a page that needs building?",
     text:
-      "No framework, no fluff, no invoice surprise. I am 16, self-taught, and I have already shipped eight builds that run in the wild. Give me a small problem with a real deadline and watch what happens.",
-    roles: ["Freelance small sites", "Remote internship", "Junior front-end", "Fixes & speed-ups"],
-    copyLabel: "Copy my pitch",
-    mailLabel: "Email me"
+      "I am 16, self-taught, and I have shipped eight projects that run in the wild. Give me a small problem with a real deadline and I will tell you straight what I can do and when.",
+    roles: ["Freelance small sites", "Remote internship", "Junior front-end", "Fixes and speed-ups"],
+    mailLabel: "Email me",
+    copyLabel: "Copy my pitch"
   },
 
   stack: {
     heading: "Stack",
     intro:
-      "What all of it is built on, and what I am still learning. Hover a tool to preview it. No score bars, no invented years of experience.",
-    /* One plate per tool, in the order they get reached for. state is
+      "The tools behind these projects, and what I am still learning. No score bars and no invented years of experience.",
+    /* One row per tool, in the order they get reached for. state is
        "Use" or "Learning" and is printed as-is. */
     tools: [
       {
         name: "HTML",
         role: "Structure",
         state: "Use",
-        mark: "HTML",
         note: "Every section is written by hand. Real headings, real landmarks, forms that still work without a mouse."
       },
       {
         name: "CSS",
         role: "Style",
         state: "Use",
-        mark: "CSS",
-        note: "One stylesheet, custom properties, grid and flex. Every animation on this page is a few lines of it."
+        note: "One stylesheet, custom properties, grid and flex, solid colours and visible focus states."
       },
       {
         name: "JavaScript",
         role: "Language",
         state: "Use",
-        mark: "JavaScript",
-        note: "Plain modules. Fetch, canvas, IntersectionObserver. No bundle step, so what ships is what I wrote."
+        note: "Plain scripts loaded with defer. Fetch, canvas and DOM APIs. No bundle step, so what ships is what I wrote."
       },
       {
         name: "TypeScript",
         role: "Types",
         state: "Use",
-        mark: "TypeScript",
         note: "Strict mode across the newer repos. The types catch the renamed field before the browser does."
       },
       {
         name: "React",
         role: "UI",
         state: "Use",
-        mark: "React",
         note: "Signal is React 19 with a small set of components. Reads a lot closer to HTML than the tutorials suggest."
       },
       {
         name: "Next.js",
         role: "Framework",
         state: "Use",
-        mark: "Next.js",
         note: "The Ghostcheck web app runs on it. Server routes for scans, a client for the finding list."
       },
       {
         name: "Tailwind",
         role: "Styling",
         state: "Use",
-        mark: "Tailwind",
         note: "Signal uses Tailwind 4 tokens with a hand-written layer for the parts that repeat. Utilities for layout, CSS for the design."
       },
       {
         name: "Node",
         role: "Runtime",
         state: "Use",
-        mark: "Node",
         note: "Runs the tests, the build and the local servers behind the newer repos. Nothing on this page needs it to load."
       },
       {
         name: "Python",
         role: "Scripts",
         state: "Use",
-        mark: "Python",
         note: "Scriptguard is a FastAPI pipeline. Regex, Unicode and PDF work reads cleaner here than anywhere else."
       },
       {
         name: "Git",
         role: "History",
         state: "Use",
-        mark: "Git",
         note: "Small commits that say what changed and why. The log is the first place I look when something breaks."
       }
     ]
   },
+
   guestbook: {
     heading: "Guestbook",
     intro: "Say what you are building, or a bug you found here. Notes go up right away; I take down spam when I see it.",
@@ -561,237 +522,8 @@ const SITE_CONFIG = {
     empty: "The wall is empty. You could be the first."
   },
 
-  song: {
-    label: "Now playing",
-    title: "Side Street",
-    credit: "Built for this page: two guitars, bass, drums and piano, synthesised note by note. No samples, no borrowed recording.",
-    note: "An original rock instrumental in E: verse, pre-chorus, two choruses, half-time bridge. 148 BPM, one minute thirty-three.",
-    audio: "audio/side-street.mp3?v=2026-12-15d",
-    lyrics: [
-      [
-        "No words on this one.",
-        "A piano starts it, then the guitars,",
-        "a bass walking behind them,",
-        "and a drum kit that never quite sits still."
-      ],
-      [
-        "Verse, pre-chorus, a chorus you can shout over,",
-        "a bridge that drops back to piano,",
-        "and a last chord left ringing."
-      ]
-    ],
-    /* First-loader sequence: hold fills the ring, a short held-breath
-       suspense tightens and darkens the screen, the burst fires, then
-       one second later the Reflections run plays from "We were too close
-       to the stars" through the bridge and closing chorus (3:10) via
-       YouTube's embed player, before switching to Side Street. The
-       loader's hold, riser and knock are synthesised with WebAudio
-       inside the gesture (silent if audio is blocked). Repeat and
-       reduced-motion visits skip the loader and go straight to Side
-       Street. */
-    intro: {
-      waitMs: 1000,
-      excerpt: 190,
-      startAt: 41.77,
-      title: "Reflections",
-      artist: "The Neighbourhood",
-      credit:
-        "The Neighbourhood \u2014 \u201cReflections\u201d, from Hard To Imagine The Neighbourhood Ever Changing, streamed through YouTube. Side Street follows after the closing chorus.",
-      note:
-        "The 3:10 excerpt opens at \u201cWe were too close to the stars\u201d one second after the loader bursts, runs through the bridge and closing chorus, then switches to the full Side Street instrumental.",
-      videoIds: ["GJNdR_MKuDM", "NqyJFJpvlTA", "JB0zDhfsiWM", "am9qs3HrPvw"],
-      lyrics: [
-        [
-          "We were too close to the stars",
-          "I never knew somebody like you, somebody",
-          "Falling just as hard"
-        ],
-        [
-          "I'd rather lose somebody than use somebody",
-          "Maybe it's a blessing in disguise",
-          "(I see myself in you)",
-          "I see my reflection in your eyes"
-        ],
-        [
-          "I know you're sick",
-          "Hoping you fix whatever's broken",
-          "Ignorant bliss",
-          "And a few sips might be the potion"
-        ],
-        [
-          "I tried to put it out for you to get",
-          "Coulda, shoulda, but you never did",
-          "Wish you wanted it a little bit",
-          "More, but it's a chore for you to give",
-          "Where have you been?",
-          "Do you know if you're comin' back?"
-        ],
-        [
-          "We were too close to the stars",
-          "I never knew somebody like you, somebody",
-          "Falling just as hard",
-          "I'd rather lose somebody than use somebody",
-          "Maybe it's a blessing in disguise",
-          "(I see myself in you)",
-          "I see my reflection in your eyes",
-          "(Tell me you see it too)"
-        ],
-        [
-          "So close, so close",
-          "Yet so far away (so far)",
-          "I don't know (I don't) how to be solo (no)",
-          "So don't go, oh, no, just stay"
-        ],
-        [
-          "You and I were bright, shootin' through the sky daily (yeah)",
-          "Lightin' up the night, wasn't always right, baby (mm-hm)",
-          "Yeah, every time that we realign, it's crazy",
-          "And you save me"
-        ],
-        [
-          "We were too close to the stars",
-          "I never knew somebody like you, somebody",
-          "Fallin' just as hard",
-          "I'd rather lose somebody than use somebody",
-          "Maybe it's a blessing in disguise",
-          "(I see myself in you)",
-          "I see my reflection in your eyes",
-          "(I sold my soul for you, I know you see it too)"
-        ],
-        [
-          "Yeah, I bought the same ones too",
-          "I know you're tired, I know you tried",
-          "To say your point of view, yeah",
-          "Sick of all the poison in me",
-          "What the hell do you want from me, babe? Uh-huh",
-          "I see myself in you, I see myself in you, baby"
-        ]
-      ],
-      /* `at` is seconds after the Reflections excerpt starts (original
-         track time minus startAt 41.77). `pop` is how long the line takes
-         to arrive; `hook` is the accented word index. */
-      reel: {
-        startAt: 0,
-        lines: [
-          { at: 0, pop: 3.5, text: "We were too close to the stars", hook: 6 },
-          {
-            at: 4.13,
-            pop: 4.4,
-            text: "I never knew somebody like you, somebody",
-            hook: 6
-          },
-          { at: 9.43, pop: 2.8, text: "Falling just as hard", hook: 3 },
-          {
-            at: 12.73,
-            pop: 4.4,
-            text: "I'd rather lose somebody than use somebody",
-            hook: 6
-          },
-          { at: 17.96, pop: 4.6, text: "Maybe it's a blessing in disguise", hook: 5 },
-          { at: 23.66, pop: 1.8, text: "I see myself in you", hook: 4 },
-          { at: 25.92, pop: 3.4, text: "I see my reflection in your eyes", hook: 6 },
-          { at: 35.42, pop: 1.7, text: "I know you're sick", hook: 3 },
-          { at: 37.44, pop: 3.6, text: "Hopin' you fix whatever's broken", hook: 4 },
-          { at: 43.71, pop: 1.7, text: "Ignorant bliss", hook: 1 },
-          { at: 45.81, pop: 4.0, text: "And a few sips might be the potion", hook: 7 },
-          { at: 50.86, pop: 1.7, text: "I tried to put it out for you to get", hook: 9 },
-          { at: 53.19, pop: 1.7, text: "Coulda, shoulda, but you never did", hook: 4 },
-          { at: 55.37, pop: 1.7, text: "Wish you wanted it a little bit", hook: 6 },
-          { at: 57.43, pop: 2.6, text: "More, but it's a chore for you to give", hook: 8 },
-          { at: 60.71, pop: 1.6, text: "Where have you been?", hook: 3 },
-          { at: 62.78, pop: 3.2, text: "Do you know if you're comin' back?", hook: 6 },
-          { at: 67.45, pop: 3.5, text: "We were too close to the stars", hook: 6 },
-          {
-            at: 71.09,
-            pop: 4.4,
-            text: "I never knew somebody like you, somebody",
-            hook: 6
-          },
-          { at: 76.33, pop: 2.8, text: "Fallin' just as hard", hook: 3 },
-          {
-            at: 79.53,
-            pop: 4.4,
-            text: "I'd rather lose somebody than use somebody",
-            hook: 6
-          },
-          { at: 84.86, pop: 4.6, text: "Maybe it's a blessing in disguise", hook: 5 },
-          { at: 90.68, pop: 1.8, text: "(I see myself in you)", hook: 4 },
-          { at: 93.23, pop: 3.4, text: "I see my reflection in your eyes", hook: 6 },
-          { at: 99.19, pop: 3.4, text: "(Tell me you see it too)", hook: 5 },
-          { at: 103.43, pop: 2.8, text: "So close, so close", hook: 1 },
-          { at: 107.58, pop: 2.8, text: "Yet so far away (so far)", hook: 2 },
-          {
-            at: 111.85,
-            pop: 2.8,
-            text: "I don't know (I don't) how to be solo (no)",
-            hook: 8
-          },
-          { at: 115.74, pop: 3.4, text: "So don't go, oh, no, just stay", hook: 6 },
-          {
-            at: 120.85,
-            pop: 3.2,
-            text: "You and I were bright, shootin' through the sky daily (yeah)",
-            hook: 4
-          },
-          {
-            at: 124.95,
-            pop: 3.2,
-            text: "Lightin' up the night, wasn't always right, baby (mm-hm)",
-            hook: 3
-          },
-          {
-            at: 128.81,
-            pop: 3.0,
-            text: "Yeah, every time that we realign, it's crazy",
-            hook: 5
-          },
-          { at: 132.78, pop: 1.8, text: "And you save me", hook: 2 },
-          { at: 135.01, pop: 3.2, text: "We were too close to the stars", hook: 6 },
-          {
-            at: 138.48,
-            pop: 4.0,
-            text: "I never knew somebody like you, somebody",
-            hook: 6
-          },
-          { at: 143.70, pop: 2.8, text: "Fallin' just as hard", hook: 3 },
-          {
-            at: 147.11,
-            pop: 4.4,
-            text: "I'd rather lose somebody than use somebody",
-            hook: 6
-          },
-          { at: 152.32, pop: 4.4, text: "Maybe it's a blessing in disguise", hook: 5 },
-          { at: 158.23, pop: 1.8, text: "(I see myself in you)", hook: 4 },
-          { at: 160.69, pop: 3.4, text: "I see my reflection in your eyes", hook: 6 },
-          {
-            at: 165.75,
-            pop: 3.8,
-            text: "(I sold my soul for you, I know you see it too)",
-            hook: 3
-          },
-          { at: 170.86, pop: 2.6, text: "Yeah, I bought the same ones too", hook: 6 },
-          { at: 174.04, pop: 1.9, text: "I know you're tired, I know you tried", hook: 7 },
-          { at: 176.18, pop: 2.6, text: "To say your point of view, yeah", hook: 5 },
-          { at: 179.65, pop: 3.0, text: "Sick of all the poison in me", hook: 4 },
-          {
-            at: 183.73,
-            pop: 3.2,
-            text: "What the hell do you want from me, babe? Uh-huh",
-            hook: 8
-          },
-          {
-            at: 187.66,
-            pop: 2.6,
-            text: "I see myself in you, I see myself in you, baby",
-            hook: 10
-          }
-        ]
-      }
-    }
-  },
-
   contact: {
-    heading: "Say hello",
+    heading: "Contact",
     text:
       "Got a page that needs building, fixing or speeding up? Tell me what you need. I will tell you straight what I can do and when.",
     can: [
@@ -802,24 +534,6 @@ const SITE_CONFIG = {
     note: "I reply fast. Usually the same day.",
     email: "sugatbhattarai15@gmail.com",
     address: "Dhumbarahi, Kathmandu 44600, Nepal",
-    hours: "Sun–Fri · 10:00–18:00 NPT (UTC+5:45)"
-  },
-
-  /* Analytics. Nothing loads until the visitor accepts the cookie
-     banner, and nothing here uses cookies or personal data.
-     provider: "counter" (no account, works now) | "cloudflare" |
-               "plausible" | "goatcounter"
-     For Cloudflare Web Analytics paste the beacon token from
-     dash.cloudflare.com -> Web Analytics into `token` and switch
-     provider to "cloudflare". */
-  analytics: {
-    provider: "counter",
-    counter: {
-      base: "https://hits.sh",
-      site: "parrot-tries.github.io"
-    },
-    cloudflare: { token: "" },
-    plausible: { domain: "parrot-tries.github.io", src: "https://plausible.io/js/script.js" },
-    goatcounter: { code: "" }
+    hours: "Sun to Fri, 10:00 to 18:00 NPT (UTC+5:45)"
   }
 };

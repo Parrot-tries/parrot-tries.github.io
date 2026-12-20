@@ -1,7 +1,8 @@
 /* ------------------------------------------------------------------
    A globe with the real country borders, drawn by hand on a canvas.
    Drag it to turn it. It zooms in on Nepal, and marks Nepal,
-   Kathmandu and Dhumbarahi. No library, no map tiles.
+   Kathmandu and Dhumbarahi. No library, no map tiles, flat colours,
+   no auto-spin, no scroll zoom.
    The border data is a small copy of Natural Earth (public domain).
 ------------------------------------------------------------------ */
 (function () {
@@ -19,9 +20,7 @@
   var altNum = document.getElementById("globeAltNum");
   var altUnit = document.getElementById("globeAltUnit");
 
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var lean = window.__LEAN__ === true || document.documentElement.classList.contains("is-lean");
-  var DPR = Math.min(window.devicePixelRatio || 1, lean ? 1 : 2);
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
 
   var C = typeof SITE_CONFIG !== "undefined" ? SITE_CONFIG : null;
   var home = {
@@ -51,6 +50,8 @@
   document.addEventListener("globe:focus", function (event) {
     provinceFocus =
       event && typeof event.detail === "number" ? event.detail : -1;
+    /* The loop stops once the globe settles, so repaint the pin here. */
+    draw();
     wake();
   });
 
@@ -59,13 +60,10 @@
   var lat = 22;
   var zoom = 1;
   var zoomTarget = 1;
-  var spin = reduce || lean ? 0 : 0.05;
   var vel = 0;
   var dragging = false;
   var lastX = 0;
   var lastY = 0;
-  var moved = 0;
-  var autoDone = false;
 
   var NE = { lat: 27.9, lon: 84.1 };
   var countries = null;
@@ -299,30 +297,8 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    /* ocean: glass, not paint. Low alpha so the page's stars read through. */
-    var sea = ctx.createRadialGradient(cx, cy - r * 0.3, r * 0.1, cx, cy, r);
-    sea.addColorStop(0, "rgba(22, 28, 35, 0.46)");
-    sea.addColorStop(0.72, "rgba(13, 17, 22, 0.34)");
-    sea.addColorStop(1, "rgba(8, 10, 14, 0.5)");
-    ctx.fillStyle = sea;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fill();
-
-    /* a wide sheen across the upper left, like light on a lens */
-    var sheen = ctx.createRadialGradient(
-      cx - r * 0.4,
-      cy - r * 0.45,
-      r * 0.02,
-      cx,
-      cy,
-      r * 1.02
-    );
-    sheen.addColorStop(0, "rgba(242, 239, 232, 0.075)");
-    sheen.addColorStop(0.32, "rgba(242, 239, 232, 0.015)");
-    sheen.addColorStop(0.72, "rgba(242, 239, 232, 0)");
-    sheen.addColorStop(1, "rgba(242, 239, 232, 0.04)");
-    ctx.fillStyle = sheen;
+    /* ocean: one solid dark tone, no glow, no sheen. */
+    ctx.fillStyle = "#0c1016";
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
@@ -337,7 +313,7 @@
       ctx.strokeStyle = "rgba(242,239,232,0.055)";
       ctx.lineWidth = Math.max(1, w / 1400);
       var g;
-      var gstep = lean ? 6 : 4;
+      var gstep = 4;
       for (g = -60; g <= 60; g += 30) {
         ctx.beginPath();
         var first = true;
@@ -431,12 +407,12 @@
         if (box.maxX < -8 || box.minX > w + 8 || box.maxY < -8 || box.minY > h + 8) continue;
         any = true;
         ctx.fillStyle = nepal
-          ? "rgba(242, 239, 232, 0.82)"
-          : "rgba(34, 40, 47, 0.45)";
+          ? "#f2efe8"
+          : "#222831";
         ctx.fill();
         ctx.strokeStyle = nepal
-          ? "rgba(242, 239, 232, 0.9)"
-          : "rgba(242, 239, 232, 0.22)";
+          ? "#f2efe8"
+          : "rgba(242, 239, 232, 0.24)";
         ctx.lineWidth = nepal ? edge * 1.6 : edge;
         ctx.stroke();
       }
@@ -484,56 +460,14 @@
       }
     }
 
-    /* light from the top left, shade at the bottom right */
-    var light = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-    light.addColorStop(0, "rgba(255,255,255,0.055)");
-    light.addColorStop(0.45, "rgba(255,255,255,0)");
-    light.addColorStop(1, "rgba(0,0,0,0.22)");
-    ctx.fillStyle = light;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fill();
-
-    /* the glass edge: a thin bright band inside the rim */
-    var inner = ctx.createRadialGradient(cx, cy, r * 0.76, cx, cy, r);
-    inner.addColorStop(0, "rgba(242,239,232,0)");
-    inner.addColorStop(0.82, "rgba(242,239,232,0.015)");
-    inner.addColorStop(1, "rgba(242,239,232,0.09)");
-    ctx.fillStyle = inner;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fill();
-
     ctx.restore();
 
-    /* outer glow, then the rim itself */
-    if (!lean) {
-      var halo = ctx.createRadialGradient(cx, cy, r * 0.94, cx, cy, r * 1.10);
-      halo.addColorStop(0, "rgba(242,239,232,0)");
-      halo.addColorStop(0.45, "rgba(242,239,232,0.07)");
-      halo.addColorStop(1, "rgba(242,239,232,0)");
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r * 1.10, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    ctx.strokeStyle = "rgba(242,239,232,0.26)";
+    /* the rim itself, one solid hairline */
+    ctx.strokeStyle = "rgba(242,239,232,0.28)";
     ctx.lineWidth = Math.max(1, w / 800);
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.stroke();
-
-    var air = null;
-    if (!lean) {
-      air = ctx.createRadialGradient(cx, cy, r * 1.0, cx, cy, r * 1.16);
-      air.addColorStop(0, "rgba(242,239,232,0.10)");
-      air.addColorStop(1, "rgba(242,239,232,0)");
-      ctx.fillStyle = air;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r * 1.16, 0, Math.PI * 2);
-      ctx.fill();
-    }
   }
 
   /* ---------- labels ---------- */
@@ -574,14 +508,12 @@
 
   /* ---------- altitude ----------
      The camera altitude is the inverse of the zoom, so the number falls
-     as the globe fills the frame. Scroll drives the zoom until the
-     visitor takes the globe by hand. */
+     as the globe fills the frame. Zoom changes only when the visitor
+     drags, uses the zoom button, or focuses a province. */
 
   var CAM_TOP = 20000;
   var CAM_K = 2.751;
-  var autoZoom = true;
   var altText = "";
-  var shownZoom = 1;
 
   function altitudeFor(z) {
     return CAM_TOP * Math.exp(-CAM_K * (Math.max(1, z) - 1));
@@ -589,7 +521,7 @@
 
   function paintAlt(z) {
     if (!altNum) return;
-    var km = altitudeFor(typeof z === "number" ? z : shownZoom);
+    var km = altitudeFor(typeof z === "number" ? z : zoom);
     var value = km >= 10 ? Math.round(km) : Math.max(1, Math.round(km * 1000));
     var unit = km >= 10 ? "km" : "m";
     var text = value.toLocaleString("en-GB");
@@ -599,49 +531,21 @@
     if (altUnit) altUnit.textContent = unit;
   }
 
-  function scrollZoom() {
-    if (!autoZoom || !section) return;
-    var vh = window.innerHeight || 1;
-    var box = section.getBoundingClientRect();
-    var centre = box.top + box.height * 0.5;
-    var p = 1 - (centre - vh * 0.45) / (vh * 0.55);
-    p = Math.max(0, Math.min(1, p));
-    var next = 1 + p * 1.7;
-    if (Math.abs(next - zoomTarget) > 0.002) {
-      zoomTarget = next;
-      wake();
-    }
-    shownZoom += (zoomTarget - shownZoom) * 0.5;
-    paintAlt(shownZoom);
-  }
-
-  function takeOver() {
-    autoZoom = false;
-  }
-
   /* ---------- turning and zooming ---------- */
-
-  var lastDraw = 0;
 
   function frame(now) {
     if (!running) return;
     now = now || 0;
 
-    if (lean && now - lastDraw < 33) {
-      requestAnimationFrame(frame);
-      return;
-    }
-
     var turning =
-      dragging || spin !== 0 || Math.abs(vel) > 0.0004 || Math.abs(zoomTarget - zoom) > 0.001;
+      dragging || Math.abs(vel) > 0.0004 || Math.abs(zoomTarget - zoom) > 0.001;
     if (!turning) {
       running = false;
       return;
     }
-    lastDraw = now;
 
     if (!dragging) {
-      if (zoom < 1.4 && spin) lon += spin + vel;
+      lon += vel;
       vel *= 0.94;
       if (Math.abs(vel) < 0.0004) vel = 0;
     }
@@ -661,7 +565,6 @@
 
     draw();
     updatePins();
-    shownZoom = zoom;
     paintAlt(zoom);
     if (running) requestAnimationFrame(frame);
   }
@@ -669,7 +572,6 @@
   function start() {
     if (running) return;
     running = true;
-    lastDraw = 0;
     requestAnimationFrame(frame);
   }
 
@@ -683,7 +585,7 @@
 
   function goHome(on) {
     zoomTarget = on ? home.zoom : 1;
-    if (hint) hint.textContent = on ? "Nepal, Kathmandu, Dhumbarahi" : "drag to turn";
+    if (hint) hint.textContent = on ? "Nepal, Kathmandu, Dhumbarahi" : "Drag to turn";
     if (zoomBtn) zoomBtn.textContent = on ? "Back out" : "Zoom to Nepal";
     if (!on) {
       lat = Math.max(-40, Math.min(40, lat));
@@ -693,7 +595,6 @@
 
   function onDown(e) {
     dragging = true;
-    moved = 0;
     lastX = e.clientX;
     lastY = e.clientY;
     canvas.classList.add("is-dragging");
@@ -706,7 +607,6 @@
     var dy = e.clientY - lastY;
     lastX = e.clientX;
     lastY = e.clientY;
-    moved += Math.abs(dx) + Math.abs(dy);
     var k = zoom > 1.4 ? 1 / zoom : 1;
     lon -= dx * 0.35 * k;
     lat = Math.max(-80, Math.min(80, lat + dy * 0.22 * k));
@@ -720,7 +620,6 @@
   }
 
   canvas.addEventListener("pointerdown", function (e) {
-    takeOver();
     canvas.setPointerCapture(e.pointerId);
     onDown(e);
   });
@@ -731,12 +630,9 @@
 
   if (zoomBtn) {
     zoomBtn.addEventListener("click", function () {
-      takeOver();
       goHome(zoomTarget < 1.5);
     });
   }
-
-  window.addEventListener("scroll", scrollZoom, { passive: true });
 
   window.addEventListener("resize", resize);
 
@@ -748,63 +644,40 @@
   }
 
   makePins();
-  if (hint) hint.textContent = "drag to turn";
+  if (hint) hint.textContent = "Drag to turn";
   resize();
   draw();
   updatePins();
-  scrollZoom();
+  paintAlt(zoom);
 
   function show() {
+    if (visible) return;
     visible = true;
     load();
     start();
   }
 
-  function hide() {
-    visible = false;
-    stop();
-  }
-
-  if (section && window.viewportWatch) {
-    window.viewportWatch(
-      section,
-      function (r, vh, vw) {
-        if (r.width <= 0 || r.height <= 0) return false;
-        var w = Math.min(r.right, vw) - Math.max(r.left, 0);
-        var h = Math.min(r.bottom, vh) - Math.max(r.top, 0);
-        if (w <= 0 || h <= 0) return false;
-        return (w * h) / (r.width * r.height) >= 0.04;
+  /* Start loading a little before the section scrolls into view. */
+  if (section && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(
+      function (entries) {
+        for (var i = 0; i < entries.length; i += 1) {
+          if (entries[i].isIntersecting) {
+            show();
+            io.disconnect();
+            break;
+          }
+        }
       },
-      function (inView) {
-        if (inView) show();
-        else hide();
-      }
+      { rootMargin: "300px 0px", threshold: 0 }
     );
+    io.observe(section);
   } else {
     show();
   }
-
 
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) stop();
     else if (visible) start();
   });
-
-  /* zoom in the first time the section crosses the reading line */
-  if (section && window.viewportWatch && !reduce) {
-    window.viewportWatch(
-      section,
-      function (r, vh) {
-        return r.top <= vh * 0.45 && r.bottom >= vh * 0.45;
-      },
-      function () {
-        if (autoDone) return;
-        autoDone = true;
-        setTimeout(function () {
-          goHome(true);
-        }, 550);
-      },
-      { once: true }
-    );
-  }
 })();

@@ -6,72 +6,163 @@
     <title>Guestbook moderation</title>
     <meta name="description" content="Private guestbook moderation page for Sugat Bhattarai's portfolio." />
     <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="color-scheme" content="dark" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Guestbook moderation" />
     <meta property="og:description" content="Private guestbook moderation page." />
     <meta property="og:image" content="https://parrot-tries.github.io/og.png" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="styles.css?v=2026-12-19d" />
+    <link rel="stylesheet" href="page.css?v=2026-12-20c" />
     <style>
-      .mod { padding: 90px 0 60px; }
-      .mod h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 6vw, 3.4rem); margin: 0 0 10px; }
-      .mod p.lead { color: var(--muted); margin: 0 0 26px; max-width: 52ch; }
-      .mod-key { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-      .mod-key input { padding: 11px 13px; background: transparent; border: 1px solid var(--line); color: var(--paper); font: inherit; min-width: 260px; }
-      .mod-status { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); min-height: 1.2em; }
-      .mod-list { display: grid; gap: 12px; margin-top: 26px; }
-      .mod-card { border: 1px solid var(--line); padding: 16px; display: grid; gap: 10px; }
-      .mod-card header { display: flex; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-      .mod-card p { margin: 0; color: #ddd7cc; }
-      .mod-card .row { display: flex; gap: 8px; }
-      .mod-card time { color: var(--muted); }
-      h2.mod-sub { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin: 40px 0 0; }
-      .mod-toast {
-        position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
-        z-index: 200; display: flex; align-items: center; gap: 14px;
-        padding: 12px 16px; background: #16130f; border: 1px solid var(--line-strong);
-        color: var(--paper); font-family: var(--mono); font-size: 0.75rem;
+      main.mod {
+        max-width: 56rem;
       }
-      .mod-toast[hidden] { display: none; }
+      .mod-key {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .mod-key input {
+        min-height: 44px;
+        min-width: 260px;
+        padding: 10px 12px;
+        background: var(--ink);
+        border: 1px solid var(--line-2);
+        border-radius: var(--radius);
+        color: var(--cream);
+        font: inherit;
+        font-size: 0.92rem;
+      }
+      .mod-key input:focus-visible {
+        outline: 2px solid var(--cream);
+        outline-offset: 1px;
+      }
+      .mod-status {
+        min-height: 1.2em;
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 0.66rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .mod-sub {
+        margin: 40px 0 0;
+        font-family: var(--mono);
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .mod-list {
+        display: grid;
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .mod-card {
+        display: grid;
+        gap: 10px;
+        padding: 16px;
+        background: #101013;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+      .mod-card header {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-family: var(--mono);
+        font-size: 0.64rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .mod-card p {
+        margin: 0;
+        color: var(--body);
+      }
+      .mod-card .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .mod-card .btn {
+        padding: 0 14px;
+        font-size: 0.68rem;
+      }
+      .wall-empty {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.93rem;
+      }
+      .hp {
+        position: absolute !important;
+        left: -9999px !important;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+      .mod-toast {
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%);
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 16px;
+        background: #15151a;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        color: var(--cream);
+        font-family: var(--mono);
+        font-size: 0.72rem;
+      }
+      .mod-toast[hidden] {
+        display: none;
+      }
       .mod-toast button {
-        background: transparent; border: 1px solid var(--line-strong); color: var(--paper);
-        font: inherit; padding: 6px 10px; cursor: pointer;
+        min-height: 36px;
+        padding: 0 12px;
+        background: transparent;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        color: var(--cream);
+        font: inherit;
+        cursor: pointer;
       }
     </style>
   </head>
   <body>
     <main class="mod">
-      <div class="shell">
-        <p class="section-num">Guestbook · private</p>
-        <h1>Moderation</h1>
-        <p class="lead">
-          New notes show up on the wall right away. Paste your moderation key below to approve,
-          take down, put back or delete notes. The key is saved in this tab only and is sent to
-          the Worker as a header, never in the page.
-        </p>
+      <p class="section-num">Guestbook · private</p>
+      <h1>Moderation</h1>
+      <p class="lead">
+        New notes show up on the wall right away. Paste your moderation key below to approve,
+        take down, put back or delete notes. The key is saved in this tab only and is sent to
+        the Worker as a header, never in the page.
+      </p>
 
-        <div class="mod-key">
-          <label class="hp" for="key">Key</label>
-          <input id="key" type="password" placeholder="MODERATE_KEY" autocomplete="off" />
-          <button class="btn btn-solid" id="load">Load notes</button>
-          <a class="btn" href="/">Back to site</a>
-        </div>
-        <p class="mod-status" id="status" role="status" aria-live="polite"></p>
-
-        <h2 class="mod-sub">Hidden from the wall</h2>
-        <div class="mod-list" id="pending"></div>
-
-        <h2 class="mod-sub">On the wall</h2>
-        <div class="mod-list" id="approved"></div>
+      <div class="mod-key">
+        <label class="hp" for="key">Key</label>
+        <input id="key" type="password" placeholder="MODERATE_KEY" autocomplete="off" />
+        <button class="btn btn-solid" id="load" type="button">Load notes</button>
+        <a class="btn" href="/">Back to site</a>
       </div>
+      <p class="mod-status" id="status" role="status" aria-live="polite"></p>
+
+      <h2 class="mod-sub">Hidden from the wall</h2>
+      <div class="mod-list" id="pending"></div>
+
+      <h2 class="mod-sub">On the wall</h2>
+      <div class="mod-list" id="approved"></div>
     </main>
 
     <div class="mod-toast" id="toast" role="status" aria-live="polite" hidden>
@@ -91,7 +182,7 @@
 
         function say(text, bad) {
           statusEl.textContent = text || "";
-          statusEl.style.color = bad ? "var(--paper)" : "var(--muted)";
+          statusEl.style.color = bad ? "var(--err)" : "var(--muted)";
         }
 
         function esc(v) {
@@ -109,9 +200,9 @@
             "<p>" + esc(n.message) + "</p>" +
             '<div class="row">' +
             (isPending
-              ? '<button class="btn btn-solid" data-act="approve">Put back</button>' +
-                '<button class="btn" data-act="delete">Delete</button>'
-              : '<button class="btn" data-act="hide">Remove</button>') +
+              ? '<button class="btn btn-solid" type="button" data-act="approve">Put back</button>' +
+                '<button class="btn" type="button" data-act="delete">Delete</button>'
+              : '<button class="btn" type="button" data-act="hide">Remove</button>') +
             "</div></article>"
           );
         }

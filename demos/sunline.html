@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Sunline — the exact daylight in Kathmandu</title>
+    <title>Sunline: the exact daylight in Kathmandu</title>
     <meta
       name="description"
       content="A live solar clock for Kathmandu: sunrise, sunset, daylight length and a seven-day light ledger, calculated from Open-Meteo's daily sun data."
@@ -17,18 +17,26 @@
     <link rel="manifest" href="../site.webmanifest" />
     <link rel="canonical" href="https://parrot-tries.github.io/demos/sunline.html" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Sunline — the exact daylight in Kathmandu" />
+    <meta property="og:title" content="Sunline: the exact daylight in Kathmandu" />
     <meta property="og:description" content="Sunrise, sunset and daylight length for Kathmandu, updated live. A small solar clock by Sugat Bhattarai." />
     <meta property="og:url" content="https://parrot-tries.github.io/demos/sunline.html" />
     <meta property="og:image" content="https://parrot-tries.github.io/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
     <style>
+      @font-face {
+        font-family: "Instrument Serif";
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url("../fonts/instrument-serif-normal-400.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Instrument Serif";
+        font-style: italic;
+        font-weight: 400;
+        font-display: swap;
+        src: url("../fonts/instrument-serif-italic-400.woff2") format("woff2");
+      }
       :root {
         --ink: #090b0f;
         --panel: #0e1218;
@@ -39,18 +47,16 @@
         --sun: #f7c873;
         --sun-deep: #b56b2a;
         --sky: #9fc6ff;
-        --serif: "Instrument Serif", Georgia, serif;
-        --sans: "Inter", system-ui, sans-serif;
-        --mono: "JetBrains Mono", ui-monospace, monospace;
+        --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+        --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
       }
       * { box-sizing: border-box; }
       html { background: var(--ink); scroll-behavior: smooth; }
       body {
         margin: 0; color: var(--paper); font-family: var(--sans);
         font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;
-        background:
-          radial-gradient(760px 390px at 50% -10%, rgba(247, 200, 115, 0.10), transparent 68%),
-          var(--ink);
+        background: var(--ink);
       }
       a { color: inherit; }
       .wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
@@ -96,7 +102,7 @@
 
       .solar {
         position: relative; border: 1px solid var(--line);
-        background: linear-gradient(180deg, rgba(159, 198, 255, 0.04), rgba(247, 200, 115, 0.035) 58%, rgba(9, 11, 15, 0.1));
+        background: var(--panel);
         overflow: hidden;
       }
       .solar svg { display: block; width: 100%; height: auto; }
@@ -129,7 +135,7 @@
       .time { font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
       .time b { color: var(--paper); font-weight: 500; }
       .light-bar { height: 7px; background: rgba(239, 233, 220, 0.08); position: relative; overflow: hidden; }
-      .light-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--sky), var(--sun)); }
+      .light-bar i { display: block; height: 100%; background: var(--sun); }
       .delta { font-family: var(--mono); font-size: 9px; text-align: right; color: var(--muted); }
       .delta b { display: block; color: var(--paper); font-weight: 500; font-size: 11px; }
 
@@ -193,7 +199,7 @@
           </div>
           <div class="clock-card">
             <p class="clock-label">Kathmandu time · NPT</p>
-            <p class="clock"><span id="clock">—:—:—</span></p>
+            <p class="clock"><span id="clock">--:--:--</span></p>
             <p class="clock-note" id="clockNote">Reading the sun…</p>
           </div>
         </div>
@@ -210,27 +216,7 @@
           </div>
           <div class="solar">
             <svg viewBox="0 0 1000 380" role="img" aria-label="The sun's arc over Kathmandu today">
-              <defs>
-                <linearGradient id="sky" x1="0" y1="1" x2="0" y2="0">
-                  <stop offset="0" stop-color="#1a1a24" />
-                  <stop offset=".52" stop-color="#2a2e42" />
-                  <stop offset="1" stop-color="#18304f" />
-                </linearGradient>
-                <linearGradient id="arc" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stop-color="#50617a" />
-                  <stop offset=".5" stop-color="#f7c873" />
-                  <stop offset="1" stop-color="#50617a" />
-                </linearGradient>
-                <radialGradient id="glow">
-                  <stop offset="0" stop-color="#f7c873" stop-opacity=".55" />
-                  <stop offset=".45" stop-color="#f7c873" stop-opacity=".16" />
-                  <stop offset="1" stop-color="#f7c873" stop-opacity="0" />
-                </radialGradient>
-                <filter id="soft">
-                  <feGaussianBlur stdDeviation="5" />
-                </filter>
-              </defs>
-              <rect width="1000" height="380" fill="url(#sky)" />
+              <rect width="1000" height="380" fill="#131b2a" />
               <g opacity=".24" stroke="#f2ede3" stroke-width="1">
                 <line x1="0" y1="90" x2="1000" y2="90" />
                 <line x1="0" y1="160" x2="1000" y2="160" />
@@ -239,15 +225,15 @@
                 <line x1="500" y1="0" x2="500" y2="380" />
                 <line x1="840" y1="0" x2="840" y2="380" />
               </g>
-              <path d="M 80 300 A 420 230 0 0 1 920 300" fill="none" stroke="url(#arc)" stroke-width="1.5" stroke-dasharray="2 7" />
+              <path d="M 80 300 A 420 230 0 0 1 920 300" fill="none" stroke="#f7c873" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="2 7" />
               <line x1="50" y1="300" x2="950" y2="300" stroke="rgba(242,237,227,.34)" stroke-width="1" />
-              <circle id="sunGlow" cx="500" cy="70" r="42" fill="url(#glow)" />
+              <circle id="sunGlow" cx="500" cy="70" r="18" fill="#f7c873" opacity=".18" />
               <circle id="sunDot" cx="500" cy="70" r="6" fill="#f7c873" />
               <line id="nowLine" x1="500" y1="300" x2="500" y2="84" stroke="rgba(242,237,227,.38)" stroke-width="1" stroke-dasharray="2 6" />
-              <text x="80" y="326" text-anchor="middle" fill="#9a9ca4" font-family="JetBrains Mono, monospace" font-size="10">SUNRISE</text>
-              <text x="920" y="326" text-anchor="middle" fill="#9a9ca4" font-family="JetBrains Mono, monospace" font-size="10">SUNSET</text>
-              <text id="sunriseArc" x="80" y="344" text-anchor="middle" fill="#f2ede3" font-family="JetBrains Mono, monospace" font-size="11">—</text>
-              <text id="sunsetArc" x="920" y="344" text-anchor="middle" fill="#f2ede3" font-family="JetBrains Mono, monospace" font-size="11">—</text>
+              <text x="80" y="326" text-anchor="middle" fill="#9a9ca4" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10">SUNRISE</text>
+              <text x="920" y="326" text-anchor="middle" fill="#9a9ca4" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10">SUNSET</text>
+              <text id="sunriseArc" x="80" y="344" text-anchor="middle" fill="#f2ede3" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11">--</text>
+              <text id="sunsetArc" x="920" y="344" text-anchor="middle" fill="#f2ede3" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11">--</text>
               <path d="M 0 380 L 0 330 Q 110 286 200 322 Q 280 270 360 310 Q 430 286 500 322 Q 590 274 676 316 Q 760 284 836 322 Q 902 292 1000 330 L 1000 380 Z" fill="#080a0d" opacity=".97" />
               <path d="M 0 380 L 0 350 Q 120 318 240 344 Q 350 312 470 348 Q 570 320 680 346 Q 790 316 900 348 Q 952 332 1000 350 L 1000 380 Z" fill="#050607" />
               <g fill="#050607">
@@ -258,15 +244,15 @@
               </g>
             </svg>
             <div class="solar-labels">
-              <div>Next light <b id="nextLight">—</b><br /><span class="sun-state" id="sunState">reading…</span></div>
-              <div>Daylight today<br /><b id="daylight">—</b></div>
+              <div>Next light <b id="nextLight">--</b><br /><span class="sun-state" id="sunState">reading…</span></div>
+              <div>Daylight today<br /><b id="daylight">--</b></div>
             </div>
           </div>
           <div class="readout">
-            <div><span>Sunrise</span><b id="sunrise">—</b><em>NPT</em></div>
-            <div><span>Sunset</span><b id="sunset">—</b><em>NPT</em></div>
-            <div><span>Midday</span><b id="midday">—</b><em>halfway between</em></div>
-            <div><span>Change</span><b id="change">—</b><em>vs yesterday</em></div>
+            <div><span>Sunrise</span><b id="sunrise">--</b><em>NPT</em></div>
+            <div><span>Sunset</span><b id="sunset">--</b><em>NPT</em></div>
+            <div><span>Midday</span><b id="midday">--</b><em>halfway between</em></div>
+            <div><span>Change</span><b id="change">--</b><em>vs yesterday</em></div>
           </div>
         </div>
       </section>
@@ -433,7 +419,7 @@
               $("nextLight").textContent = formatClock(Math.max(0, left));
               $("sunState").textContent = "Sun is below the horizon";
             } else {
-              $("nextLight").textContent = "—";
+              $("nextLight").textContent = "--";
               $("sunState").textContent = "Night";
             }
           } else {
@@ -458,7 +444,7 @@
           var midday = Math.round((minutesOf(daily.sunrise[today]) + minutesOf(daily.sunset[today])) / 2);
           $("midday").textContent = String(Math.floor(midday / 60)).padStart(2, "0") + ":" + String(midday % 60).padStart(2, "0");
           var yesterday = today > 0 ? daily.daylight_duration[today - 1] : null;
-          $("change").textContent = yesterday == null ? "—" : formatDelta(daily.daylight_duration[today] - yesterday);
+          $("change").textContent = yesterday == null ? "--" : formatDelta(daily.daylight_duration[today] - yesterday);
 
           var week = $("week");
           week.innerHTML = "";
