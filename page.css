@@ -1,0 +1,153 @@
+/* Shared shell for the static pages: privacy, terms, thank-you. */
+:root {
+  --ink: #0a0a0c;
+  --cream: #f2efe8;
+  --muted: #8d887e;
+  --line: rgba(242, 239, 232, 0.11);
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+body {
+  padding: 56px 28px 72px;
+  background: radial-gradient(120% 80% at 50% 0%, #17130f 0%, var(--ink) 60%);
+  color: var(--cream);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main {
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+}
+p.code,
+.section-num {
+  margin: 0 0 18px;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+h1 {
+  margin: 0 0 18px;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.4rem, 8vw, 4rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+h1 em {
+  font-style: italic;
+  color: var(--muted);
+}
+p.lead {
+  margin: 0 0 34px;
+  max-width: 36rem;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--muted);
+}
+h2 {
+  margin: 34px 0 10px;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  font-size: 1.7rem;
+  line-height: 1.1;
+}
+main p,
+main li {
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: #d7d2c7;
+}
+main ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+main li {
+  margin-bottom: 6px;
+}
+a {
+  color: var(--cream);
+  text-underline-offset: 3px;
+}
+a:hover,
+a:focus-visible {
+  color: #fff;
+}
+main > a.back {
+  text-decoration: none;
+}
+nav.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+nav.actions a {
+  display: inline-block;
+  padding: 11px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--cream);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+nav.actions a:hover,
+nav.actions a:focus-visible {
+  border-color: rgba(242, 239, 232, 0.4);
+  background: rgba(242, 239, 232, 0.05);
+  outline: none;
+}
+nav.actions a.primary {
+  background: var(--cream);
+  color: var(--ink);
+  border-color: var(--cream);
+}
+nav.actions a.primary:hover,
+nav.actions a.primary:focus-visible {
+  background: #fff;
+}
+hr {
+  margin: 40px 0 20px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+footer a {
+  color: var(--muted);
+  text-decoration: none;
+}
+footer a:hover,
+footer a:focus-visible {
+  color: var(--cream);
+}
+@media (max-width: 520px) {
+  body {
+    padding: 36px 20px 56px;
+  }
+  h2 {
+    font-size: 1.45rem;
+  }
+  nav.actions a {
+    padding: 10px 14px;
+    font-size: 0.78rem;
+  }
+}

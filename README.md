@@ -311,3 +311,15 @@ so the 5/10/all filters change all of them together.
 
 `/about`, `/projects`, `/contact` and `/project` redirect to the matching part of
 the one page.
+
+## Site completion pass (2026-12-20)
+
+- `privacy.html`, `terms.html`, `thank-you.html` + shared `page.css`; linked from the footer and sitemap (`privacy`, `terms`). `thank-you.html` is `noindex` and reads `?from=guestbook|email|hire`.
+- Cookie banner (`cookie.js` + `.cookie-banner` in `styles.css`): choice saved in `localStorage["cookie-consent"]`; footer "Cookie settings" reopens it.
+- Analytics (`analytics.js`, config in `config.js` under `analytics`): loads only after Accept. Default provider `counter` posts one hit per page view to `abacus.jasoncameron.dev` under namespace `parrot-tries-portfolio`; switch `provider` to `cloudflare` and paste the beacon token in `analytics.cloudflare.token` to use Cloudflare Web Analytics. Also supports `plausible` and `goatcounter`. Events: `cta_click`, `mail_click`, `project_open`, `guestbook_submit`.
+- Sticky mobile CTA (`.m-cta`): fixed bottom Email + Hire me bar at ≤720px, hidden while the cookie banner is open; `body` gets bottom padding for it.
+- Favicon set: `favicon.svg`, `favicon-32.png`, `favicon.ico`, `apple-touch-icon.png`, `site.webmanifest`. All pages (including demos, 404, moderate) reference the set; demos also gained canonical + `og:url`.
+- Contact section now shows the studio address (`Dhumbarahi, Kathmandu 44600, Nepal`) and hours from `config.js` `contact.address` / `contact.hours`; JSON-LD PostalAddress updated; `person.address` added to config.
+- `404.html` and `moderate.html` gained meta descriptions and Open Graph tags; `thank-you.html` has OG/Twitter cards.
+- Guestbook: wall list gets `aria-busy` + `.is-loading` while fetching; invalid note sets `aria-invalid` + `.has-error` on the form; a successful post appends a "Thank-you page →" link to `thank-you.html?from=guestbook`.
+- `sitemap.xml` updated with `privacy.html` and `terms.html`; cache-busting bumped to `2026-12-20a` for `styles.css`, `config.js`, `app.js`, `guestbook.js`, `analytics.js`, `cookie.js`, `page.css`.

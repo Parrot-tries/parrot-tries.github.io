@@ -90,6 +90,13 @@ const SITE_CONFIG = {
       }
     ],
     email: "sugatbhattarai15@gmail.com",
+    address: {
+      street: "Dhumbarahi",
+      city: "Kathmandu",
+      postalCode: "44600",
+      country: "Nepal",
+      full: "Dhumbarahi, Kathmandu 44600, Nepal"
+    },
     intro: "I build small, fast websites by hand. No framework, no build step, no bloat.",
     heroNote:
       "16, Kathmandu. I learned to code through games, browser tabs and a lot of broken pages. Now I ship small sites by hand: a live weather page, a round log with a real chart, and this one. The work is the receipt.",
@@ -792,6 +799,27 @@ const SITE_CONFIG = {
       "A page that reads live data",
       "A fix on a page you already have"
     ],
-    note: "I reply fast. Usually the same day."
+    note: "I reply fast. Usually the same day.",
+    email: "sugatbhattarai15@gmail.com",
+    address: "Dhumbarahi, Kathmandu 44600, Nepal",
+    hours: "Sun–Fri · 10:00–18:00 NPT (UTC+5:45)"
+  },
+
+  /* Analytics. Nothing loads until the visitor accepts the cookie
+     banner, and nothing here uses cookies or personal data.
+     provider: "counter" (no account, works now) | "cloudflare" |
+               "plausible" | "goatcounter"
+     For Cloudflare Web Analytics paste the beacon token from
+     dash.cloudflare.com -> Web Analytics into `token` and switch
+     provider to "cloudflare". */
+  analytics: {
+    provider: "counter",
+    counter: {
+      base: "https://abacus.jasoncameron.dev",
+      namespace: "parrot-tries-portfolio"
+    },
+    cloudflare: { token: "" },
+    plausible: { domain: "parrot-tries.github.io", src: "https://plausible.io/js/script.js" },
+    goatcounter: { code: "" }
   }
 };

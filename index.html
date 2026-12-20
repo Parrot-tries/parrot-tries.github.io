@@ -35,7 +35,10 @@
     <meta name="twitter:image:alt" content="Sugat Bhattarai: a dark page with a cream globe and the name in large serif type" />
 
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
 
     <script type="application/ld+json">
       {
@@ -48,6 +51,9 @@
         "address": {
           "@type": "PostalAddress",
           "addressLocality": "Kathmandu",
+          "postalCode": "44600",
+          "addressRegion": "Bagmati",
+          "streetAddress": "Dhumbarahi",
           "addressCountry": "NP"
         },
         "knowsAbout": ["HTML", "CSS", "JavaScript", "Web performance"],
@@ -62,7 +68,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=2026-12-19d" />
+    <link rel="stylesheet" href="styles.css?v=2026-12-20a" />
 
     <script>
       /* The loader is opt-in: no JS means no overlay, ever. */
@@ -284,12 +290,12 @@
       <section class="hero" id="top">
         <figure class="hero-art" aria-hidden="true">
           <div class="hero-reel" id="heroReel">
-            <img class="is-on" src="images/echoforge.jpg" alt="Echo Forge" width="1280" height="800" fetchpriority="high" decoding="async" />
-            <img src="images/monsoon.jpg" alt="Monsoon Ledger" width="1280" height="800" loading="lazy" decoding="async" />
-            <img src="images/sunline.jpg" alt="Sunline" width="1280" height="800" loading="lazy" decoding="async" />
-            <img src="images/game-stats.jpg" alt="Round log" width="1280" height="800" loading="lazy" decoding="async" />
-            <img src="images/tracezero.jpg" alt="Trace Zero" width="1280" height="800" loading="lazy" decoding="async" />
-            <img src="images/signal.jpg" alt="Signal" width="1280" height="800" loading="lazy" decoding="async" />
+            <img class="is-on" src="images/echoforge.jpg" alt="Echo Forge — local-first Rust workspace history" width="1280" height="800" fetchpriority="high" decoding="async" />
+            <img src="images/monsoon.jpg" alt="Monsoon Ledger — 30 years of Kathmandu climate data" width="1280" height="800" loading="lazy" decoding="async" />
+            <img src="images/sunline.jpg" alt="Sunline — live daylight clock for Kathmandu" width="1280" height="800" loading="lazy" decoding="async" />
+            <img src="images/game-stats.jpg" alt="Round log — sample game round statistics" width="1280" height="800" loading="lazy" decoding="async" />
+            <img src="images/tracezero.jpg" alt="Trace Zero — browser verification report" width="1280" height="800" loading="lazy" decoding="async" />
+            <img src="images/signal.jpg" alt="Signal — curated web archive" width="1280" height="800" loading="lazy" decoding="async" />
           </div>
           <figcaption class="hero-art-tag"><i aria-hidden="true"></i><span id="heroReelTag">Echo Forge</span></figcaption>
         </figure>
@@ -683,6 +689,11 @@
             <div>
               <p class="contact-text" id="contactText"></p>
               <ul class="contact-can" id="contactCan"></ul>
+              <div class="contact-address">
+                <p class="k">Studio</p>
+                <address id="contactAddress">Dhumbarahi, Kathmandu 44600, Nepal</address>
+                <p class="contact-hours" id="contactHours">Sun–Fri · 10:00–18:00 NPT (UTC+5:45)</p>
+              </div>
               <div class="mail-row">
                 <a class="mail" id="mailLink" href="mailto:sugatbhattarai15@gmail.com">
                   sugatbhattarai15@gmail.com
@@ -702,7 +713,7 @@
                 <div class="dc-main">
                   <span class="dc-avatar" id="discordAvatar">
                     <span class="dc-initials" id="discordMono" hidden>IH</span>
-                    <img id="discordAvatarImg" src="https://cdn.discordapp.com/avatars/1536744353131929731/71b30926bd2e6ac8938e7c80863eac5d.png?size=128" alt="" width="64" height="64" loading="lazy" decoding="async" />
+                    <img id="discordAvatarImg" src="https://cdn.discordapp.com/avatars/1536744353131929731/71b30926bd2e6ac8938e7c80863eac5d.png?size=128" alt="Discord avatar of ItzHermit_" width="64" height="64" loading="lazy" decoding="async" />
                     <i class="dc-dot" aria-hidden="true"></i>
                   </span>
                   <div class="dc-id">
@@ -740,18 +751,41 @@
           <button class="footer-copy" type="button" data-copy="itzhermit_" title="Copy my Discord name">Discord</button>
           <a href="mailto:sugatbhattarai15@gmail.com">Email</a>
         </nav>
+        <nav class="footer-legal" aria-label="Legal">
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+          <button class="footer-copy" type="button" id="cookieSettings">Cookie settings</button>
+        </nav>
       </div>
     </footer>
+
+    <nav class="m-cta" aria-label="Quick actions">
+      <a class="m-cta-mail" href="mailto:sugatbhattarai15@gmail.com">Email</a>
+      <a class="m-cta-hire" href="#hire">Hire me <span aria-hidden="true">→</span></a>
+    </nav>
+
+    <div class="cookie-banner" id="cookieBanner" role="region" aria-label="Cookie choice" hidden>
+      <p>
+        No ads, no tracking cookies. If you accept, a small page counter records visits.
+        <a href="privacy.html">Privacy</a>
+      </p>
+      <div class="cookie-actions">
+        <button class="btn btn-solid" id="cookieAccept" type="button">Accept</button>
+        <button class="btn" id="cookieDecline" type="button">Decline</button>
+      </div>
+    </div>
 
     <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-dot"></span></div>
 
     <script src="loader.js?v=2026-12-18e"></script>
     <script src="viewport.js?v=2026-12-18d"></script>
-    <script src="config.js?v=2026-12-19e"></script>
+    <script src="config.js?v=2026-12-20a"></script>
+    <script src="analytics.js?v=2026-12-20a"></script>
+    <script src="cookie.js?v=2026-12-20a"></script>
     <script src="stars.js?v=2026-12-18e"></script>
     <script src="globe.js?v=2026-12-18c"></script>
-    <script src="guestbook.js?v=2026-12-18c"></script>
-    <script src="app.js?v=2026-12-19g"></script>
+    <script src="guestbook.js?v=2026-12-20a"></script>
+    <script src="app.js?v=2026-12-20a"></script>
     <script src="grain.js?v=2026-12-18c"></script>
     <script src="deck.js?v=2026-12-16d"></script>
   </body>

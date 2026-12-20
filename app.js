@@ -736,6 +736,8 @@
     }
 
     if ($("guestbookIntro") && C.guestbook) $("guestbookIntro").textContent = C.guestbook.intro || "";
+    if ($("contactAddress") && C.contact && C.contact.address) $("contactAddress").textContent = C.contact.address;
+    if ($("contactHours") && C.contact && C.contact.hours) $("contactHours").textContent = C.contact.hours;
     if ($("contactText") && C.contact) $("contactText").textContent = C.contact.text || "";
     if ($("contactCan") && C.contact) {
       $("contactCan").innerHTML = (C.contact.can || [])
@@ -975,7 +977,7 @@
             '<img class="dc-custom-emoji" src="https://cdn.discordapp.com/emojis/' +
             eid +
             (emoji.animated ? ".gif" : ".png") +
-            '?size=32" alt="" loading="lazy" decoding="async" />';
+            '?size=32" alt="' + esc(emoji.name || "Emoji") + '" loading="lazy" decoding="async" />';
         }
       } else if (emoji.name) {
         emojiHtml = '<span class="dc-custom-emoji" aria-hidden="true">' + esc(emoji.name) + "</span>";
@@ -1023,7 +1025,7 @@
         ? '<a class="dc-art" href="' + esc(trackUrl || "https://open.spotify.com/") +
           '" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">' +
           '<img class="dc-art-img" src="' + esc(art) +
-          '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></a>'
+          '" alt="Album art for ' + esc(title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></a>'
         : '<span class="dc-art dc-art-ph" aria-hidden="true">♪</span>';
       return (
         '<article class="dc-act dc-spotify">' +
@@ -1057,10 +1059,10 @@
       var art = large
         ? '<span class="dc-art">' +
           '<img class="dc-art-img" src="' + esc(large) +
-          '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />' +
+          '" alt="' + esc(name) + ' artwork" loading="lazy" decoding="async" referrerpolicy="no-referrer" />' +
           (small
             ? '<img class="dc-art-badge" src="' + esc(small) +
-              '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />'
+              '" alt="' + esc(smallText || name + " badge") + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" />'
             : "") +
           "</span>"
         : '<span class="dc-art dc-art-ph" aria-hidden="true">' + esc(name.slice(0, 1).toUpperCase()) + "</span>";

@@ -98,6 +98,8 @@
 
   function load() {
     list.innerHTML = '<p class="wall-empty">Loading notes…</p>';
+    list.setAttribute("aria-busy", "true");
+    list.classList.add("is-loading");
     timeoutFetch(API + "/api/guestbook", { headers: { Accept: "application/json" } }, 10000)
       .then(function (res) {
         if (!res.ok) throw new Error("bad status " + res.status);
@@ -105,6 +107,8 @@
       })
       .then(function (data) {
         offline = false;
+        list.removeAttribute("aria-busy");
+        list.classList.remove("is-loading");
         var notes = (data && data.notes) || [];
         if (!notes.length) {
           list.innerHTML = '<p class="wall-empty">' + esc(cfg.empty || "No notes yet.") + "</p>";
@@ -116,6 +120,8 @@
       })
       .catch(function () {
         offline = true;
+        list.removeAttribute("aria-busy");
+        list.classList.remove("is-loading");
         list.innerHTML =
           '<p class="wall-empty">' +
           esc("The wall is offline right now, so saved notes do not load. You can still try a note: it shows here as a demo and is not saved.") +
@@ -127,9 +133,15 @@
     message.maxLength = maxLen;
     if (maxLabel) maxLabel.textContent = String(maxLen);
     message.addEventListener("input", function () {
+    if (message) {
       if (message.value.length > maxLen) message.value = message.value.slice(0, maxLen);
       count.textContent = String(message.value.length);
-    });
+      if (message.value.trim().length >= 2) {
+        message.removeAttribute("aria-invalid");
+        form.classList.remove("has-error");
+      }
+    }
+  });
   }
   if (name) name.maxLength = nameMaxLen;
 
@@ -143,11 +155,19 @@
     if (honey && honey.value) return;
     if (text.length < 2) {
       setStatus("Write a short note first.", "error");
-      if (message) message.focus();
+      form.classList.add("has-error");
+      if (message) {
+        message.setAttribute("aria-invalid", "true");
+        message.focus();
+      }
       return;
     }
     if (text.length > maxLen) {
       setStatus("Keep it under " + maxLen + " characters.", "error");
+      if (message) {
+        message.setAttribute("aria-invalid", "true");
+        message.focus();
+      }
       return;
     }
 
@@ -171,6 +191,15 @@
       .then(function (out) {
         if (out.ok) {
           setStatus(out.body.message || "Thanks. Your note is on the wall.", "ok");
+          if (status) {
+            var thanks = document.createElement("a");
+            thanks.className = "form-thanks-link";
+            thanks.href = "thank-you.html?from=guestbook";
+            thanks.textContent = "Thank-you page →";
+            status.appendChild(document.createTextNode(" "));
+            status.appendChild(thanks);
+          }
+          if (window.SiteAnalytics) window.SiteAnalytics.track("guestbook_submit");
           form.reset();
           if (count) count.textContent = "0";
           if (out.body.note) {

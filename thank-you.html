@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Thank you — Sugat Bhattarai</title>
+    <meta
+      name="description"
+      content="Thanks for getting in touch with Sugat Bhattarai. Your message is in; expect a reply the same day, usually faster."
+    />
+    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="noindex,follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Thank you — Sugat Bhattarai" />
+    <meta property="og:description" content="Thanks for getting in touch. Your message is in; expect a reply the same day." />
+    <meta property="og:image" content="https://parrot-tries.github.io/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://parrot-tries.github.io/og.png" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="page.css?v=2026-12-20a" />
+  </head>
+  <body>
+    <main>
+      <p class="code">Message received</p>
+      <h1>Thank <em>you</em>.</h1>
+      <p class="lead" id="thanksLead">
+        Your note is in. I read everything myself and usually reply the same day.
+        If you wrote on the guestbook, your note is already on the wall — go and see it.
+      </p>
+
+      <h2>While you wait</h2>
+      <ul>
+        <li><a href="/#work">Look through the work</a> — eight projects, each with a live demo.</li>
+        <li><a href="demos/weather.html">Open the weather page</a> for Kathmandu and the mountains.</li>
+        <li><a href="/#stack">See the stack</a> — what everything here is built on.</li>
+      </ul>
+
+      <h2>Need to add something?</h2>
+      <p>
+        Reply to the same thread or email
+        <a href="mailto:sugatbhattarai15@gmail.com?subject=Following%20up%20from%20your%20site">sugatbhattarai15@gmail.com</a>
+        with the details. Include a link or a deadline if you have one.
+      </p>
+
+      <hr />
+      <nav class="actions">
+        <a class="primary" href="/">Back to the site</a>
+        <a href="/#work">See the work</a>
+        <a href="/#guestbook">Guestbook</a>
+      </nav>
+      <hr />
+      <footer>
+        <span>Sugat Bhattarai · Kathmandu</span>
+        <a href="/">Home</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </footer>
+    </main>
+    <script>
+      (function () {
+        var from = new URLSearchParams(location.search).get("from");
+        var lead = document.getElementById("thanksLead");
+        if (!lead || !from) return;
+        var text = {
+          guestbook: "Your note is on the wall. Thanks for signing it — I read every one and usually reply the same day.",
+          email: "Your email is in. I read everything myself and usually reply the same day.",
+          hire: "Your message is in. I read everything myself and usually reply the same day, Kathmandu time."
+        }[from];
+        if (text) lead.textContent = text;
+      })();
+    </script>
+    <script src="config.js?v=2026-12-20a" defer></script>
+    <script src="analytics.js?v=2026-12-20a" defer></script>
+  </body>
+</html>
