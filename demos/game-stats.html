@@ -256,6 +256,8 @@
       }
       footer a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--accent); }
       footer a:hover { color: var(--accent); }
+      .foot-links { display: flex; flex-wrap: wrap; gap: 0 16px; }
+      .foot-links a { display: inline-flex; align-items: center; min-height: 44px; }
 
       @media (max-width: 860px) {
         .head { grid-template-columns: 1fr; gap: 24px; padding: 38px 0 28px; }
@@ -385,7 +387,11 @@
 
     <footer class="wrap">
       <span>A demo page by Sugat Bhattarai. Rounds and weapons are sample data.</span>
-      <a href="../index.html#work">Read about this project →</a>
+      <nav class="foot-links" aria-label="Site">
+        <a href="../index.html#work">Read about this project →</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../terms.html">Terms</a>
+      </nav>
     </footer>
 
     <script>
