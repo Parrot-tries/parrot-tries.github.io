@@ -6,15 +6,15 @@
     <title>Page not found | Sugat Bhattarai</title>
     <meta
       name="description"
-      content="This page isn't here. Head back to Sugat Bhattarai's portfolio for the work, the live demos and the guestbook."
+      content="This page isn't here. Head back to Sugat Bhattarai's portfolio for the work, the résumé, the live demos and the guestbook."
     />
-    <meta name="robots" content="noindex" />
+    <meta name="robots" content="noindex, follow" />
     <meta name="theme-color" content="#0a0a0c" />
     <meta name="color-scheme" content="dark" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Sugat Bhattarai" />
     <meta property="og:title" content="Page not found | Sugat Bhattarai" />
-    <meta property="og:description" content="This page isn't here. Head back to the portfolio for the work, the demos and the guestbook." />
+    <meta property="og:description" content="This page isn't here. Head back to the portfolio for the work, the résumé, the demos and the guestbook." />
     <meta property="og:image" content="https://parrot-tries.github.io/og.png" />
     <meta property="og:image:alt" content="Sugat Bhattarai, web developer in Kathmandu, Nepal" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -25,7 +25,7 @@
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="stylesheet" href="/page.css?v=2026-12-20c" />
+    <link rel="stylesheet" href="/page.css?v=2026-12-20d" />
     <style>
       body {
         display: flex;
@@ -50,12 +50,13 @@
       <p class="code">Error 404</p>
       <h1>This page <em>isn't</em> here.</h1>
       <p class="lead">
-        The link may be old, or typed slightly wrong. The work, the live demos and the guestbook
-        all live on the home page.
+        The link may be old, or typed slightly wrong. The work, the résumé, the live demos and the
+        guestbook all live on the home page.
       </p>
       <nav class="actions" aria-label="Go to">
         <a class="primary" href="/">Home</a>
         <a href="/#work">Work</a>
+        <a href="/resume.html">Résumé</a>
         <a href="/demos/weather.html">Weather</a>
         <a href="/#contact">Contact</a>
       </nav>
@@ -64,6 +65,7 @@
         <span>Sugat Bhattarai · Kathmandu</span>
         <nav class="foot-links" aria-label="Legal">
           <a href="/">Home</a>
+          <a href="/resume.html">Résumé</a>
           <a href="/privacy.html">Privacy</a>
           <a href="/terms.html">Terms</a>
         </nav>
@@ -81,7 +83,10 @@
           "/contact": "/#contact",
           "/contact.html": "/#contact",
           "/work": "/#work",
-          "/index.html": "/"
+          "/index.html": "/",
+          "/resume": "/resume.html",
+          "/cv": "/resume.html",
+          "/resume.pdf": "/resume.html"
         };
         var path = location.pathname.replace(/\/+$/, "") || "/";
         var target = map[path];

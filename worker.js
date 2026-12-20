@@ -328,7 +328,7 @@ export default {
     if (url.pathname === "/robots.txt") {
       return harden(
         new Response(
-          "User-agent: *\nAllow: /\nDisallow: /moderate\nDisallow: /api/\nSitemap: " + PAGES + "/sitemap.xml\n",
+          "User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /moderate\nDisallow: /moderate.html\nSitemap: " + PAGES + "/sitemap.xml\n",
           {
             headers: { "content-type": "text/plain; charset=utf-8" }
           }
@@ -337,16 +337,19 @@ export default {
     }
 
     if (url.pathname === "/sitemap.xml") {
-      const lastmod = "2026-12-15";
+      const lastmod = "2026-12-20";
       const body =
         '<?xml version="1.0" encoding="UTF-8"?>' +
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
         `<url><loc>${PAGES}/</loc><lastmod>${lastmod}</lastmod><priority>1.0</priority></url>` +
-        `<url><loc>${PAGES}/demos/weather.html</loc><lastmod>${lastmod}</lastmod><priority>0.7</priority></url>` +
-        `<url><loc>${PAGES}/demos/monsoon.html</loc><lastmod>${lastmod}</lastmod><priority>0.7</priority></url>` +
-        `<url><loc>${PAGES}/demos/air.html</loc><lastmod>${lastmod}</lastmod><priority>0.7</priority></url>` +
-        `<url><loc>${PAGES}/demos/sunline.html</loc><lastmod>${lastmod}</lastmod><priority>0.7</priority></url>` +
-        `<url><loc>${PAGES}/demos/game-stats.html</loc><lastmod>${lastmod}</lastmod><priority>0.7</priority></url>` +
+        `<url><loc>${PAGES}/resume.html</loc><lastmod>${lastmod}</lastmod><priority>0.8</priority></url>` +
+        `<url><loc>${PAGES}/demos/weather.html</loc><lastmod>${lastmod}</lastmod><priority>0.6</priority></url>` +
+        `<url><loc>${PAGES}/demos/monsoon.html</loc><lastmod>${lastmod}</lastmod><priority>0.6</priority></url>` +
+        `<url><loc>${PAGES}/demos/air.html</loc><lastmod>${lastmod}</lastmod><priority>0.6</priority></url>` +
+        `<url><loc>${PAGES}/demos/sunline.html</loc><lastmod>${lastmod}</lastmod><priority>0.6</priority></url>` +
+        `<url><loc>${PAGES}/demos/game-stats.html</loc><lastmod>${lastmod}</lastmod><priority>0.6</priority></url>` +
+        `<url><loc>${PAGES}/privacy.html</loc><lastmod>${lastmod}</lastmod><priority>0.2</priority></url>` +
+        `<url><loc>${PAGES}/terms.html</loc><lastmod>${lastmod}</lastmod><priority>0.2</priority></url>` +
         "</urlset>";
       return harden(
         new Response(body, {

@@ -1,6 +1,9 @@
+# Sugat Bhattarai: crawlers and search engines
+# https://parrot-tries.github.io/
 User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /moderate.html
+Disallow: /moderate
 
 Sitemap: https://parrot-tries.github.io/sitemap.xml

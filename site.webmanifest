@@ -1,7 +1,9 @@
 {
-  "name": "Sugat Bhattarai | Portfolio",
+  "name": "Sugat Bhattarai | Web Developer Portfolio",
   "short_name": "Sugat Bhattarai",
-  "description": "Sugat Bhattarai, web developer in Kathmandu, Nepal. Eight projects built by hand with HTML, CSS and JavaScript.",
+  "description": "Official portfolio of Sugat Bhattarai, a web developer in Kathmandu, Nepal, building fast, accessible websites by hand.",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -1,17 +1,18 @@
 ﻿# Sugat Bhattarai | Portfolio
 
-One page, dark and editorial. No framework, no build step. Plain HTML, CSS and
-JavaScript, plus a Worker for the guestbook and a small Worker for the map data.
+One static page, dark and editorial, plus a printable résumé page. No framework,
+no build step. Plain HTML, CSS and JavaScript, with a Worker for the guestbook
+and a small Worker for the map data.
 
 Live: https://parrot-tries.github.io/ (GitHub Pages)
 Free domains in review: `sugat.is-a.dev` (is-a-dev/register PR #66077) and `sugat.is-a.bot` (free-domains/is-a.bot PR #1076)
 Short links: https://is.gd/sugat and https://is.gd/sugatbhattarai, both land on the portfolio.
 
 GitHub Pages serves the files at `https://parrot-tries.github.io/`; canonical,
-Open Graph, JSON-LD, `sitemap.xml` and `config.js` `meta.url` all point there
-until one of the free domains resolves. The guestbook API runs on the Freebuff
-Worker, and the Pages client calls it cross-origin (`guestbook.js`), so
-`worker.js` allows `https://sugat.is-a.dev`, `https://sugat.is-a.bot`,
+Open Graph, JSON-LD and `sitemap.xml` all point there until one of the free
+domains resolves. The guestbook API runs on the Freebuff Worker, and the Pages
+client calls it cross-origin (`guestbook.js`), so `worker.js` allows
+`https://sugat.is-a.dev`, `https://sugat.is-a.bot`,
 `https://parrot-tries.github.io` and its own host, and answers `OPTIONS`.
 
 ## Design rules
@@ -26,28 +27,33 @@ Worker, and the Pages client calls it cross-origin (`guestbook.js`), so
 - Body text and labels use system sans and system mono. Only Instrument Serif
   is self-hosted (`fonts/`), so the page makes no third-party font requests.
 - No analytics, no cookies, no localStorage on the public pages.
+- No em dashes in copy.
 
 ## Files
 
 ```
-index.html            the one page: hero, 01 Work, 02 About, 03 Now, hire band,
-                      04 Stack, 05 Map, 06 Guestbook, 07 Contact, footer
-config.js             single source of copy: meta, person, about, now, work,
-                      hiring, stack, guestbook, contact
+index.html            the page: hero, 01 Work (8 projects with case studies),
+                      02 Services, 03 About, 04 Now, hire band, 05 Stack,
+                      06 Map, 07 Guestbook, 08 Contact, footer
+resume.html           printable résumé built on page.css, with print styles
 styles.css            the design system
-app.js                renders sections from config.js, runs the NPT clocks,
-                      copy buttons and the mobile menu
+page.css              shared shell for the résumé, legal and utility pages
+config.js             runtime values for the scripts: person (name, email,
+                      time zone, pitch, places, provinces) and guestbook limits
+app.js                NPT clocks, copy buttons, mobile menu, province-to-globe
+                      hover sync, footer year
 globe.js              hand-drawn canvas globe, drag to turn, zoom to Nepal,
                       province pins, loads data only near the viewport
 globe-worker.js       builds the globe typed arrays off the main thread
 guestbook.js          guestbook form and wall
 worker.js             serves files, runs /api/guestbook, adds headers
 moderate.html         private page to hide, restore or delete notes
-page.css              shared shell for the legal and utility pages
 privacy.html          privacy policy
 terms.html            terms of use
 thank-you.html        post-message page (?from=guestbook|email|hire)
 404.html              not-found page with old-link redirects
+scripts/ping-indexnow.mjs  submits every sitemap URL to IndexNow after deploy
+8527bf7b0f33c38e67b03a29bf13d091.txt  IndexNow key file (served from site root)
 favicon.svg           SB serif mark, vector
 favicon-32.png        32px fallback
 favicon.ico           16px + 32px icon
@@ -72,18 +78,19 @@ folder.
 
 ## Change the content
 
-Open `config.js`. Everything the page renders lives there:
+All readable page copy lives directly in `index.html` (and `resume.html`) so
+search engines can index it without running JavaScript. Edit the markup there.
 
-- `meta` and `person`: title, description, address, coordinates, places,
-  provinces, availability, pitch and socials.
-- `about`, `now`, `hiring`, `stack`, `contact`: section copy and lists.
-- `work.items`: eight projects, each with index, title, kind, year, image, lede,
-  outcome, tags, links and a `case` object (problem, hard part, what I built,
-  stats, next).
+`config.js` only holds the values the scripts need:
+
+- `person`: name, email, time zone, pitch, places and provinces.
 - `guestbook`: heading, hint and length limits.
 
-Section headings and static structure live in `index.html`. Styling tokens live
-at the top of `styles.css`.
+When you change `styles.css`, `page.css` or a script, bump the `?v=YYYY-MM-DDx`
+query on its `<link>` / `<script>` tags so browsers fetch the new file.
+`index.html` also carries JSON-LD (`WebSite`, `ProfilePage`, `Person`,
+`OfferCatalog`, `ItemList`) and Open Graph / Twitter tags in the head. Keep the
+`dateModified` values current when you publish changes.
 
 ## Run it
 
@@ -95,9 +102,26 @@ python -m http.server 8000
 
 Open http://localhost:8000. The guestbook shows an offline message because
 there is no Worker on a plain static server; on the live site it talks to the
-Worker API. The demo pages open from `demos/`.
+Worker API. The demo pages open from `demos/`, and the résumé is at
+`/resume.html`.
 
 With Wrangler, `wrangler pages dev .` serves the Worker and assets together.
+
+## Search engines and IndexNow
+
+`robots.txt` allows crawling and blocks `/api/`, `/moderate.html` and
+`/moderate`. `sitemap.xml` lists the home page, the résumé, the five demos and
+the legal pages.
+
+After a deploy, tell Bing and the other IndexNow engines which URLs changed:
+
+```
+node scripts/ping-indexnow.mjs
+```
+
+Google does not take part in IndexNow; use Search Console for Google. The key
+file `8527bf7b0f33c38e67b03a29bf13d091.txt` sits in the site root and must stay
+deployed for the ping to be accepted.
 
 ## Guestbook and database
 
@@ -127,20 +151,24 @@ The page scrolls natively, with no snap points and no wheel interception. The
 header is sticky, solid and compact, with a brand mark, section links, a
 Contact button and a `<details>` menu below 820px.
 
-- Hero: name in Instrument Serif, one plain paragraph, two buttons, and an
-  "At a glance" panel with the live Nepal time (Asia/Kathmandu).
+- Hero: name in Instrument Serif, one plain paragraph, three buttons (See the
+  work, Get in touch, Résumé), and an "At a glance" panel with the live Nepal
+  time (Asia/Kathmandu).
 - 01 Work: eight project cards with a cover image, meta row, lede, outcome,
-  tags, Open and Source buttons, and a native `<details>` case note (problem,
-  hard part, what I built, stats, next).
-- 02 About: short bio, working method and quick facts.
-- 03 Now: what is being built this month, with a live local clock.
+  tags, Open and Source buttons, and a native `<details>` case study (problem,
+  the challenge, what I built, stats, what's next).
+- 02 Services: three cards (Websites, Web applications, Performance &
+  accessibility), each with a summary and four bullets, plus a short footer row
+  and a "Start a project" button.
+- 03 About: short bio, working method, a "View résumé" button and quick facts.
+- 04 Now: what is being built this month, with a live local clock.
 - Hire band: availability, role list and a "Copy my pitch" button.
-- 04 Stack: two-column list of languages, tools and platforms.
-- 05 Map: canvas globe, facts, and the seven provinces of Nepal. Dragging turns
+- 05 Stack: two-column list of languages, tools and platforms.
+- 06 Map: canvas globe, facts, and the seven provinces of Nepal. Dragging turns
   the globe; the zoom button flies to Nepal; hovering or focusing a province
   row lights its pin. Data loads only when the section approaches the viewport.
-- 06 Guestbook: form and wall backed by the Worker API.
-- 07 Contact: email row with a copy button, plus social links.
+- 07 Guestbook: form and wall backed by the Worker API.
+- 08 Contact: email row with a copy button, studio facts and social links.
 
 The globe loads `data/countries.json` through `globe-worker.js` so parsing
 never blocks the main thread. If the data cannot load, the plain sphere stays
