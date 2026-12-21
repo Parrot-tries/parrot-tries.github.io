@@ -465,9 +465,9 @@ main:focus {
   margin: clamp(26px, 3.4vw, 42px) 0 0;
   font-family: var(--serif);
   font-weight: 800;
-  font-size: clamp(1.4rem, 5vw, 4.05rem);
-  line-height: 1.02;
-  letter-spacing: -0.022em;
+  font-size: clamp(1.4rem, 4vw, 3.65rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 
@@ -477,11 +477,11 @@ main:focus {
 }
 
 .h1-name {
-  margin-bottom: 0.14em;
-  font-size: clamp(2.3rem, 9.6vw, 8.4rem);
-  line-height: 0.9;
-  letter-spacing: -0.042em;
-  color: #ffffff;
+  margin-bottom: 0.17em;
+  font-size: clamp(2.3rem, 8vw, 7.4rem);
+  line-height: 0.92;
+  letter-spacing: -0.036em;
+  color: var(--ink);
 }
 
 .h1-em em {
