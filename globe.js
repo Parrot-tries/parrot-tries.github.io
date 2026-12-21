@@ -298,7 +298,7 @@
     ctx.clearRect(0, 0, w, h);
 
     /* ocean: one solid paper tone, no glow, no sheen. */
-    ctx.fillStyle = "#e6e2d6";
+    ctx.fillStyle = "#e7e2d5";
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
@@ -310,7 +310,7 @@
 
     /* graticule */
     if (shapes.length) {
-      ctx.strokeStyle = "rgba(23,22,15,0.075)";
+      ctx.strokeStyle = "rgba(20,20,15,0.075)";
       ctx.lineWidth = Math.max(1, w / 1400);
       var g;
       var gstep = 4;
@@ -353,7 +353,7 @@
 
       /* far side of the glass: same grid, fainter, under the land */
       if (zoom < 2.4) {
-        ctx.strokeStyle = "rgba(23,22,15,0.035)";
+        ctx.strokeStyle = "rgba(20,20,15,0.035)";
         for (g = -60; g <= 60; g += 30) {
           ctx.beginPath();
           var backFirst = true;
@@ -407,12 +407,12 @@
         if (box.maxX < -8 || box.minX > w + 8 || box.maxY < -8 || box.minY > h + 8) continue;
         any = true;
         ctx.fillStyle = nepal
-          ? "#66754b"
-          : "#c9c3b3";
+          ? "#55643b"
+          : "#c9c1ae";
         ctx.fill();
         ctx.strokeStyle = nepal
-          ? "#66754b"
-          : "rgba(23, 22, 15, 0.2)";
+          ? "#55643b"
+          : "rgba(20, 20, 15, 0.22)";
         ctx.lineWidth = nepal ? edge * 1.6 : edge;
         ctx.stroke();
       }
@@ -420,7 +420,7 @@
         /* a soft ring so the country is easy to find */
         var c = pinPoint(NE, m, cx, cy, r);
         if (c.z > 0) {
-          ctx.strokeStyle = "rgba(102,117,75,0.55)";
+          ctx.strokeStyle = "rgba(85,100,59,0.55)";
           ctx.lineWidth = Math.max(1, w / 700);
           ctx.beginPath();
           ctx.arc(c.x, c.y, Math.max(10, baseR * DPR * 0.16), 0, Math.PI * 2);
@@ -441,8 +441,8 @@
         ctx.beginPath();
         ctx.arc(pp.x, pp.y, rad, 0, Math.PI * 2);
         ctx.fillStyle = hot
-          ? "rgba(244, 241, 234, 0.98)"
-          : "rgba(244, 241, 234, " + (0.62 * fade).toFixed(3) + ")";
+          ? "rgba(243, 239, 230, 0.98)"
+          : "rgba(243, 239, 230, " + (0.62 * fade).toFixed(3) + ")";
         ctx.fill();
         ctx.beginPath();
         ctx.arc(
@@ -453,8 +453,8 @@
           Math.PI * 2
         );
         ctx.strokeStyle = hot
-          ? "rgba(244, 241, 234, 0.9)"
-          : "rgba(244, 241, 234, " + (0.3 * fade).toFixed(3) + ")";
+          ? "rgba(243, 239, 230, 0.9)"
+          : "rgba(243, 239, 230, " + (0.3 * fade).toFixed(3) + ")";
         ctx.lineWidth = Math.max(1, w / 900);
         ctx.stroke();
       }
@@ -463,7 +463,7 @@
     ctx.restore();
 
     /* the rim itself, one solid hairline */
-    ctx.strokeStyle = "rgba(23,22,15,0.3)";
+    ctx.strokeStyle = "rgba(20,20,15,0.3)";
     ctx.lineWidth = Math.max(1, w / 800);
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);

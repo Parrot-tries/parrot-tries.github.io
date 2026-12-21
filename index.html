@@ -10,7 +10,7 @@
     />
     <meta name="author" content="Sugat Bhattarai" />
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
-    <meta name="theme-color" content="#f4f1ea" />
+    <meta name="theme-color" content="#f3efe6" />
     <meta name="color-scheme" content="light" />
     <meta name="geo.region" content="NP-BA" />
     <meta name="geo.placename" content="Kathmandu, Nepal" />
@@ -89,7 +89,7 @@
               "@id": "https://parrot-tries.github.io/#person"
             },
             "inLanguage": "en",
-            "dateModified": "2026-12-20",
+            "dateModified": "2026-12-21",
             "primaryImageOfPage": {
               "@type": "ImageObject",
               "url": "https://parrot-tries.github.io/og.png",
@@ -372,7 +372,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=2026-12-20f" />
+    <link rel="stylesheet" href="styles.css?v=2026-12-21a" />
   </head>
 
   <body>
@@ -412,18 +412,30 @@
       </div>
     </header>
 
+    <nav class="section-rail" aria-label="Page progress">
+      <p class="rail-title" aria-hidden="true">Index</p>
+      <a href="#work"><span>01</span>Work</a>
+      <a href="#services"><span>02</span>Services</a>
+      <a href="#about"><span>03</span>About</a>
+      <a href="#now"><span>04</span>Now</a>
+      <a href="#stack"><span>05</span>Stack</a>
+      <a href="#map"><span>06</span>Map</a>
+      <a href="#guestbook"><span>07</span>Guestbook</a>
+      <a href="#contact"><span>08</span>Contact</a>
+    </nav>
+
     <main id="main" tabindex="-1">
       <section class="hero" id="top" aria-labelledby="heroTitle">
         <div class="shell">
           <div class="hero-strip">
-            <span>Web developer / Kathmandu, Nepal</span>
-            <span class="hero-strip-mid">Available for freelance and remote roles</span>
+            <span>Independent web developer</span>
+            <span class="hero-strip-mid">Kathmandu, Nepal · 27.7172° N, 85.3240° E</span>
             <a href="#work">08 projects · index <span aria-hidden="true">↓</span></a>
           </div>
 
           <div class="hero-grid">
             <div class="hero-copy">
-              <h1 id="heroTitle">Sugat Bhattarai builds fast, accessible websites <em>by hand.</em></h1>
+              <h1 id="heroTitle">Sugat Bhattarai builds fast, accessible websites <em>by hand, then measures them.</em></h1>
               <p class="hero-lede" id="heroLede">I design and build fast, accessible websites by hand with HTML, CSS and JavaScript. No frameworks, no build step, no unnecessary dependencies.</p>
               <div class="hero-actions">
                 <a class="btn btn-solid" href="#work">See the work</a>
@@ -433,37 +445,33 @@
             </div>
 
             <div class="hero-side">
-              <div class="hero-stamp" aria-hidden="true">
-                <svg class="stamp-ring" viewBox="0 0 100 100">
-                  <defs>
-                    <path id="stampCircle" d="M50,50 m-35,0 a35,35 0 1,1 70,0 a35,35 0 1,1 -70,0" />
-                  </defs>
-                  <text>
-                    <textPath href="#stampCircle" textLength="216" lengthAdjust="spacing">FAST · ACCESSIBLE · HAND-BUILT · MEASURED · </textPath>
-                  </text>
-                </svg>
-                <span class="stamp-core">SB</span>
-              </div>
-
-              <aside class="hero-panel" aria-label="At a glance">
-                <dl class="hero-facts">
+              <aside class="hero-panel ledger" aria-label="This page, measured by the browser">
+                <div class="ledger-head">
+                  <p class="ledger-title">Page ledger</p>
+                  <p class="ledger-tag"><span class="status-dot" aria-hidden="true"></span>Live</p>
+                </div>
+                <dl class="ledger-grid">
                   <div>
-                    <dt>Based in</dt>
-                    <dd>Kathmandu, Nepal</dd>
+                    <dt>Transferred</dt>
+                    <dd><span id="pageWeight">--</span> <span class="ledger-unit">KB</span></dd>
                   </div>
                   <div>
-                    <dt>Focus</dt>
-                    <dd>Fast, accessible websites</dd>
+                    <dt>Requests</dt>
+                    <dd id="pageRequests">--</dd>
                   </div>
                   <div>
-                    <dt>Local time</dt>
-                    <dd><span id="heroClock">--:--</span> <span class="dim">NPT</span></dd>
+                    <dt>DOM nodes</dt>
+                    <dd id="pageNodes">--</dd>
                   </div>
                   <div>
-                    <dt>Shipped</dt>
-                    <dd>8 projects, listed below</dd>
+                    <dt>Third-party</dt>
+                    <dd id="pageThirdParty">--</dd>
                   </div>
                 </dl>
+                <p class="ledger-clock">
+                  Kathmandu <span id="heroClock">--:--</span> <span class="dim">NPT</span>
+                </p>
+                <p class="ledger-note" id="ledgerNote">Counted in this browser from its own Performance entries. Nothing is sent anywhere.</p>
                 <p class="hero-status" id="heroStatus">
                   <span class="status-dot" aria-hidden="true"></span
                   ><span>Available for freelance projects, remote internships and junior front-end roles.</span>
@@ -506,7 +514,7 @@
                 </p>
                 <h3>Echo Forge</h3>
                 <p class="project-lede">A local-first Rust application for workspace history. It records explicitly authorized workspace metadata and filesystem events in local SQLite, with no network code and no telemetry.</p>
-                <p class="project-outcome">91 tests · 5 crates · 2 migrations · 0 telemetry</p>
+                <p class="project-outcome"><span class="outcome-label">Measured</span>91 tests · 5 crates · 2 migrations · 0 telemetry</p>
                 <ul class="project-tags"><li>Rust</li><li>SQLite</li><li>SQLx</li><li>Clap</li><li>Notify</li></ul>
                 <div class="project-links"><a class="btn btn-solid" href="https://parrot-tries.github.io/echoforge/" target="_blank" rel="noopener">Open project</a><a class="btn btn-outline" href="https://github.com/Parrot-tries/echoforge" target="_blank" rel="noopener">Source</a></div>
                 <details class="case-notes">
@@ -559,7 +567,7 @@
                 </p>
                 <h3>Trace Zero</h3>
                 <p class="project-lede">An evidence-first browser verification platform. You describe a user journey as versioned JSON, a real Node.js worker drives Chromium through it, and Trace Zero keeps the proof: step results, expected vs actual values, screenshots, console events, failed requests, pixel diffs and a printable report.</p>
-                <p class="project-outcome">60 tests · 15 actions · 5 + 2 journeys · 2 / 2 workflows</p>
+                <p class="project-outcome"><span class="outcome-label">Measured</span>60 tests · 15 actions · 5 + 2 journeys · 2 / 2 workflows</p>
                 <ul class="project-tags"><li>TypeScript</li><li>Next.js</li><li>Playwright</li><li>Prisma</li><li>Zod</li></ul>
                 <div class="project-links"><a class="btn btn-solid" href="https://parrot-tries.github.io/tracezero/" target="_blank" rel="noopener">Open project</a><a class="btn btn-outline" href="https://github.com/Parrot-tries/tracezero" target="_blank" rel="noopener">Source</a></div>
                 <details class="case-notes">
@@ -612,7 +620,7 @@
                 </p>
                 <h3>Signal</h3>
                 <p class="project-lede">A curated archive for the corners of the internet that never make a feed. Twenty-four real sites, sorted by territory and by how lost they are.</p>
-                <p class="project-outcome">24 signals · 6 territories · 5 classes · 29 QA checks</p>
+                <p class="project-outcome"><span class="outcome-label">Measured</span>24 signals · 6 territories · 5 classes · 29 QA checks</p>
                 <ul class="project-tags"><li>React 19</li><li>TypeScript</li><li>Vite</li><li>Tailwind</li><li>Framer Motion</li></ul>
                 <div class="project-links"><a class="btn btn-solid" href="https://parrot-tries.github.io/signal-internet-discovery/" target="_blank" rel="noopener">Open project</a><a class="btn btn-outline" href="https://github.com/Parrot-tries/signal-internet-discovery" target="_blank" rel="noopener">Source</a></div>
                 <details class="case-notes">
@@ -665,7 +673,7 @@
                 </p>
                 <h3>Ghostcheck</h3>
                 <p class="project-lede">Repository intelligence for AI coding instructions. It compares AGENTS.md, CLAUDE.md and README files against what the repository actually contains: manifests, lockfiles, scripts, frameworks and Git history.</p>
-                <p class="project-outcome">10 rules · 4 severities · 45 tests · 0 model calls</p>
+                <p class="project-outcome"><span class="outcome-label">Measured</span>10 rules · 4 severities · 45 tests · 0 model calls</p>
                 <ul class="project-tags"><li>TypeScript</li><li>Next.js</li><li>SQLite</li><li>Node</li><li>Playwright</li></ul>
                 <div class="project-links"><a class="btn btn-outline" href="https://github.com/Parrot-tries/ghostcheck" target="_blank" rel="noopener">Source</a></div>
                 <details class="case-notes">
@@ -718,7 +726,7 @@
                 </p>
                 <h3>Scriptguard</h3>
                 <p class="project-lede">A local-first integrity check for multilingual documents. It compares the text you authored against the text an exported PDF actually carries, then inspects Unicode, Devanagari shaping, embedded fonts and the rendered page.</p>
-                <p class="project-outcome">9 checks · 270 tests · Devanagari shaping · 0 OCR</p>
+                <p class="project-outcome"><span class="outcome-label">Measured</span>9 checks · 270 tests · Devanagari shaping · 0 OCR</p>
                 <ul class="project-tags"><li>Python</li><li>FastAPI</li><li>Next.js</li><li>HarfBuzz</li><li>MuPDF</li></ul>
                 <div class="project-links"><a class="btn btn-outline" href="https://github.com/Parrot-tries/scriptguard" target="_blank" rel="noopener">Source</a></div>
                 <details class="case-notes">
@@ -771,7 +779,7 @@
                 </p>
                 <h3>Monsoon Ledger</h3>
                 <p class="project-lede">Thirty years of Kathmandu rain and heat in one month-by-month grid: 10,958 days pulled from the ERA5 archive and cut down to a 6 KB extract.</p>
-                <p class="project-outcome">10,958 days · 360 months · 6 KB extract · 0 libraries</p>
+                <p class="project-outcome"><span class="outcome-label">Measured</span>10,958 days · 360 months · 6 KB extract · 0 libraries</p>
                 <ul class="project-tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>ERA5</li><li>Open-Meteo</li></ul>
                 <div class="project-links"><a class="btn btn-solid" href="demos/monsoon.html">Open project</a></div>
                 <details class="case-notes">
@@ -824,7 +832,7 @@
                 </p>
                 <h3>Sunline</h3>
                 <p class="project-lede">A live clock for the exact daylight in Kathmandu: sunrise, sunset, the sun&#39;s place in today&#39;s arc and a seven-day light ledger.</p>
-                <p class="project-outcome">24 KB · 7 days of light · 0 libraries</p>
+                <p class="project-outcome"><span class="outcome-label">Measured</span>24 KB · 7 days of light · 0 libraries</p>
                 <ul class="project-tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>SVG</li><li>Open-Meteo</li></ul>
                 <div class="project-links"><a class="btn btn-solid" href="demos/sunline.html">Open project</a></div>
                 <details class="case-notes">
@@ -877,7 +885,7 @@
                 </p>
                 <h3>Round log</h3>
                 <p class="project-lede">A sample season of game rounds in one place. A CSS bar chart, switches for score, kills and deaths, and a table that reads the same list.</p>
-                <p class="project-outcome">28 KB · 20 rounds · 3 metrics · 0 chart libraries</p>
+                <p class="project-outcome"><span class="outcome-label">Measured</span>28 KB · 20 rounds · 3 metrics · 0 chart libraries</p>
                 <ul class="project-tags"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
                 <div class="project-links"><a class="btn btn-solid" href="demos/game-stats.html">Open project</a></div>
                 <details class="case-notes">
@@ -1359,45 +1367,50 @@
                 </button>
               </div>
               <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
-
-              <dl class="contact-facts">
-                <div>
-                  <dt>Studio</dt>
-                  <dd><address id="contactAddress">Dhumbarahi, Kathmandu 44600, Nepal</address></dd>
-                </div>
-                <div>
-                  <dt>Hours</dt>
-                  <dd id="contactHours">Sun to Fri, 10:00 to 18:00 NPT (UTC+5:45)</dd>
-                </div>
-                <div>
-                  <dt>Reply time</dt>
-                  <dd id="contactNote">I reply to every message. Usually within one working day.</dd>
-                </div>
-                <div>
-                  <dt>Résumé</dt>
-                  <dd><a class="inline-link" href="resume.html">View and print résumé</a></dd>
-                </div>
-              </dl>
+              <p class="contact-resume"><a class="inline-link" href="resume.html">View and print résumé</a></p>
             </div>
 
-            <ul class="social-list" id="socialList" aria-label="Profiles">
-              <li class="social-row">
-                <span class="social-label">GitHub</span>
-                <a href="https://github.com/parrot-tries" target="_blank" rel="me noopener">parrot-tries</a>
-              </li>
-              <li class="social-row">
-                <span class="social-label">Instagram</span>
-                <a href="https://instagram.com/sugatbhattar.ai" target="_blank" rel="me noopener">sugatbhattar.ai</a>
-              </li>
-              <li class="social-row">
-                <span class="social-label">Discord</span>
-                <button type="button" data-copy="itzhermit_">itzhermit_</button>
-              </li>
-              <li class="social-row">
-                <span class="social-label">Email</span>
-                <a href="mailto:sugatbhattarai15@gmail.com">sugatbhattarai15@gmail.com</a>
-              </li>
-            </ul>
+            <div class="contact-side">
+              <div class="contact-block">
+                <h3 class="aside-title">Studio &amp; hours</h3>
+                <dl class="contact-facts">
+                  <div>
+                    <dt>Studio</dt>
+                    <dd><address id="contactAddress">Dhumbarahi, Kathmandu 44600, Nepal</address></dd>
+                  </div>
+                  <div>
+                    <dt>Hours</dt>
+                    <dd id="contactHours">Sun to Fri, 10:00 to 18:00 NPT (UTC+5:45)</dd>
+                  </div>
+                  <div>
+                    <dt>Reply time</dt>
+                    <dd id="contactNote">I reply to every message. Usually within one working day.</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="contact-block">
+                <h3 class="aside-title">Elsewhere</h3>
+                <ul class="social-list" id="socialList" aria-label="Profiles">
+                  <li class="social-row">
+                    <span class="social-label">GitHub</span>
+                    <a href="https://github.com/parrot-tries" target="_blank" rel="me noopener">parrot-tries</a>
+                  </li>
+                  <li class="social-row">
+                    <span class="social-label">Instagram</span>
+                    <a href="https://instagram.com/sugatbhattar.ai" target="_blank" rel="me noopener">sugatbhattar.ai</a>
+                  </li>
+                  <li class="social-row">
+                    <span class="social-label">Discord</span>
+                    <button type="button" data-copy="itzhermit_">itzhermit_</button>
+                  </li>
+                  <li class="social-row">
+                    <span class="social-label">Email</span>
+                    <a href="mailto:sugatbhattarai15@gmail.com">sugatbhattarai15@gmail.com</a>
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1436,14 +1449,14 @@
       </div>
       <div class="shell footer-base">
         <p>© <span id="footerYear">2026</span> Sugat Bhattarai</p>
-        <p>Built in Kathmandu. No frameworks, no trackers.</p>
+        <p>Built in Kathmandu. No frameworks, no trackers, no cookies.</p>
         <p><a href="#top">Back to top <span aria-hidden="true">↑</span></a></p>
       </div>
     </footer>
 
     <script src="config.js?v=2026-12-20d" defer></script>
-    <script src="globe.js?v=2026-12-20e" defer></script>
+    <script src="globe.js?v=2026-12-21a" defer></script>
     <script src="guestbook.js?v=2026-12-20d" defer></script>
-    <script src="app.js?v=2026-12-20e" defer></script>
+    <script src="app.js?v=2026-12-21a" defer></script>
   </body>
 </html>

@@ -20,17 +20,17 @@
 }
 
 :root {
-  --ink: #f4f1ea;
-  --cream: #17160f;
-  --surface: #ece8df;
-  --body: #45433a;
-  --muted: #736f64;
-  --faint: #8a8578;
-  --accent: #66754b;
-  --accent-deep: #3f4b2f;
-  --line: rgba(23, 22, 15, 0.12);
-  --line-2: rgba(23, 22, 15, 0.22);
-  --line-strong: rgba(23, 22, 15, 0.42);
+  --ink: #f3efe6;
+  --cream: #14140f;
+  --surface: #eae4d8;
+  --body: #454339;
+  --muted: #625e53;
+  --faint: #837e6f;
+  --accent: #55643b;
+  --accent-deep: #334022;
+  --line: rgba(20, 20, 15, 0.12);
+  --line-2: rgba(20, 20, 15, 0.22);
+  --line-strong: rgba(20, 20, 15, 0.45);
   --err: #a8402e;
   --ok: #4f7a45;
   --radius: 2px;
@@ -206,7 +206,7 @@ nav.actions a.primary:focus-visible,
 .btn-solid:hover {
   background: var(--accent-deep);
   border-color: var(--accent-deep);
-  color: #f4f1ea;
+  color: #f3efe6;
 }
 
 hr {

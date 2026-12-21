@@ -18,16 +18,18 @@ client calls it cross-origin (`guestbook.js`), so `worker.js` allows
 ## Design rules
 
 - Flat colours only. No colour ramps.
-- Warm paper palette: paper `#f4f1ea`, ink `#17160f`, olive accent `#66754b`,
-  a dark band for availability, an olive band for contact and a dark footer.
-- Bold sans headings with italic Instrument Serif accent words.
-- No pill shapes. Buttons and chips use a 2px radius.
+- Field-notes palette: paper `#f3efe6`, surface `#eae4d8`, ink `#14140f`, body
+  ink `#454339`, forest `#1b2317` for the availability band and footer, moss
+  accent `#55643b`, and sage `#b6c491` on forest.
+- Bold sans headings with italic Instrument Serif accent words and serif leads.
+- No pill shapes. Buttons, chips and cards use a 2px radius.
 - No emoji icons. Weather and UI glyphs are inline SVG.
-- No fake reviews, fake metrics or customer counters.
+- No fake reviews, fake metrics or customer counters. The hero ledger is
+  measured in the visitor's own browser from the Performance API, and every
+  project outcome is a shipped count or size.
 - No scroll-jacking, parallax or cursor effects.
-- Motion is limited to short colour and border transitions on hover and focus,
-  plus the slow rotating hero stamp. All of it is switched off under
-  `prefers-reduced-motion`.
+- Motion is limited to short colour and border transitions on hover and focus.
+  All of it is switched off under `prefers-reduced-motion`.
 - Body text and labels use system sans and system mono. Only Instrument Serif
   is self-hosted (`fonts/`), so the page makes no third-party font requests.
 - No analytics, no cookies, no localStorage on the public pages.
@@ -44,8 +46,9 @@ styles.css            the design system
 page.css              shared shell for the résumé, legal and utility pages
 config.js             runtime values for the scripts: person (name, email,
                       time zone, pitch, places, provinces) and guestbook limits
-app.js                NPT clocks, copy buttons, stack tabs (keyboard + click),
-                      mobile menu, province-to-globe hover sync, footer year
+app.js                NPT clocks, page ledger, copy buttons, section rail
+                      scroll sync, stack tabs (keyboard + click), mobile menu,
+                      province-to-globe hover sync, footer year
 globe.js              hand-drawn canvas globe, drag to turn, zoom to Nepal,
                       province pins, loads data only near the viewport
 globe-worker.js       builds the globe typed arrays off the main thread
@@ -153,35 +156,45 @@ self-only: scripts, styles, images and connections all stay on the origin.
 
 The page scrolls natively, with no snap points and no wheel interception. The
 header is sticky, solid and compact, with a brand mark, section links, a
-Contact button and a `<details>` menu below 820px.
+Contact button and a `<details>` menu below 980px.
 
 - Header: numbered section links (01 Work to 07 Guestbook), a Contact button
-  and a `<details>` menu below 900px.
-- Hero: mono meta strip, bold headline with an italic olive accent, one plain
-  paragraph, three buttons (See the work, Get in touch, Résumé), a rotating
-  "FAST · ACCESSIBLE · HAND-BUILT · MEASURED" stamp, the "At a glance" panel
-  with the live Nepal time (Asia/Kathmandu) and a discipline strip.
-- 01 Work: eight editorial project rows that alternate cover and text. Each has
-  a cover image, meta row, title, lede, an olive-ruled "In numbers" outcome
-  callout, tags, Open and Source buttons, and a native `<details>` case study
-  (problem, the challenge, what I built, stats, what's next).
-- 02 Services: three numbered columns (Websites, Web applications, Performance &
-  accessibility), each with a summary and four bullets, plus a short footer row
-  and a "Start a project" button.
-- 03 About: short bio, working method, a "View résumé" button and quick facts.
-- 04 Now: what is being built this month, with a live local clock.
-- Hire band: dark band with availability, role list and a "Copy my pitch" button.
-- 05 Stack: accessible tabs (Front-end 5, Back-end & data 3, Languages &
-  systems 4) with arrow, Home and End key support. Without JavaScript the tab
-  bar stays hidden and all three groups show as plain lists.
+  and a `<details>` menu below 980px.
+- Section rail: fixed numbered index (01 Work to 08 Contact) on the left from
+  1400px up. Scroll sync marks the current section with `aria-current="location"`
+  and flips the rail to light ink over the forest band and footer.
+- Hero: mono strip (Independent web developer / Kathmandu, Nepal, 27.7172 N,
+  85.3240 E / 08 projects, index), bold headline with an italic accent ("by
+  hand, then measures them."), one plain paragraph, three buttons (See the
+  work, Get in touch, Résumé) and the live "Page ledger": transferred KB,
+  requests, DOM nodes and third-party origins read from the browser's own
+  Performance entries, plus Nepal time and availability. Nothing is sent
+  anywhere.
+- 01 Work: eight dossier sheets on surface paper, every cover on the left and
+  body on the right. Each has a cover, meta row, title, lede, a "Measured"
+  outcome strip, tags, Open and Source buttons, and a native `<details>` case
+  study (problem, the challenge, what I built, stats, what's next).
+- 02 Services: three full-width spec rows (01 Websites, 02 Web applications,
+  03 Performance & accessibility): number, title and summary, and a bordered
+  deliverables list, plus a footer note and a "Start a project" button.
+- 03 About: large Instrument Serif lead, short bio, working method, a "View
+  résumé" button and a quick-facts sheet.
+- 04 Now: what is being built this month, with a live local clock card.
+- Hire band: forest band with availability, a 2x2 role grid and a "Copy my
+  pitch" button.
+- 05 Stack: folder-style tabs attached to a bordered panel (Front-end 5,
+  Back-end & data 3, Languages & systems 4) with arrow, Home and End key
+  support. Without JavaScript the tab bar stays hidden and all three groups
+  show as plain lists.
 - 06 Map: canvas globe, facts, and the seven provinces of Nepal. Dragging turns
   the globe; the zoom button flies to Nepal; hovering or focusing a province
   row lights its pin. Data loads only when the section approaches the viewport.
 - 07 Guestbook: form and wall backed by the Worker API.
-- 08 Contact: olive band with a large email link and copy button, studio facts
-  and social links.
-- Footer: dark footer with a large wordmark, email link, section columns,
-  "Back to top" and a three-part base line.
+- 08 Contact: paper letter card with a serif pitch, deliverables grid, large
+  email link, copy button and résumé link, beside two blocks: "Studio & hours"
+  facts and "Elsewhere" profiles.
+- Footer: forest footer with a large serif wordmark, email link, section and
+  more columns, and a three-part base line.
 
 The globe loads `data/countries.json` through `globe-worker.js` so parsing
 never blocks the main thread. If the data cannot load, the plain sphere stays

@@ -2,10 +2,11 @@
    Page behavior for the static portfolio.
 
    Everything readable on the page is already in index.html, so this
-   file only adds the live pieces: Kathmandu clocks, copy buttons,
-   the mobile menu, and the province-to-globe hover sync.
+   file only adds the live pieces: Kathmandu clocks, the page ledger,
+   copy buttons, the section rail, the mobile menu, the stack tabs
+   and the province-to-globe hover sync.
    No rendering, no trackers, no third-party requests.
------------------------------------------------------------------- */
+   ------------------------------------------------------------------ */
 (function () {
   "use strict";
 
@@ -61,6 +62,117 @@
   if (clockEls.hero || clockEls.big || clockEls.map) {
     tickClocks();
     window.setInterval(tickClocks, 1000);
+  }
+
+  /* ---------- page ledger: read this load's own browser timings ---------- */
+
+  function formatCount(value) {
+    return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  function entryBytes(entry) {
+    return entry.transferSize || entry.encodedBodySize || entry.decodedBodySize || 0;
+  }
+
+  function writeLedger() {
+    var weightEl = $("pageWeight");
+    var reqEl = $("pageRequests");
+    var nodesEl = $("pageNodes");
+    var thirdEl = $("pageThirdParty");
+    if (!weightEl && !reqEl && !nodesEl && !thirdEl) return;
+
+    var perf = window.performance;
+    var nav = null;
+    var resources = [];
+    if (perf && typeof perf.getEntriesByType === "function") {
+      var navs = perf.getEntriesByType("navigation");
+      nav = navs && navs.length ? navs[0] : null;
+      resources = perf.getEntriesByType("resource") || [];
+    }
+
+    var bytes = nav ? entryBytes(nav) : 0;
+    var requests = 1;
+    var thirdParty = 0;
+    var origin = location.origin + "/";
+    resources.forEach(function (entry) {
+      bytes += entryBytes(entry);
+      requests += 1;
+      if (entry.name && entry.name.indexOf(origin) !== 0 && entry.name.indexOf("data:") !== 0) {
+        thirdParty += 1;
+      }
+    });
+
+    setText(weightEl, bytes > 0 ? (bytes / 1024).toFixed(1) : "n/a");
+    setText(reqEl, formatCount(requests));
+    setText(nodesEl, formatCount(document.getElementsByTagName("*").length));
+    setText(thirdEl, formatCount(thirdParty));
+  }
+
+  function scheduleLedger() {
+    window.setTimeout(writeLedger, 250);
+  }
+
+  if ($("pageWeight")) {
+    if (document.readyState === "complete") {
+      scheduleLedger();
+    } else {
+      window.addEventListener("load", scheduleLedger);
+    }
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted) scheduleLedger();
+    });
+  }
+
+  /* ---------- section rail: mark the chapter in view ---------- */
+
+  var rail = document.querySelector(".section-rail");
+  if (rail) {
+    var railLinks = Array.prototype.slice.call(rail.querySelectorAll('a[href^="#"]'));
+    var railSections = railLinks.map(function (link) {
+      return document.getElementById(link.getAttribute("href").slice(1));
+    });
+    var railQueued = false;
+
+    var syncRail = function () {
+      railQueued = false;
+      var doc = document.documentElement;
+      var probe = window.pageYOffset + window.innerHeight * 0.42;
+      var active = 0;
+      railSections.forEach(function (section, i) {
+        if (!section) return;
+        var top = section.getBoundingClientRect().top + window.pageYOffset;
+        if (top <= probe) active = i;
+      });
+      if (window.innerHeight + window.pageYOffset >= doc.scrollHeight - 4) {
+        active = railLinks.length - 1;
+      }
+      /* over the forest band and footer the rail flips to light ink */
+      var midY = window.pageYOffset + window.innerHeight * 0.5;
+      var overDark = ["#hire", ".site-footer"].some(function (sel) {
+        var el = document.querySelector(sel);
+        if (!el) return false;
+        var rect = el.getBoundingClientRect();
+        var top = rect.top + window.pageYOffset;
+        return midY >= top && midY <= top + rect.height;
+      });
+      rail.classList.toggle("is-dark", overDark);
+      railLinks.forEach(function (link, i) {
+        var on = i === active;
+        link.classList.toggle("is-active", on);
+        if (on) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    };
+
+    var queueRail = function () {
+      if (railQueued) return;
+      railQueued = true;
+      window.requestAnimationFrame(syncRail);
+    };
+
+    window.addEventListener("scroll", queueRail, { passive: true });
+    window.addEventListener("resize", queueRail);
+    syncRail();
   }
 
   /* ---------- copy buttons ---------- */
