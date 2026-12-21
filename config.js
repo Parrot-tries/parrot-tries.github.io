@@ -14,7 +14,7 @@ const SITE_CONFIG = {
     email: "sugatbhattarai15@gmail.com",
     timeZone: "Asia/Kathmandu",
     pitch:
-      "Sugat Bhattarai is a web developer in Kathmandu, Nepal, hand-building fast, accessible websites and web applications. Recent work includes Echo Forge, a local-first workspace history tool in Rust; Trace Zero, a browser verification platform in TypeScript; Signal, a curated web archive; Ghostcheck and Scriptguard, two developer and document QA tools; Monsoon Ledger, a 30-year Kathmandu climate archive; and Sunline, a live solar clock. Available for freelance projects, remote internships and junior front-end roles.",
+      "Sugat Bhattarai is a web developer in Kathmandu, Nepal, hand-building fast, accessible websites and web applications. Recent work includes Echo Forge, a local-first workspace history tool in Rust; Trace Zero, a browser verification platform in TypeScript; Signal, a curated web archive; Ghostcheck and Scriptguard, two developer and document QA tools; and Lore, a local-first Python wallpaper engine. Available for freelance projects, remote internships and junior front-end roles.",
     places: [
       { label: "Nepal", lat: 27.9, lon: 84.1 },
       { label: "Kathmandu", lat: 27.7172, lon: 85.324 },

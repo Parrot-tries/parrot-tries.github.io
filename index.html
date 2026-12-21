@@ -204,8 +204,8 @@
             "@type": "ItemList",
             "@id": "https://parrot-tries.github.io/#work",
             "name": "Selected work by Sugat Bhattarai",
-            "description": "Eight projects I have designed, built and shipped, from local-first developer tools to live data pages. Each one covers the problem, the hard part and what comes next.",
-            "numberOfItems": 8,
+            "description": "Seven projects I have designed, built and shipped, from local-first developer tools to live data pages. Each one covers the problem, the hard part and what comes next.",
+            "numberOfItems": 7,
             "itemListElement": [
               {
                 "@type": "ListItem",
@@ -306,38 +306,24 @@
                 "position": 6,
                 "item": {
                   "@type": "CreativeWork",
-                  "@id": "https://parrot-tries.github.io/#project-monsoon-ledger",
-                  "name": "Monsoon Ledger",
-                  "url": "https://parrot-tries.github.io/demos/monsoon.html",
-                  "description": "Thirty years of Kathmandu rain and heat in one month-by-month grid: 10,958 days pulled from the ERA5 archive and cut down to a 6 KB extract.",
-                  "genre": "Climate archive",
+                  "@id": "https://parrot-tries.github.io/#project-lore",
+                  "name": "Lore",
+                  "url": "https://github.com/Parrot-tries/lore",
+                  "description": "A local-first Python wallpaper engine that ages with desktop use: pointer desire paths, coffee rings, dust and moss, kintsugi cracks that heal into gold, and an OKLCH signature palette. No network code, no key hooks, no telemetry.",
+                  "genre": "Desktop wallpaper engine",
                   "dateCreated": "2026",
-                  "keywords": "HTML, CSS, JavaScript, ERA5, Open-Meteo",
+                  "keywords": "Python, SQLite, NumPy, Pillow, OKLCH, CLI",
                   "creator": {
                     "@id": "https://parrot-tries.github.io/#person"
-                  }
+                  },
+                  "sameAs": [
+                    "https://github.com/Parrot-tries/lore"
+                  ]
                 }
               },
               {
                 "@type": "ListItem",
                 "position": 7,
-                "item": {
-                  "@type": "CreativeWork",
-                  "@id": "https://parrot-tries.github.io/#project-sunline",
-                  "name": "Sunline",
-                  "url": "https://parrot-tries.github.io/demos/sunline.html",
-                  "description": "A live clock for the exact daylight in Kathmandu: sunrise, sunset, the sun's place in today's arc and a seven-day light ledger.",
-                  "genre": "Solar clock",
-                  "dateCreated": "2026",
-                  "keywords": "HTML, CSS, JavaScript, SVG, Open-Meteo",
-                  "creator": {
-                    "@id": "https://parrot-tries.github.io/#person"
-                  }
-                }
-              },
-              {
-                "@type": "ListItem",
-                "position": 8,
                 "item": {
                   "@type": "CreativeWork",
                   "@id": "https://parrot-tries.github.io/#project-game-stats",
@@ -499,7 +485,7 @@
           <header class="section-head">
             <p class="section-label">Work</p>
             <h2 id="workTitle">Selected <em>work</em></h2>
-            <p class="section-lede" id="workIntro">Eight projects I have designed, built and shipped, from local-first developer tools to live data pages. Each one covers the problem, the hard part and what comes next.</p>
+            <p class="section-lede" id="workIntro">Seven projects I have designed, built and shipped, from local-first developer tools to live data pages. Each one covers the problem, the hard part and what comes next.</p>
           </header>
           <div class="ruler" aria-hidden="true"></div>
 
@@ -769,11 +755,11 @@
               </div>
             </article>
 
-            <article class="project" id="project-monsoon-ledger">
+            <article class="project" id="project-lore">
               <figure class="project-media">
                 <img
-                  src="images/monsoon.jpg"
-                  alt="Monsoon Ledger interactive grid of 30 years of Kathmandu rainfall and temperature"
+                  src="images/lore.jpg"
+                  alt="Lore landing page showing a local wallpaper engine that ages with desktop use"
                   width="1280"
                   height="800"
                   loading="lazy"
@@ -782,93 +768,40 @@
               </figure>
               <div class="project-body">
                 <p class="project-meta">
-                  <span>06</span><span class="sep">·</span><span>Climate archive</span>
+                  <span>06</span><span class="sep">·</span><span>Desktop wallpaper engine</span>
                   <span class="sep">·</span><span>2026</span>
                 </p>
-                <h3>Monsoon Ledger</h3>
-                <p class="project-lede">Thirty years of Kathmandu rain and heat in one month-by-month grid: 10,958 days pulled from the ERA5 archive and cut down to a 6 KB extract.</p>
-                <p class="project-outcome"><span class="outcome-label">Measured</span>10,958 days · 360 months · 6 KB extract · 0 libraries</p>
-                <ul class="project-tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>ERA5</li><li>Open-Meteo</li></ul>
-                <div class="project-links"><a class="btn btn-solid" href="demos/monsoon.html">Open project</a></div>
+                <h3>Lore</h3>
+                <p class="project-lede">A local-first Python wallpaper engine that treats your screen like a well-used object. Mouse routes polish into desire paths, untouched corners gather dust and moss, and stress cracks heal into kintsugi gold. No network code, no account, no telemetry.</p>
+                <p class="project-outcome"><span class="outcome-label">Measured</span>254 tests · 88% coverage · 5 mechanics · 0 network code</p>
+                <ul class="project-tags"><li>Python</li><li>SQLite</li><li>NumPy</li><li>Pillow</li><li>OKLCH</li></ul>
+                <div class="project-links"><a class="btn btn-outline" href="https://github.com/Parrot-tries/lore" target="_blank" rel="noopener">Source</a></div>
                 <details class="case-notes">
                   <summary>Case study</summary>
                   <div class="case-body">
                     <div class="case-block">
                       <h4>Problem</h4>
-                      <p>I wanted to see the monsoon as a shape, not a line in a forecast. One wet July can hide inside a yearly average; thirty Julys in a row make the pattern visible.</p>
+                      <p>A keyboard collects shine and a desk collects rings, while the wallpaper stays factory-new forever. I wanted a screen that shows how it has actually been used: where the pointer travels, which corners get ignored, and when a hard week leaves a mark.</p>
                     </div>
                     <div class="case-block">
                       <h4>The challenge</h4>
-                      <p>The data is a model grid, not a valley rain gauge, and the API returns days, not months. I had to turn 10,958 daily readings into 360 complete months, keep missing values missing, and make a 30 by 12 grid readable on a phone.</p>
+                      <p>The aging had to be deterministic and readable. The same data, seed and date must produce byte-identical PNGs; effects decay over days instead of resetting on restart; and a legibility guard plus safe zones keep every layer inside a contrast budget behind desktop icons. All of it runs with no network code and no key hooks, enforced by tests.</p>
                     </div>
                     <div class="case-block">
                       <h4>What I built</h4>
                       <ul>
-                <li>One archive pull: 10,958 daily readings from 1991 to 2020</li>
-                <li>Daily values summed into 360 monthly rain and heat cells</li>
-                <li>Rain and heat recolour the same grid; arrow keys walk every month</li>
-                <li>Monsoon share and records are calculated from that one file</li>
-                <li>The 6 KB monthly extract ships with the page; the source query is written into the JSON</li>
-                <li>The page says it is one model grid cell, not a rain gauge</li>
+                <li>Python 3.10+ package and CLI: demo, render, apply, status, export, timelapse, wipe, tidy and privacy</li>
+                <li>Five mechanics: pointer desire paths on a 256x144 grid, coffee rings, dust and moss, kintsugi cracks, and an OKLCH signature palette</li>
+                <li>Deterministic renderer with noise fields, fBm, exponential half-life decay and a hysteresis crack state machine</li>
+                <li>Coarse opt-in collection: pointer counts and seconds per app category in one local SQLite file</li>
+                <li>Two AST gates ban networking modules, URL literals and key hooks in src/, run as a separate CI job</li>
+                <li>Nine theme exports for JSON, CSS, VS Code, terminals, GTK and Xresources; 254 tests and 88% coverage on a 3-OS x 3-Python CI matrix</li>
                       </ul>
                     </div>
-                    <dl class="case-stats"><div><dt>Years</dt><dd>30</dd></div><div><dt>Days</dt><dd>10,958</dd></div><div><dt>Monthly cells</dt><dd>360</dd></div><div><dt>Libraries</dt><dd>0</dd></div></dl>
+                    <dl class="case-stats"><div><dt>Tests</dt><dd>254</dd></div><div><dt>Coverage</dt><dd>88%</dd></div><div><dt>Mechanics</dt><dd>5</dd></div><div><dt>Network code</dt><dd>0</dd></div></dl>
                     <div class="case-block">
                       <h4>What's next</h4>
-                      <p>Add a second grid cell from Pokhara and a switch between them, so the valley is compared with the hills instead of read alone.</p>
-                    </div>
-                  </div>
-                </details>
-              </div>
-            </article>
-
-            <article class="project" id="project-sunline">
-              <figure class="project-media">
-                <img
-                  src="images/sunline.jpg"
-                  alt="Sunline daylight clock for Kathmandu showing sunrise, sunset and the sun&#39;s arc"
-                  width="1280"
-                  height="800"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </figure>
-              <div class="project-body">
-                <p class="project-meta">
-                  <span>07</span><span class="sep">·</span><span>Solar clock</span>
-                  <span class="sep">·</span><span>2026</span>
-                </p>
-                <h3>Sunline</h3>
-                <p class="project-lede">A live clock for the exact daylight in Kathmandu: sunrise, sunset, the sun&#39;s place in today&#39;s arc and a seven-day light ledger.</p>
-                <p class="project-outcome"><span class="outcome-label">Measured</span>24 KB · 7 days of light · 0 libraries</p>
-                <ul class="project-tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>SVG</li><li>Open-Meteo</li></ul>
-                <div class="project-links"><a class="btn btn-solid" href="demos/sunline.html">Open project</a></div>
-                <details class="case-notes">
-                  <summary>Case study</summary>
-                  <div class="case-body">
-                    <div class="case-block">
-                      <h4>Problem</h4>
-                      <p>A phone says 17:10 and the sky says something else. I wanted one page that shows how much light is actually left, using the valley&#39;s coordinates instead of a generic sunset widget.</p>
-                    </div>
-                    <div class="case-block">
-                      <h4>The challenge</h4>
-                      <p>The API returns local wall-clock times without an offset. The clock has to read Kathmandu time in the browser, place the sun between sunrise and sunset, and still make sense after dark when the next light belongs to tomorrow.</p>
-                    </div>
-                    <div class="case-block">
-                      <h4>What I built</h4>
-                      <ul>
-                <li>One daily sun request for Kathmandu at 27.72°N, 85.32°E</li>
-                <li>The live clock asks the browser for Asia/Kathmandu time, not local time</li>
-                <li>The sun dot follows an elliptical arc between sunrise and sunset</li>
-                <li>After sunset the card counts down to the next sunrise</li>
-                <li>Seven days of daylight with the change against yesterday</li>
-                <li>All times and lengths come from the feed; no hand-written sunrise</li>
-                      </ul>
-                    </div>
-                    <dl class="case-stats"><div><dt>Days</dt><dd>7</dd></div><div><dt>Timezone</dt><dd>NPT</dd></div><div><dt>Page size</dt><dd>24 KB</dd></div><div><dt>Libraries</dt><dd>0</dd></div></dl>
-                    <div class="case-block">
-                      <h4>What's next</h4>
-                      <p>Add a year strip of daylight lengths for the same coordinates, so the shortest and longest days can be seen without leaving the page.</p>
+                      <p>Publish the lore-desktop wheel to PyPI and ship a signed release workflow, then add more export targets while keeping the no-network gates green.</p>
                     </div>
                   </div>
                 </details>
@@ -888,7 +821,7 @@
               </figure>
               <div class="project-body">
                 <p class="project-meta">
-                  <span>08</span><span class="sep">·</span><span>Data page</span>
+                  <span>07</span><span class="sep">·</span><span>Data page</span>
                   <span class="sep">·</span><span>2025</span>
                 </p>
                 <h3>Round log</h3>
@@ -1020,7 +953,7 @@
                 <div><dt>Role</dt><dd>Web developer</dd></div>
                 <div><dt>Focus</dt><dd>Fast, accessible websites</dd></div>
                 <div><dt>Stack</dt><dd>HTML, CSS, JavaScript, TypeScript</dd></div>
-                <div><dt>Experience</dt><dd>Self-taught, 8 shipped projects</dd></div>
+                <div><dt>Experience</dt><dd>Self-taught, 7 shipped projects</dd></div>
                 <div><dt>Availability</dt><dd>Open to work</dd></div>
               </dl>
             </aside>
@@ -1044,7 +977,7 @@
               <p class="clock-zone">Asia/Kathmandu, UTC+5:45</p>
             </div>
             <dl class="now-list" id="nowList">
-              <div><dt>Building</dt><dd>New case studies, refinements and fixes across the eight projects above.</dd></div>
+              <div><dt>Building</dt><dd>New case studies, refinements and fixes across the seven projects above.</dd></div>
               <div><dt>Learning</dt><dd>Advanced TypeScript patterns, canvas rendering and web performance.</dd></div>
               <div><dt>Improving</dt><dd>Accessibility, metadata and load times on my own projects.</dd></div>
               <div><dt>Reading</dt><dd>Open-source code and technical writing worth learning from.</dd></div>
@@ -1059,7 +992,7 @@
           <div class="band-copy">
             <p class="section-label" id="hireKicker">Availability</p>
             <h2 id="hireTitle">Have a project that needs <em>building?</em></h2>
-            <p class="band-text" id="hireText">I have shipped eight projects that run in production and I am ready for the next one. Tell me what you need, your deadline and any constraints. I will reply with a clear scope, what I can deliver and when.</p>
+            <p class="band-text" id="hireText">I have shipped seven projects that run in production and I am ready for the next one. Tell me what you need, your deadline and any constraints. I will reply with a clear scope, what I can deliver and when.</p>
             <div class="band-actions">
               <a class="btn btn-solid" id="hireMail" href="mailto:sugatbhattarai15@gmail.com">Email me</a>
               <button class="btn btn-outline" id="pitchCopy" type="button">Copy my pitch</button>

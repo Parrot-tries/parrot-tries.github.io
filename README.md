@@ -48,7 +48,7 @@ client calls it cross-origin (`guestbook.js`), so `worker.js` allows
 ## Files
 
 ```
-index.html            the page: black hero + readout band, Work (8 projects in
+index.html            the page: black hero + readout band, Work (7 projects in
                       a poster mosaic with case studies), Services, About,
                       Now, white hire band, Stack, black Map,
                       Guestbook, black Contact, footer
@@ -81,14 +81,11 @@ site.webmanifest      name, colours and icons
 robots.txt
 sitemap.xml
 data/countries.json   country borders, cut from Natural Earth (public domain)
-data/kathmandu-climate.json  30-year monthly rain and heat extract, 1991-2020
-images/               captures of the live demos, used as work covers (lazy loaded)
+images/               captures of the live project pages, used as work covers (lazy loaded)
 fonts/                Fraunces variable woff2 faces (normal and italic), plus
                       the older Instrument Serif faces used by demos/
 demos/weather.html    live weather demo (Open-Meteo)
-demos/monsoon.html    30-year Kathmandu climate ledger
 demos/air.html        live CAMS air-quality page
-demos/sunline.html    live Kathmandu solar clock
 demos/game-stats.html sample round log demo
 ```
 
@@ -129,7 +126,7 @@ With Wrangler, `wrangler pages dev .` serves the Worker and assets together.
 ## Search engines and IndexNow
 
 `robots.txt` allows crawling and blocks `/api/`, `/moderate.html` and
-`/moderate`. `sitemap.xml` lists the home page, the résumé, the five demos and
+`/moderate`. `sitemap.xml` lists the home page, the résumé, the three demos and
 the legal pages.
 
 After a deploy, tell Bing and the other IndexNow engines which URLs changed:
@@ -185,7 +182,7 @@ footer, white hire band, and warm cream sections between them.
   five-cell grid (Transferred KB, Requests, DOM nodes, Third-party, Kathmandu
   NPT clock) read from the browser's own Performance entries, plus availability
   and the note that nothing is sent anywhere.
-- Work: a 2-column mosaic of eight near-white card projects with 6px top bars
+- Work: a 2-column mosaic of seven near-white card projects with 6px top bars
   cycling black, light stone and warm stone. The first and last projects span
   the full width as horizontal features, the first with its cover on the left
   and the last with its cover on the right. Each card has a cover, a middle-dot
@@ -233,15 +230,8 @@ and a shared footer linking to Privacy, Terms and the portfolio.
 - `demos/weather.html` reads live Open-Meteo data for four places. When a place
   fails it is cleared and named; when every place fails the cards are emptied,
   not left stale. `today` is computed in `Asia/Kathmandu`.
-- `demos/monsoon.html` reads `data/kathmandu-climate.json`, a 6 KB monthly
-  extract generated from 10,958 daily ERA5 values for one model grid cell near
-  Kathmandu, 1991 to 2020. It is labelled as a reanalysis cell, not a rain gauge,
-  and the source query is stored inside the JSON.
 - `demos/air.html` reads CAMS PM2.5, PM10 and US AQI from Open-Meteo's
   air-quality host. Every value is left blank if the feed fails.
-- `demos/sunline.html` reads sunrise and sunset for Kathmandu, converts the
-  browser clock to `Asia/Kathmandu`, and counts down to the next sunrise after
-  dark.
 - `demos/game-stats.html` is a design demo with sample rounds and sample
   weapons. The chart, table, stat cards, insights and weapon split all read the
   same list, so the 5 / 10 / all filters change all of them together.

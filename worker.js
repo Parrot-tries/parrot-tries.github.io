@@ -344,10 +344,8 @@ export default {
         `<url><loc>${PAGES}/</loc><lastmod>${lastmod}</lastmod><priority>1.0</priority></url>` +
         `<url><loc>${PAGES}/resume.html</loc><lastmod>${lastmod}</lastmod><priority>0.8</priority></url>` +
         `<url><loc>${PAGES}/demos/weather.html</loc><lastmod>${lastmod}</lastmod><priority>0.6</priority></url>` +
-        `<url><loc>${PAGES}/demos/monsoon.html</loc><lastmod>${lastmod}</lastmod><priority>0.6</priority></url>` +
-        `<url><loc>${PAGES}/demos/air.html</loc><lastmod>${lastmod}</lastmod><priority>0.6</priority></url>` +
-        `<url><loc>${PAGES}/demos/sunline.html</loc><lastmod>${lastmod}</lastmod><priority>0.6</priority></url>` +
-        `<url><loc>${PAGES}/demos/game-stats.html</loc><lastmod>${lastmod}</lastmod><priority>0.6</priority></url>` +
+                `<url><loc>${PAGES}/demos/air.html</loc><lastmod>${lastmod}</lastmod><priority>0.6</priority></url>` +
+                `<url><loc>${PAGES}/demos/game-stats.html</loc><lastmod>${lastmod}</lastmod><priority>0.6</priority></url>` +
         `<url><loc>${PAGES}/privacy.html</loc><lastmod>${lastmod}</lastmod><priority>0.2</priority></url>` +
         `<url><loc>${PAGES}/terms.html</loc><lastmod>${lastmod}</lastmod><priority>0.2</priority></url>` +
         "</urlset>";
