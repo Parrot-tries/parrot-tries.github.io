@@ -465,14 +465,23 @@ main:focus {
   margin: clamp(26px, 3.4vw, 42px) 0 0;
   font-family: var(--serif);
   font-weight: 800;
-  font-size: clamp(2.3rem, 5.9vw, 5.05rem);
-  line-height: 0.97;
-  letter-spacing: -0.028em;
+  font-size: clamp(1.4rem, 5vw, 4.05rem);
+  line-height: 1.02;
+  letter-spacing: -0.022em;
   color: var(--ink);
 }
 
 .h1-line {
   display: block;
+  text-wrap: balance;
+}
+
+.h1-name {
+  margin-bottom: 0.14em;
+  font-size: clamp(2.3rem, 9.6vw, 8.4rem);
+  line-height: 0.9;
+  letter-spacing: -0.042em;
+  color: #ffffff;
 }
 
 .h1-em em {
@@ -2755,10 +2764,6 @@ textarea:focus-visible {
 
   .hero-emblem {
     width: 72px;
-  }
-
-  .hero h1 {
-    font-size: clamp(2.05rem, 9.8vw, 2.7rem);
   }
 
   .hero-lede {
