@@ -2,39 +2,39 @@
    Legacy names kept for the resume inline block: --ink is the page background, --cream is text. */
 
 @font-face {
-  font-family: "Instrument Serif";
-  font-style: italic;
-  font-weight: 400;
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 600 900;
   font-display: swap;
-  src: url("fonts/instrument-serif-italic-400.woff2") format("woff2");
+  src: url("fonts/fraunces-normal-var.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "Instrument Serif";
-  font-style: normal;
-  font-weight: 400;
+  font-family: "Fraunces";
+  font-style: italic;
+  font-weight: 600 900;
   font-display: swap;
-  src: url("fonts/instrument-serif-normal-400.woff2") format("woff2");
+  src: url("fonts/fraunces-italic-var.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 :root {
-  --ink: #f3efe6;
-  --cream: #14140f;
-  --surface: #eae4d8;
-  --body: #454339;
-  --muted: #625e53;
-  --faint: #837e6f;
-  --accent: #55643b;
-  --accent-deep: #334022;
-  --line: rgba(20, 20, 15, 0.12);
-  --line-2: rgba(20, 20, 15, 0.22);
-  --line-strong: rgba(20, 20, 15, 0.45);
-  --err: #a8402e;
-  --ok: #4f7a45;
+  --ink: #f6f2e9;
+  --cream: #101425;
+  --surface: #ece6d9;
+  --body: #44424c;
+  --muted: #66646f;
+  --faint: #8a8894;
+  --accent: #b8341a;
+  --accent-deep: #962a13;
+  --line: rgba(16, 20, 37, 0.12);
+  --line-2: rgba(16, 20, 37, 0.22);
+  --line-strong: rgba(16, 20, 37, 0.48);
+  --err: #b8341a;
+  --ok: #0a5f5a;
   --radius: 2px;
-  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
 }
@@ -58,12 +58,12 @@ body {
 }
 
 ::selection {
-  background: var(--cream);
-  color: var(--ink);
+  background: #f2b233;
+  color: #101425;
 }
 
 :focus-visible {
-  outline: 2px solid var(--cream);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -78,6 +78,7 @@ p.code,
   margin: 0 0 18px;
   font-family: var(--mono);
   font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent);
@@ -85,19 +86,20 @@ p.code,
 
 h1 {
   margin: 0 0 18px;
-  font-family: var(--sans);
-  font-weight: 700;
-  font-size: clamp(2.3rem, 7.4vw, 3.7rem);
+  font-family: var(--serif);
+  font-weight: 800;
+  font-size: clamp(2.2rem, 7vw, 3.5rem);
   line-height: 0.98;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.026em;
   text-wrap: balance;
 }
 
 h1 em {
   font-family: var(--serif);
   font-style: italic;
-  font-weight: 400;
-  font-size: 1.1em;
+  font-weight: 700;
+  font-size: 1em;
+  letter-spacing: -0.02em;
   color: var(--accent);
 }
 
@@ -111,11 +113,11 @@ p.lead {
 
 h2 {
   margin: 34px 0 10px;
-  font-family: var(--sans);
-  font-weight: 700;
+  font-family: var(--serif);
+  font-weight: 800;
   font-size: 1.45rem;
   line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.018em;
 }
 
 main p,
@@ -156,7 +158,7 @@ a {
 
 a:hover,
 a:focus-visible {
-  text-decoration-color: var(--cream);
+  text-decoration-color: var(--accent);
 }
 
 nav.actions {
@@ -173,15 +175,13 @@ nav.actions a,
   justify-content: center;
   min-height: 44px;
   padding: 0 18px;
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: transparent;
   color: var(--cream);
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
@@ -190,8 +190,9 @@ nav.actions a,
 nav.actions a:hover,
 nav.actions a:focus-visible,
 .btn:hover {
-  border-color: var(--line-strong);
-  background: rgba(23, 22, 15, 0.05);
+  background: var(--cream);
+  border-color: var(--cream);
+  color: var(--ink);
 }
 
 nav.actions a.primary,
@@ -204,9 +205,9 @@ nav.actions a.primary,
 nav.actions a.primary:hover,
 nav.actions a.primary:focus-visible,
 .btn-solid:hover {
-  background: var(--accent-deep);
-  border-color: var(--accent-deep);
-  color: #f3efe6;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #f6f2e9;
 }
 
 hr {
@@ -259,7 +260,7 @@ footer a:focus-visible {
   nav.actions a,
   .btn {
     padding: 0 14px;
-    font-size: 0.68rem;
+    font-size: 0.86rem;
   }
 
   footer {

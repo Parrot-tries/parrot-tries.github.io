@@ -10,7 +10,7 @@
     />
     <meta name="author" content="Sugat Bhattarai" />
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
-    <meta name="theme-color" content="#f3efe6" />
+    <meta name="theme-color" content="#1b2560" />
     <meta name="color-scheme" content="light" />
     <meta name="geo.region" content="NP-BA" />
     <meta name="geo.placename" content="Kathmandu, Nepal" />
@@ -360,19 +360,19 @@
 
     <link
       rel="preload"
-      href="fonts/instrument-serif-normal-400.woff2"
+      href="fonts/fraunces-normal-var.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href="fonts/instrument-serif-italic-400.woff2"
+      href="fonts/fraunces-italic-var.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=2026-12-21a" />
+    <link rel="stylesheet" href="styles.css?v=2026-12-21b" />
   </head>
 
   <body>
@@ -386,18 +386,18 @@
         </a>
 
         <nav class="site-nav" aria-label="Sections">
-          <a href="#work"><span>01</span>Work</a>
-          <a href="#services"><span>02</span>Services</a>
-          <a href="#about"><span>03</span>About</a>
-          <a href="#stack"><span>05</span>Stack</a>
-          <a href="#map"><span>06</span>Map</a>
-          <a href="#guestbook"><span>07</span>Guestbook</a>
+          <a href="#work">Work</a>
+          <a href="#services">Services</a>
+          <a href="#about">About</a>
+          <a href="#stack">Stack</a>
+          <a href="#map">Map</a>
+          <a href="#guestbook">Guestbook</a>
         </nav>
 
         <a class="btn btn-solid header-cta" href="#contact">Contact</a>
 
         <details class="nav-menu">
-          <summary>Menu</summary>
+          <summary><span class="menu-open">Menu</span><span class="menu-close">Close</span></summary>
           <nav aria-label="Sections">
             <a href="#work">Work</a>
             <a href="#services">Services</a>
@@ -412,77 +412,84 @@
       </div>
     </header>
 
-    <nav class="section-rail" aria-label="Page progress">
-      <p class="rail-title" aria-hidden="true">Index</p>
-      <a href="#work"><span>01</span>Work</a>
-      <a href="#services"><span>02</span>Services</a>
-      <a href="#about"><span>03</span>About</a>
-      <a href="#now"><span>04</span>Now</a>
-      <a href="#stack"><span>05</span>Stack</a>
-      <a href="#map"><span>06</span>Map</a>
-      <a href="#guestbook"><span>07</span>Guestbook</a>
-      <a href="#contact"><span>08</span>Contact</a>
-    </nav>
-
     <main id="main" tabindex="-1">
-      <section class="hero" id="top" aria-labelledby="heroTitle">
+      <section class="hero theme-night" id="top" aria-labelledby="heroTitle">
         <div class="shell">
-          <div class="hero-strip">
-            <span>Independent web developer</span>
-            <span class="hero-strip-mid">Kathmandu, Nepal · 27.7172° N, 85.3240° E</span>
-            <a href="#work">08 projects · index <span aria-hidden="true">↓</span></a>
+          <div class="hero-top">
+            <p class="hero-strip">
+              Independent web developer <span class="sep" aria-hidden="true">·</span> Kathmandu,
+              Nepal <span class="sep" aria-hidden="true">·</span> 27.7172° N, 85.3240° E
+            </p>
+            <div class="hero-emblem" aria-hidden="true">
+              <svg viewBox="0 0 160 160" focusable="false">
+                <defs>
+                  <clipPath id="emblemClip"><circle cx="80" cy="80" r="77" /></clipPath>
+                </defs>
+                <circle cx="80" cy="80" r="78" fill="#f2b233" />
+                <g clip-path="url(#emblemClip)">
+                  <path d="M-8 144 L44 72 L66 100 L94 50 L168 144 Z" fill="#1b2560" />
+                  <path d="M94 50 L107 69 L98 65 L91 73 L84 61 Z" fill="#f6f2e9" />
+                  <path d="M44 72 L55 88 L47 84 L41 92 L35 80 Z" fill="#f6f2e9" />
+                  <path d="M-8 144 H168 V170 H-8 Z" fill="#1b2560" />
+                </g>
+                <circle cx="80" cy="80" r="78" fill="none" stroke="#101425" stroke-width="2.5" />
+              </svg>
+            </div>
           </div>
 
-          <div class="hero-grid">
-            <div class="hero-copy">
-              <h1 id="heroTitle">Sugat Bhattarai builds fast, accessible websites <em>by hand, then measures them.</em></h1>
-              <p class="hero-lede" id="heroLede">I design and build fast, accessible websites by hand with HTML, CSS and JavaScript. No frameworks, no build step, no unnecessary dependencies.</p>
-              <div class="hero-actions">
-                <a class="btn btn-solid" href="#work">See the work</a>
-                <a class="btn btn-outline" href="#contact">Get in touch</a>
-                <a class="btn btn-outline" href="resume.html">Résumé</a>
+          <h1 id="heroTitle">
+            <span class="h1-line">Sugat Bhattarai builds</span>
+            <span class="h1-line">fast, accessible websites</span>
+            <span class="h1-line h1-em"><em>by hand, then measures them.</em></span>
+          </h1>
+
+          <div class="hero-row">
+            <p class="hero-lede" id="heroLede">I design and build fast, accessible websites by hand with HTML, CSS and JavaScript. No frameworks, no build step, no unnecessary dependencies.</p>
+            <div class="hero-actions">
+              <a class="btn btn-solid" href="#work">See the work</a>
+              <a class="btn btn-outline" href="#contact">Get in touch</a>
+              <a class="btn btn-outline" href="resume.html">Résumé</a>
+            </div>
+          </div>
+
+          <p class="hero-disc">Front-end · Back-end · Systems · Tooling · Performance · Accessibility</p>
+        </div>
+
+        <div class="readout theme-ink" aria-label="This page, measured by the browser">
+          <div class="shell">
+            <div class="readout-head">
+              <p class="ledger-title">Page ledger</p>
+              <p class="ledger-tag"><span class="status-dot" aria-hidden="true"></span>Live in this browser</p>
+            </div>
+            <dl class="readout-grid ledger-grid">
+              <div>
+                <dt>Transferred</dt>
+                <dd><span id="pageWeight">--</span> <span class="ledger-unit">KB</span></dd>
               </div>
+              <div>
+                <dt>Requests</dt>
+                <dd id="pageRequests">--</dd>
+              </div>
+              <div>
+                <dt>DOM nodes</dt>
+                <dd id="pageNodes">--</dd>
+              </div>
+              <div>
+                <dt>Third-party</dt>
+                <dd id="pageThirdParty">--</dd>
+              </div>
+              <div>
+                <dt>Kathmandu</dt>
+                <dd><span id="heroClock">--:--</span> <span class="ledger-unit">NPT</span></dd>
+              </div>
+            </dl>
+            <div class="hero-foot">
+              <p class="hero-status" id="heroStatus">
+                <span class="status-dot" aria-hidden="true"></span
+                ><span>Available for freelance projects, remote internships and junior front-end roles.</span>
+              </p>
+              <p class="ledger-note" id="ledgerNote">Counted in this browser from its own Performance entries. Nothing is sent anywhere.</p>
             </div>
-
-            <div class="hero-side">
-              <aside class="hero-panel ledger" aria-label="This page, measured by the browser">
-                <div class="ledger-head">
-                  <p class="ledger-title">Page ledger</p>
-                  <p class="ledger-tag"><span class="status-dot" aria-hidden="true"></span>Live</p>
-                </div>
-                <dl class="ledger-grid">
-                  <div>
-                    <dt>Transferred</dt>
-                    <dd><span id="pageWeight">--</span> <span class="ledger-unit">KB</span></dd>
-                  </div>
-                  <div>
-                    <dt>Requests</dt>
-                    <dd id="pageRequests">--</dd>
-                  </div>
-                  <div>
-                    <dt>DOM nodes</dt>
-                    <dd id="pageNodes">--</dd>
-                  </div>
-                  <div>
-                    <dt>Third-party</dt>
-                    <dd id="pageThirdParty">--</dd>
-                  </div>
-                </dl>
-                <p class="ledger-clock">
-                  Kathmandu <span id="heroClock">--:--</span> <span class="dim">NPT</span>
-                </p>
-                <p class="ledger-note" id="ledgerNote">Counted in this browser from its own Performance entries. Nothing is sent anywhere.</p>
-                <p class="hero-status" id="heroStatus">
-                  <span class="status-dot" aria-hidden="true"></span
-                  ><span>Available for freelance projects, remote internships and junior front-end roles.</span>
-                </p>
-              </aside>
-            </div>
-          </div>
-
-          <div class="hero-foot">
-            <p class="hero-disc">Front-end · Back-end · Systems · Tooling · Performance · Accessibility</p>
-            <p class="hero-scroll">Scroll <span class="scroll-line" aria-hidden="true"></span><span aria-hidden="true">↓</span></p>
           </div>
         </div>
       </section>
@@ -490,10 +497,11 @@
       <section class="section" id="work" aria-labelledby="workTitle">
         <div class="shell">
           <header class="section-head">
-            <p class="section-label">01 / Work</p>
+            <p class="section-label">Work</p>
             <h2 id="workTitle">Selected <em>work</em></h2>
             <p class="section-lede" id="workIntro">Eight projects I have designed, built and shipped, from local-first developer tools to live data pages. Each one covers the problem, the hard part and what comes next.</p>
           </header>
+          <div class="ruler" aria-hidden="true"></div>
 
           <div class="work-grid" id="workList">
             <article class="project" id="project-echoforge">
@@ -509,8 +517,8 @@
               </figure>
               <div class="project-body">
                 <p class="project-meta">
-                  <span>01</span><span class="sep">/</span><span>Workspace history</span>
-                  <span class="sep">/</span><span>2026</span>
+                  <span>01</span><span class="sep">·</span><span>Workspace history</span>
+                  <span class="sep">·</span><span>2026</span>
                 </p>
                 <h3>Echo Forge</h3>
                 <p class="project-lede">A local-first Rust application for workspace history. It records explicitly authorized workspace metadata and filesystem events in local SQLite, with no network code and no telemetry.</p>
@@ -562,8 +570,8 @@
               </figure>
               <div class="project-body">
                 <p class="project-meta">
-                  <span>02</span><span class="sep">/</span><span>Browser verification</span>
-                  <span class="sep">/</span><span>2026</span>
+                  <span>02</span><span class="sep">·</span><span>Browser verification</span>
+                  <span class="sep">·</span><span>2026</span>
                 </p>
                 <h3>Trace Zero</h3>
                 <p class="project-lede">An evidence-first browser verification platform. You describe a user journey as versioned JSON, a real Node.js worker drives Chromium through it, and Trace Zero keeps the proof: step results, expected vs actual values, screenshots, console events, failed requests, pixel diffs and a printable report.</p>
@@ -615,8 +623,8 @@
               </figure>
               <div class="project-body">
                 <p class="project-meta">
-                  <span>03</span><span class="sep">/</span><span>Curated archive</span>
-                  <span class="sep">/</span><span>2026</span>
+                  <span>03</span><span class="sep">·</span><span>Curated archive</span>
+                  <span class="sep">·</span><span>2026</span>
                 </p>
                 <h3>Signal</h3>
                 <p class="project-lede">A curated archive for the corners of the internet that never make a feed. Twenty-four real sites, sorted by territory and by how lost they are.</p>
@@ -668,8 +676,8 @@
               </figure>
               <div class="project-body">
                 <p class="project-meta">
-                  <span>04</span><span class="sep">/</span><span>Developer tool</span>
-                  <span class="sep">/</span><span>2026</span>
+                  <span>04</span><span class="sep">·</span><span>Developer tool</span>
+                  <span class="sep">·</span><span>2026</span>
                 </p>
                 <h3>Ghostcheck</h3>
                 <p class="project-lede">Repository intelligence for AI coding instructions. It compares AGENTS.md, CLAUDE.md and README files against what the repository actually contains: manifests, lockfiles, scripts, frameworks and Git history.</p>
@@ -721,8 +729,8 @@
               </figure>
               <div class="project-body">
                 <p class="project-meta">
-                  <span>05</span><span class="sep">/</span><span>Document QA</span>
-                  <span class="sep">/</span><span>2026</span>
+                  <span>05</span><span class="sep">·</span><span>Document QA</span>
+                  <span class="sep">·</span><span>2026</span>
                 </p>
                 <h3>Scriptguard</h3>
                 <p class="project-lede">A local-first integrity check for multilingual documents. It compares the text you authored against the text an exported PDF actually carries, then inspects Unicode, Devanagari shaping, embedded fonts and the rendered page.</p>
@@ -774,8 +782,8 @@
               </figure>
               <div class="project-body">
                 <p class="project-meta">
-                  <span>06</span><span class="sep">/</span><span>Climate archive</span>
-                  <span class="sep">/</span><span>2026</span>
+                  <span>06</span><span class="sep">·</span><span>Climate archive</span>
+                  <span class="sep">·</span><span>2026</span>
                 </p>
                 <h3>Monsoon Ledger</h3>
                 <p class="project-lede">Thirty years of Kathmandu rain and heat in one month-by-month grid: 10,958 days pulled from the ERA5 archive and cut down to a 6 KB extract.</p>
@@ -827,8 +835,8 @@
               </figure>
               <div class="project-body">
                 <p class="project-meta">
-                  <span>07</span><span class="sep">/</span><span>Solar clock</span>
-                  <span class="sep">/</span><span>2026</span>
+                  <span>07</span><span class="sep">·</span><span>Solar clock</span>
+                  <span class="sep">·</span><span>2026</span>
                 </p>
                 <h3>Sunline</h3>
                 <p class="project-lede">A live clock for the exact daylight in Kathmandu: sunrise, sunset, the sun&#39;s place in today&#39;s arc and a seven-day light ledger.</p>
@@ -880,8 +888,8 @@
               </figure>
               <div class="project-body">
                 <p class="project-meta">
-                  <span>08</span><span class="sep">/</span><span>Data page</span>
-                  <span class="sep">/</span><span>2025</span>
+                  <span>08</span><span class="sep">·</span><span>Data page</span>
+                  <span class="sep">·</span><span>2025</span>
                 </p>
                 <h3>Round log</h3>
                 <p class="project-lede">A sample season of game rounds in one place. A CSS bar chart, switches for score, kills and deaths, and a table that reads the same list.</p>
@@ -925,10 +933,11 @@
       <section class="section" id="services" aria-labelledby="servicesTitle">
         <div class="shell">
           <header class="section-head">
-            <p class="section-label">02 / Services</p>
+            <p class="section-label">Services</p>
             <h2 id="servicesTitle">What I <em>do</em></h2>
             <p class="section-lede" id="servicesIntro">From a single landing page to a data-driven web app, I handle the design, the build and the launch, working remotely with clients in Nepal and abroad.</p>
           </header>
+          <div class="ruler" aria-hidden="true"></div>
 
           <div class="services-grid" id="servicesList">
             <article class="service">
@@ -978,9 +987,10 @@
       <section class="section" id="about" aria-labelledby="aboutTitle">
         <div class="shell">
           <header class="section-head">
-            <p class="section-label">03 / About</p>
+            <p class="section-label">About</p>
             <h2 id="aboutTitle">About <em>me</em></h2>
           </header>
+          <div class="ruler" aria-hidden="true"></div>
 
           <div class="about-grid">
             <div class="about-copy">
@@ -1004,6 +1014,7 @@
             </div>
 
             <aside class="about-side" aria-label="Quick facts">
+              <p class="aside-kicker">Quick facts</p>
               <dl class="facts" id="aboutFacts">
                 <div><dt>Based in</dt><dd>Kathmandu, Nepal</dd></div>
                 <div><dt>Role</dt><dd>Web developer</dd></div>
@@ -1020,9 +1031,10 @@
       <section class="section" id="now" aria-labelledby="nowTitle">
         <div class="shell">
           <header class="section-head">
-            <p class="section-label">04 / Now</p>
+            <p class="section-label">Now</p>
             <h2 id="nowTitle">Right <em>now</em></h2>
           </header>
+          <div class="ruler" aria-hidden="true"></div>
 
           <div class="now-grid">
             <div class="clock-card">
@@ -1067,19 +1079,14 @@
       <section class="section" id="stack" aria-labelledby="stackTitle">
         <div class="shell">
           <header class="section-head">
-            <p class="section-label">05 / Stack</p>
+            <p class="section-label">Stack</p>
             <h2 id="stackTitle">Tools &amp; <em>stack</em></h2>
             <p class="section-lede" id="stackIntro">The tools behind these projects, listed plainly. No score bars and no invented years of experience.</p>
           </header>
-
-          <div class="stack-tabs" role="tablist" aria-label="Stack categories" hidden>
-            <button class="stack-tab" type="button" id="stackTab-0" role="tab" aria-selected="true" aria-controls="stackPanel-0">Front-end <span class="count">5</span></button>
-            <button class="stack-tab" type="button" id="stackTab-1" role="tab" aria-selected="false" aria-controls="stackPanel-1" tabindex="-1">Back-end &amp; data <span class="count">3</span></button>
-            <button class="stack-tab" type="button" id="stackTab-2" role="tab" aria-selected="false" aria-controls="stackPanel-2" tabindex="-1">Languages &amp; systems <span class="count">4</span></button>
-          </div>
+          <div class="ruler" aria-hidden="true"></div>
 
           <div class="stack-panels" id="stackList">
-            <section class="stack-panel" id="stackPanel-0" role="tabpanel" aria-labelledby="stackTab-0">
+            <section class="stack-panel" id="stackPanel-0">
               <h3 class="stack-group">Front-end</h3>
               <p class="stack-group-note">Where people actually meet the software: structure, style and behaviour, written by hand.</p>
               <ul class="stack-rows">
@@ -1116,7 +1123,7 @@
               </ul>
             </section>
 
-            <section class="stack-panel" id="stackPanel-1" role="tabpanel" aria-labelledby="stackTab-1">
+            <section class="stack-panel" id="stackPanel-1">
               <h3 class="stack-group">Back-end &amp; data</h3>
               <p class="stack-group-note">The server side and the storage behind the pages: routes, workers, feeds and local databases.</p>
               <ul class="stack-rows">
@@ -1141,7 +1148,7 @@
               </ul>
             </section>
 
-            <section class="stack-panel" id="stackPanel-2" role="tabpanel" aria-labelledby="stackTab-2">
+            <section class="stack-panel" id="stackPanel-2">
               <h3 class="stack-group">Languages &amp; systems</h3>
               <p class="stack-group-note">Typed languages, scripts and the tools that keep every project readable and repeatable.</p>
               <ul class="stack-rows">
@@ -1175,16 +1182,17 @@
         </div>
       </section>
 
-      <section class="section" id="map" aria-labelledby="mapTitle">
+      <section class="section theme-night" id="map" aria-labelledby="mapTitle">
         <div class="shell">
           <header class="section-head">
-            <p class="section-label">06 / Map</p>
+            <p class="section-label">Map</p>
             <h2 id="mapTitle">Where I <em>am</em></h2>
             <p class="section-lede">
               A globe drawn from real country borders. Drag it to turn, or zoom straight to Nepal.
               The clock shows the real time in Kathmandu.
             </p>
           </header>
+          <div class="ruler" aria-hidden="true"></div>
 
           <div class="map-grid">
             <div class="map-col">
@@ -1284,10 +1292,11 @@
       <section class="section" id="guestbook" aria-labelledby="guestbookTitle">
         <div class="shell">
           <header class="section-head">
-            <p class="section-label">07 / Guestbook</p>
+            <p class="section-label">Guestbook</p>
             <h2 id="guestbookTitle">Leave a <em>note</em></h2>
             <p class="section-lede" id="guestbookIntro">Leave a note about a project, report a bug or ask a question. Notes appear right away; spam is removed when I see it.</p>
           </header>
+          <div class="ruler" aria-hidden="true"></div>
 
           <div class="guest-grid">
             <form class="note-form" id="noteForm" novalidate>
@@ -1335,12 +1344,13 @@
         </div>
       </section>
 
-      <section class="section" id="contact" aria-labelledby="contactTitle">
+      <section class="section theme-ink" id="contact" aria-labelledby="contactTitle">
         <div class="shell">
           <header class="section-head">
-            <p class="section-label">08 / Contact</p>
+            <p class="section-label">Contact</p>
             <h2 id="contactTitle">Have a project in <em>mind?</em></h2>
           </header>
+          <div class="ruler" aria-hidden="true"></div>
 
           <div class="contact-grid">
             <div class="contact-main">
@@ -1416,7 +1426,8 @@
       </section>
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer theme-ink">
+      <div class="footer-strip" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
       <div class="shell footer-grid">
         <div class="footer-about">
           <p class="footer-name">Sugat Bhattarai<span aria-hidden="true">.</span></p>
@@ -1455,8 +1466,8 @@
     </footer>
 
     <script src="config.js?v=2026-12-20d" defer></script>
-    <script src="globe.js?v=2026-12-21a" defer></script>
+    <script src="globe.js?v=2026-12-21b" defer></script>
     <script src="guestbook.js?v=2026-12-20d" defer></script>
-    <script src="app.js?v=2026-12-21a" defer></script>
+    <script src="app.js?v=2026-12-21b" defer></script>
   </body>
 </html>

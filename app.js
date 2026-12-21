@@ -3,8 +3,7 @@
 
    Everything readable on the page is already in index.html, so this
    file only adds the live pieces: Kathmandu clocks, the page ledger,
-   copy buttons, the section rail, the mobile menu, the stack tabs
-   and the province-to-globe hover sync.
+   copy buttons, the mobile menu and the province-to-globe hover sync.
    No rendering, no trackers, no third-party requests.
    ------------------------------------------------------------------ */
 (function () {
@@ -123,58 +122,6 @@
     });
   }
 
-  /* ---------- section rail: mark the chapter in view ---------- */
-
-  var rail = document.querySelector(".section-rail");
-  if (rail) {
-    var railLinks = Array.prototype.slice.call(rail.querySelectorAll('a[href^="#"]'));
-    var railSections = railLinks.map(function (link) {
-      return document.getElementById(link.getAttribute("href").slice(1));
-    });
-    var railQueued = false;
-
-    var syncRail = function () {
-      railQueued = false;
-      var doc = document.documentElement;
-      var probe = window.pageYOffset + window.innerHeight * 0.42;
-      var active = 0;
-      railSections.forEach(function (section, i) {
-        if (!section) return;
-        var top = section.getBoundingClientRect().top + window.pageYOffset;
-        if (top <= probe) active = i;
-      });
-      if (window.innerHeight + window.pageYOffset >= doc.scrollHeight - 4) {
-        active = railLinks.length - 1;
-      }
-      /* over the forest band and footer the rail flips to light ink */
-      var midY = window.pageYOffset + window.innerHeight * 0.5;
-      var overDark = ["#hire", ".site-footer"].some(function (sel) {
-        var el = document.querySelector(sel);
-        if (!el) return false;
-        var rect = el.getBoundingClientRect();
-        var top = rect.top + window.pageYOffset;
-        return midY >= top && midY <= top + rect.height;
-      });
-      rail.classList.toggle("is-dark", overDark);
-      railLinks.forEach(function (link, i) {
-        var on = i === active;
-        link.classList.toggle("is-active", on);
-        if (on) link.setAttribute("aria-current", "location");
-        else link.removeAttribute("aria-current");
-      });
-    };
-
-    var queueRail = function () {
-      if (railQueued) return;
-      railQueued = true;
-      window.requestAnimationFrame(syncRail);
-    };
-
-    window.addEventListener("scroll", queueRail, { passive: true });
-    window.addEventListener("resize", queueRail);
-    syncRail();
-  }
-
   /* ---------- copy buttons ---------- */
 
   function copyText(text) {
@@ -265,54 +212,18 @@
     });
   }
 
-  /* ---------- stack tabs: the list works without JS, tabs layer on top ---------- */
-
-  var tablist = document.querySelector(".stack-tabs");
-  if (tablist) {
-    var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
-    var panels = tabs.map(function (tab) {
-      return document.getElementById(tab.getAttribute("aria-controls"));
-    });
-    var tabsReady = tabs.length > 0 && panels.every(function (panel) {
-      return panel !== null;
-    });
-    if (tabsReady) {
-      var selectTab = function (index, moveFocus) {
-        tabs.forEach(function (tab, i) {
-          var selected = i === index;
-          tab.setAttribute("aria-selected", selected ? "true" : "false");
-          tab.setAttribute("tabindex", selected ? "0" : "-1");
-          panels[i].hidden = !selected;
-        });
-        if (moveFocus) tabs[index].focus();
-      };
-      tablist.removeAttribute("hidden");
-      tabs.forEach(function (tab, i) {
-        tab.addEventListener("click", function () {
-          selectTab(i, false);
-        });
-        tab.addEventListener("keydown", function (event) {
-          var next = null;
-          if (event.key === "ArrowRight") next = (i + 1) % tabs.length;
-          else if (event.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
-          else if (event.key === "Home") next = 0;
-          else if (event.key === "End") next = tabs.length - 1;
-          if (next !== null) {
-            event.preventDefault();
-            selectTab(next, true);
-          }
-        });
-      });
-      selectTab(0, false);
-    }
-  }
-
-  /* ---------- footer year and mobile menu ---------- */
+  /* ---------- footer year and the full-screen mobile menu ---------- */
 
   if ($("footerYear")) $("footerYear").textContent = String(new Date().getFullYear());
 
   var menu = document.querySelector("details.nav-menu");
   if (menu) {
+    var root = document.documentElement;
+
+    /* the overlay covers the page, so stop the page behind it from scrolling */
+    menu.addEventListener("toggle", function () {
+      root.classList.toggle("menu-open", menu.open);
+    });
     menu.addEventListener("click", function (event) {
       var link = event.target && event.target.closest ? event.target.closest("a") : null;
       if (link) menu.removeAttribute("open");
@@ -325,6 +236,8 @@
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && menu.hasAttribute("open")) {
         menu.removeAttribute("open");
+        var summary = menu.querySelector("summary");
+        if (summary) summary.focus();
       }
     });
   }

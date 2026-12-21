@@ -1,8 +1,9 @@
 ﻿# Sugat Bhattarai | Portfolio
 
-One static page, light and editorial, plus a printable résumé page. No framework,
-no build step. Plain HTML, CSS and JavaScript, with a Worker for the guestbook
-and a small Worker for the map data.
+One static page, a colour-blocked poster in indigo, vermilion, marigold and teal
+on warm paper, plus a printable résumé page. No framework, no build step. Plain
+HTML, CSS and JavaScript, with a Worker for the guestbook and a small Worker
+for the map data.
 
 Live: https://parrot-tries.github.io/ (GitHub Pages)
 Free domains in review: `sugat.is-a.dev` (is-a-dev/register PR #66077) and `sugat.is-a.bot` (free-domains/is-a.bot PR #1076)
@@ -18,36 +19,46 @@ client calls it cross-origin (`guestbook.js`), so `worker.js` allows
 ## Design rules
 
 - Flat colours only. No colour ramps.
-- Field-notes palette: paper `#f3efe6`, surface `#eae4d8`, ink `#14140f`, body
-  ink `#454339`, forest `#1b2317` for the availability band and footer, moss
-  accent `#55643b`, and sage `#b6c491` on forest.
-- Bold sans headings with italic Instrument Serif accent words and serif leads.
+- Himalaya Modern palette: warm paper `#f6f2e9`, card `#fbf8f0`, surface
+  `#ece6d9`, ink `#101425`, body ink `#44424c`, indigo `#1b2560` and
+  `#212c6e`, vermilion `#e04a2b`, accent `#b8341a`, teal `#0c6f6a`, marigold
+  `#f2b233` and mist `#c9cfe9`.
+- Colour-blocked sections flip a token set instead of adding new rules:
+  `.theme-night` (indigo, used on the hero and the map), `.theme-ink` (ink, used
+  on the readout band, contact and footer) and `.band` (vermilion hire band).
+- Poster typography: self-hosted Fraunces (variable, weight 600 to 900, normal
+  and italic) for headings, numerals, clocks and the wordmark; system sans for
+  body copy; system mono for labels.
+- Section kickers are plain words with an accent square. A tick-marked ruler
+  (SVG mask, solid colour) sits under every section head.
 - No pill shapes. Buttons, chips and cards use a 2px radius.
-- No emoji icons. Weather and UI glyphs are inline SVG.
-- No fake reviews, fake metrics or customer counters. The hero ledger is
+- No emoji icons. Weather and UI glyphs are inline SVG; the hero emblem is an
+  inline SVG roundel with a marigold sun, indigo peaks and paper snow caps.
+- No fake reviews, fake metrics or customer counters. The hero readout is
   measured in the visitor's own browser from the Performance API, and every
   project outcome is a shipped count or size.
 - No scroll-jacking, parallax or cursor effects.
-- Motion is limited to short colour and border transitions on hover and focus.
-  All of it is switched off under `prefers-reduced-motion`.
-- Body text and labels use system sans and system mono. Only Instrument Serif
-  is self-hosted (`fonts/`), so the page makes no third-party font requests.
-- No analytics, no cookies, no localStorage on the public pages.
+- Motion is limited to short colour and border transitions on hover and focus,
+  plus a 1.025 cover zoom on project hover. All of it is switched off under
+  `prefers-reduced-motion`.
+- No third-party font requests, no analytics, no cookies, no localStorage on
+  the public pages.
 - No em dashes in copy.
 
 ## Files
 
 ```
-index.html            the page: hero, 01 Work (8 projects with case studies),
-                      02 Services, 03 About, 04 Now, hire band, 05 Stack,
-                      06 Map, 07 Guestbook, 08 Contact, footer
+index.html            the page: indigo hero + readout band, Work (8 projects in
+                      a poster mosaic with case studies), Services, About,
+                      Now, vermilion hire band, Stack, night-indigo Map,
+                      Guestbook, ink Contact, footer
 resume.html           printable résumé built on page.css, with print styles
-styles.css            the design system
+styles.css            the design system: tokens, colour themes, layout
 page.css              shared shell for the résumé, legal and utility pages
 config.js             runtime values for the scripts: person (name, email,
                       time zone, pitch, places, provinces) and guestbook limits
-app.js                NPT clocks, page ledger, copy buttons, section rail
-                      scroll sync, stack tabs (keyboard + click), mobile menu,
+app.js                NPT clocks, page readout, copy buttons, full-screen
+                      mobile menu (scroll lock, Escape, outside click),
                       province-to-globe hover sync, footer year
 globe.js              hand-drawn canvas globe, drag to turn, zoom to Nepal,
                       province pins, loads data only near the viewport
@@ -65,14 +76,15 @@ favicon.svg           SB serif mark, vector
 favicon-32.png        32px fallback
 favicon.ico           16px + 32px icon
 apple-touch-icon.png  180px touch icon
-og.png                1200x630 share card
+og.png                1200x630 share card (indigo poster, Fraunces)
 site.webmanifest      name, colours and icons
 robots.txt
 sitemap.xml
 data/countries.json   country borders, cut from Natural Earth (public domain)
 data/kathmandu-climate.json  30-year monthly rain and heat extract, 1991-2020
 images/               captures of the live demos, used as work covers (lazy loaded)
-fonts/                Instrument Serif woff2 faces (normal and italic)
+fonts/                Fraunces variable woff2 faces (normal and italic), plus
+                      the older Instrument Serif faces used by demos/
 demos/weather.html    live weather demo (Open-Meteo)
 demos/monsoon.html    30-year Kathmandu climate ledger
 demos/air.html        live CAMS air-quality page
@@ -154,47 +166,59 @@ self-only: scripts, styles, images and connections all stay on the origin.
 
 ## The page
 
-The page scrolls natively, with no snap points and no wheel interception. The
-header is sticky, solid and compact, with a brand mark, section links, a
-Contact button and a `<details>` menu below 980px.
+The page scrolls natively, with no snap points and no wheel interception. It is
+built as a stack of solid colour blocks: indigo hero and map, ink readout,
+contact and footer, vermilion hire band, and warm paper sections between them.
 
-- Header: numbered section links (01 Work to 07 Guestbook), a Contact button
-  and a `<details>` menu below 980px.
-- Section rail: fixed numbered index (01 Work to 08 Contact) on the left from
-  1400px up. Scroll sync marks the current section with `aria-current="location"`
-  and flips the rail to light ink over the forest band and footer.
-- Hero: mono strip (Independent web developer / Kathmandu, Nepal, 27.7172 N,
-  85.3240 E / 08 projects, index), bold headline with an italic accent ("by
-  hand, then measures them."), one plain paragraph, three buttons (See the
-  work, Get in touch, Résumé) and the live "Page ledger": transferred KB,
-  requests, DOM nodes and third-party origins read from the browser's own
-  Performance entries, plus Nepal time and availability. Nothing is sent
-  anywhere.
-- 01 Work: eight dossier sheets on surface paper, every cover on the left and
-  body on the right. Each has a cover, meta row, title, lede, a "Measured"
-  outcome strip, tags, Open and Source buttons, and a native `<details>` case
-  study (problem, the challenge, what I built, stats, what's next).
-- 02 Services: three full-width spec rows (01 Websites, 02 Web applications,
-  03 Performance & accessibility): number, title and summary, and a bordered
-  deliverables list, plus a footer note and a "Start a project" button.
-- 03 About: large Instrument Serif lead, short bio, working method, a "View
-  résumé" button and a quick-facts sheet.
-- 04 Now: what is being built this month, with a live local clock card.
-- Hire band: forest band with availability, a 2x2 role grid and a "Copy my
-  pitch" button.
-- 05 Stack: folder-style tabs attached to a bordered panel (Front-end 5,
-  Back-end & data 3, Languages & systems 4) with arrow, Home and End key
-  support. Without JavaScript the tab bar stays hidden and all three groups
-  show as plain lists.
-- 06 Map: canvas globe, facts, and the seven provinces of Nepal. Dragging turns
-  the globe; the zoom button flies to Nepal; hovering or focusing a province
-  row lights its pin. Data loads only when the section approaches the viewport.
-- 07 Guestbook: form and wall backed by the Worker API.
-- 08 Contact: paper letter card with a serif pitch, deliverables grid, large
-  email link, copy button and résumé link, beside two blocks: "Studio & hours"
-  facts and "Elsewhere" profiles.
-- Footer: forest footer with a large serif wordmark, email link, section and
-  more columns, and a three-part base line.
+- Header: ink bar with a marigold SB monogram, sentence-case links (Work,
+  Services, About, Stack, Map, Guestbook) and a marigold Contact button. Below
+  980px it collapses to a `<details>` button that opens a full-screen indigo
+  overlay menu with numbered Fraunces links (01 Work to 08 Contact, plus
+  Résumé). `app.js` locks page scroll while it is open and closes it on Escape
+  (refocusing the summary), on outside click and on link click.
+- Hero (`.theme-night`): mono strip with place and coordinates, the roundel
+  emblem, a three-line Fraunces headline ("Sugat Bhattarai builds / fast,
+  accessible websites / by hand, then measures them." with the last line in
+  italic marigold), the lede, three buttons (marigold See the work, Get in
+  touch, Résumé) and a mono discipline line.
+- Readout (`.theme-ink`): full-width ink band under the hero with a 4px
+  marigold top rule, a five-cell grid (Transferred KB, Requests, DOM nodes,
+  Third-party, Kathmandu NPT clock) read from the browser's own Performance
+  entries, plus availability and the note that nothing is sent anywhere.
+- Work: a 2-column mosaic of eight card projects with 6px colour bars cycling
+  vermilion, indigo, teal and marigold. The first and last projects span the
+  full width as horizontal features, the first with its cover on the left and
+  the last with its cover on the right. Each card has a cover, a middle-dot
+  meta row, title, lede, a "Measured" outcome strip with an accent left bar,
+  tags, Open and Source buttons, and a native `<details>` case study (problem,
+  the challenge, what I built, four stat cells, what's next).
+- Services: three colour-block cards (vermilion with ink text, indigo and teal
+  with paper text), each with a Fraunces numeral, title, summary and a
+  square-bullet deliverables list pinned to the bottom.
+- About: Fraunces lead, short bio, numbered working method, a "View résumé"
+  button and an ink "Quick facts" panel with a marigold top bar.
+- Now: an indigo clock card with marigold Fraunces digits beside five rows
+  (Building, Learning, Improving, Reading, Open to).
+- Hire band: vermilion band with ink copy, a paper italic accent word, Email
+  and Copy my pitch buttons, Résumé, and a 2x2 grid of paper role cells with
+  mono 01 to 04 counters.
+- Stack: three static side-by-side panels (Front-end 5, Back-end & data 3,
+  Languages & systems 4) with vermilion, indigo and teal top bars. All rows
+  are always visible; there are no tabs and nothing is hidden.
+- Map (`.theme-night`): night-indigo block with a dark globe stage (indigo
+  ocean, lighter land, marigold Nepal, ink province pins), facts, and the seven
+  provinces of Nepal on indigo cards with marigold capitals. Dragging turns the
+  globe; the zoom button flies to Nepal; hovering or focusing a province row
+  lights its pin. Data loads only when the section approaches the viewport.
+- Guestbook: form card with a teal top bar and square inputs, beside the wall
+  under a 2px ink rule, backed by the Worker API.
+- Contact (`.theme-ink`): ink block with no card, marigold Fraunces email
+  link, Copy button, a two-column deliverables list with marigold squares, a
+  résumé link, and two side blocks: "Studio & hours" facts and "Elsewhere"
+  profiles, both with marigold titles.
+- Footer (`.theme-ink`): a four-segment strip (vermilion, marigold, teal,
+  paper), a large Fraunces wordmark with a marigold dot, section and more
+  columns, and a mono base line.
 
 The globe loads `data/countries.json` through `globe-worker.js` so parsing
 never blocks the main thread. If the data cannot load, the plain sphere stays
