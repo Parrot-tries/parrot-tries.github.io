@@ -1,9 +1,8 @@
 ﻿# Sugat Bhattarai | Portfolio
 
-One static page, a colour-blocked poster in indigo, vermilion, marigold and teal
-on warm paper, plus a printable résumé page. No framework, no build step. Plain
-HTML, CSS and JavaScript, with a Worker for the guestbook and a small Worker
-for the map data.
+One static page, a monochrome poster in black, white and cream, plus a
+printable résumé page. No framework, no build step. Plain HTML, CSS and
+JavaScript, with a Worker for the guestbook and a small Worker for the map data.
 
 Live: https://parrot-tries.github.io/ (GitHub Pages)
 Free domains in review: `sugat.is-a.dev` (is-a-dev/register PR #66077) and `sugat.is-a.bot` (free-domains/is-a.bot PR #1076)
@@ -18,14 +17,15 @@ client calls it cross-origin (`guestbook.js`), so `worker.js` allows
 
 ## Design rules
 
-- Flat colours only. No colour ramps.
-- Himalaya Modern palette: warm paper `#f6f2e9`, card `#fbf8f0`, surface
-  `#ece6d9`, ink `#101425`, body ink `#44424c`, indigo `#1b2560` and
-  `#212c6e`, vermilion `#e04a2b`, accent `#b8341a`, teal `#0c6f6a`, marigold
-  `#f2b233` and mist `#c9cfe9`.
+- Flat tones only. No colour ramps or blends, no colour hues.
+- Monochrome palette: cream `#f4efe3`, near-white card `#fbf8f1`, cream shades
+  `#e9e2d3` and `#ded6c4`, black `#0e0d0b`, white `#ffffff`, warm stone
+  `#6e685d` and `#b9b1a0`, body ink `#3b3833`, muted `#625e57`, faint `#8a857b`.
+  Every other tone is black or cream at reduced opacity.
 - Colour-blocked sections flip a token set instead of adding new rules:
-  `.theme-night` (indigo, used on the hero and the map), `.theme-ink` (ink, used
-  on the readout band, contact and footer) and `.band` (vermilion hire band).
+  `.theme-night` (black, used on the hero and the map), `.theme-ink` (black,
+  used on the contact and footer) and `.band` (white hire band). The readout
+  band sits on the black hero with a cream top rule.
 - Poster typography: self-hosted Fraunces (variable, weight 600 to 900, normal
   and italic) for headings, numerals, clocks and the wordmark; system sans for
   body copy; system mono for labels.
@@ -33,7 +33,7 @@ client calls it cross-origin (`guestbook.js`), so `worker.js` allows
   (SVG mask, solid colour) sits under every section head.
 - No pill shapes. Buttons, chips and cards use a 2px radius.
 - No emoji icons. Weather and UI glyphs are inline SVG; the hero emblem is an
-  inline SVG roundel with a marigold sun, indigo peaks and paper snow caps.
+  inline SVG roundel with a cream sun, black peaks and cream snow caps.
 - No fake reviews, fake metrics or customer counters. The hero readout is
   measured in the visitor's own browser from the Performance API, and every
   project outcome is a shipped count or size.
@@ -48,10 +48,10 @@ client calls it cross-origin (`guestbook.js`), so `worker.js` allows
 ## Files
 
 ```
-index.html            the page: indigo hero + readout band, Work (8 projects in
+index.html            the page: black hero + readout band, Work (8 projects in
                       a poster mosaic with case studies), Services, About,
-                      Now, vermilion hire band, Stack, night-indigo Map,
-                      Guestbook, ink Contact, footer
+                      Now, white hire band, Stack, black Map,
+                      Guestbook, black Contact, footer
 resume.html           printable résumé built on page.css, with print styles
 styles.css            the design system: tokens, colour themes, layout
 page.css              shared shell for the résumé, legal and utility pages
@@ -76,7 +76,7 @@ favicon.svg           SB serif mark, vector
 favicon-32.png        32px fallback
 favicon.ico           16px + 32px icon
 apple-touch-icon.png  180px touch icon
-og.png                1200x630 share card (indigo poster, Fraunces)
+og.png                1200x630 share card (black poster, cream type, Fraunces)
 site.webmanifest      name, colours and icons
 robots.txt
 sitemap.xml
@@ -167,58 +167,59 @@ self-only: scripts, styles, images and connections all stay on the origin.
 ## The page
 
 The page scrolls natively, with no snap points and no wheel interception. It is
-built as a stack of solid colour blocks: indigo hero and map, ink readout,
-contact and footer, vermilion hire band, and warm paper sections between them.
+built as a stack of solid tone blocks: black hero and map, black contact and
+footer, white hire band, and warm cream sections between them.
 
-- Header: ink bar with a marigold SB monogram, sentence-case links (Work,
-  Services, About, Stack, Map, Guestbook) and a marigold Contact button. Below
-  980px it collapses to a `<details>` button that opens a full-screen indigo
+- Header: black bar with a cream SB monogram, sentence-case links (Work,
+  Services, About, Stack, Map, Guestbook) and a cream Contact button. Below
+  980px it collapses to a `<details>` button that opens a full-screen black
   overlay menu with numbered Fraunces links (01 Work to 08 Contact, plus
   Résumé). `app.js` locks page scroll while it is open and closes it on Escape
   (refocusing the summary), on outside click and on link click.
 - Hero (`.theme-night`): mono strip with place and coordinates, the roundel
   emblem, a three-line Fraunces headline ("Sugat Bhattarai builds / fast,
   accessible websites / by hand, then measures them." with the last line in
-  italic marigold), the lede, three buttons (marigold See the work, Get in
-  touch, Résumé) and a mono discipline line.
-- Readout (`.theme-ink`): full-width ink band under the hero with a 4px
-  marigold top rule, a five-cell grid (Transferred KB, Requests, DOM nodes,
-  Third-party, Kathmandu NPT clock) read from the browser's own Performance
-  entries, plus availability and the note that nothing is sent anywhere.
-- Work: a 2-column mosaic of eight card projects with 6px colour bars cycling
-  vermilion, indigo, teal and marigold. The first and last projects span the
-  full width as horizontal features, the first with its cover on the left and
-  the last with its cover on the right. Each card has a cover, a middle-dot
-  meta row, title, lede, a "Measured" outcome strip with an accent left bar,
+  italic white), the lede, three buttons (cream See the work, Get in touch,
+  Résumé) and a mono discipline line.
+- Readout: full-width black band under the hero with a 4px cream top rule, a
+  five-cell grid (Transferred KB, Requests, DOM nodes, Third-party, Kathmandu
+  NPT clock) read from the browser's own Performance entries, plus availability
+  and the note that nothing is sent anywhere.
+- Work: a 2-column mosaic of eight near-white card projects with 6px top bars
+  cycling black, light stone and warm stone. The first and last projects span
+  the full width as horizontal features, the first with its cover on the left
+  and the last with its cover on the right. Each card has a cover, a middle-dot
+  meta row, title, lede, a "Measured" outcome strip with a black left bar,
   tags, Open and Source buttons, and a native `<details>` case study (problem,
   the challenge, what I built, four stat cells, what's next).
-- Services: three colour-block cards (vermilion with ink text, indigo and teal
-  with paper text), each with a Fraunces numeral, title, summary and a
-  square-bullet deliverables list pinned to the bottom.
+- Services: three tone-block cards (black with cream text, white with black
+  text, cream shade with black text), each with a Fraunces numeral, title,
+  summary and a square-bullet deliverables list pinned to the bottom.
 - About: Fraunces lead, short bio, numbered working method, a "View résumé"
-  button and an ink "Quick facts" panel with a marigold top bar.
-- Now: an indigo clock card with marigold Fraunces digits beside five rows
+  button and a black "Quick facts" panel with a white top bar.
+- Now: a black clock card with cream Fraunces digits beside five rows
   (Building, Learning, Improving, Reading, Open to).
-- Hire band: vermilion band with ink copy, a paper italic accent word, Email
-  and Copy my pitch buttons, Résumé, and a 2x2 grid of paper role cells with
+- Hire band: white band with black copy, a warm stone italic accent word, Email
+  and Copy my pitch buttons, Résumé, and a 2x2 grid of cream role cells with
   mono 01 to 04 counters.
 - Stack: three static side-by-side panels (Front-end 5, Back-end & data 3,
-  Languages & systems 4) with vermilion, indigo and teal top bars. All rows
-  are always visible; there are no tabs and nothing is hidden.
-- Map (`.theme-night`): night-indigo block with a dark globe stage (indigo
-  ocean, lighter land, marigold Nepal, ink province pins), facts, and the seven
-  provinces of Nepal on indigo cards with marigold capitals. Dragging turns the
-  globe; the zoom button flies to Nepal; hovering or focusing a province row
-  lights its pin. Data loads only when the section approaches the viewport.
-- Guestbook: form card with a teal top bar and square inputs, beside the wall
-  under a 2px ink rule, backed by the Worker API.
-- Contact (`.theme-ink`): ink block with no card, marigold Fraunces email
-  link, Copy button, a two-column deliverables list with marigold squares, a
-  résumé link, and two side blocks: "Studio & hours" facts and "Elsewhere"
-  profiles, both with marigold titles.
-- Footer (`.theme-ink`): a four-segment strip (vermilion, marigold, teal,
-  paper), a large Fraunces wordmark with a marigold dot, section and more
-  columns, and a mono base line.
+  Languages & systems 4) with black, warm stone and light stone top bars. All
+  rows are always visible; there are no tabs and nothing is hidden.
+- Map (`.theme-night`): black block with a near-black globe stage (charcoal
+  ocean, stone land, cream Nepal, ink province pins), facts on a charcoal card,
+  and the seven provinces of Nepal on charcoal cards with cream capitals.
+  Dragging turns the globe; the zoom button flies to Nepal; hovering or focusing
+  a province row lights its pin. Data loads only when the section approaches
+  the viewport.
+- Guestbook: near-white form card with a black top bar and square inputs,
+  beside the wall under a 2px black rule, backed by the Worker API.
+- Contact (`.theme-ink`): black block with no card, cream Fraunces email link,
+  Copy button, a two-column deliverables list with cream squares, a résumé
+  link, and two side blocks: "Studio & hours" facts and "Elsewhere" profiles,
+  both with cream titles.
+- Footer (`.theme-ink`): a four-segment strip (cream, white, light stone, warm
+  stone), a large Fraunces wordmark with a white dot, section and more columns,
+  and a mono base line.
 
 The globe loads `data/countries.json` through `globe-worker.js` so parsing
 never blocks the main thread. If the data cannot load, the plain sphere stays
