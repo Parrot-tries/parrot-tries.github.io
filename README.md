@@ -1,5 +1,9 @@
 ﻿# Sugat Bhattarai | Portfolio
 
+**Seven shipped projects, case studies and measured outcomes. Hand-built HTML, CSS and JavaScript, no framework, no build step.**
+
+[Live site](https://parrot-tries.github.io/) · [Résumé](https://parrot-tries.github.io/resume.html) · [Work](https://parrot-tries.github.io/#work) · [Guestbook](https://parrot-tries.github.io/#guestbook)
+
 One static page, a monochrome poster in black, white and cream, plus a
 printable résumé page. No framework, no build step. Plain HTML, CSS and
 JavaScript, with a Worker for the guestbook and a small Worker for the map data.
@@ -14,6 +18,25 @@ domains resolves. The guestbook API runs on the Freebuff Worker, and the Pages
 client calls it cross-origin (`guestbook.js`), so `worker.js` allows
 `https://sugat.is-a.dev`, `https://sugat.is-a.bot`,
 `https://parrot-tries.github.io` and its own host, and answers `OPTIONS`.
+
+## Contents
+
+- [Projects](#projects) · [Design rules](#design-rules) · [Files](#files) · [Change the content](#change-the-content) · [Run it](#run-it)
+- [Search engines and IndexNow](#search-engines-and-indexnow) · [Guestbook and database](#guestbook-and-database) · [Headers](#headers) · [The page](#the-page) · [Demo pages](#demo-pages) · [Old links](#old-links)
+
+## Projects
+
+The Work section carries seven projects in this order, each with a case study and a measured outcome:
+
+| # | Project | Source | Live / case study |
+| --- | --- | --- | --- |
+| 01 | Echo Forge | [Parrot-tries/echoforge](https://github.com/Parrot-tries/echoforge) | [Site](https://parrot-tries.github.io/echoforge/) · [Case study](https://parrot-tries.github.io/#project-echoforge) |
+| 02 | Trace Zero | [Parrot-tries/tracezero](https://github.com/Parrot-tries/tracezero) | [Site](https://parrot-tries.github.io/tracezero/) · [Case study](https://parrot-tries.github.io/#project-tracezero) |
+| 03 | Signal | [Parrot-tries/signal-internet-discovery](https://github.com/Parrot-tries/signal-internet-discovery) | [Site](https://parrot-tries.github.io/signal-internet-discovery/) · [Case study](https://parrot-tries.github.io/#project-signal) |
+| 04 | Ghostcheck | [Parrot-tries/ghostcheck](https://github.com/Parrot-tries/ghostcheck) | [Case study](https://parrot-tries.github.io/#project-ghostcheck) |
+| 05 | Scriptguard | [Parrot-tries/scriptguard](https://github.com/Parrot-tries/scriptguard) | [Case study](https://parrot-tries.github.io/#project-scriptguard) |
+| 06 | Lore | [Parrot-tries/lore](https://github.com/Parrot-tries/lore) | [Site](https://parrot-tries.github.io/lore/) · [Case study](https://parrot-tries.github.io/#project-lore) |
+| 07 | Round log | [demos/game-stats.html](demos/game-stats.html) | [Demo](https://parrot-tries.github.io/demos/game-stats.html) · [Case study](https://parrot-tries.github.io/#project-game-stats) |
 
 ## Design rules
 
@@ -174,10 +197,11 @@ footer, white hire band, and warm cream sections between them.
   Résumé). `app.js` locks page scroll while it is open and closes it on Escape
   (refocusing the summary), on outside click and on link click.
 - Hero (`.theme-night`): mono strip with place and coordinates, the roundel
-  emblem, a three-line Fraunces headline ("Sugat Bhattarai builds / fast,
-  accessible websites / by hand, then measures them." with the last line in
-  italic white), the lede, three buttons (cream See the work, Get in touch,
-  Résumé) and a mono discipline line.
+  emblem, a three-line Fraunces lockup: the name "Sugat Bhattarai" alone on
+  its masthead line (`.h1-name`, cream, weight 800, 0.92 leading), the claim
+  "builds fast, accessible websites" below at subtitle scale (weight 700) and
+  "by hand, then measures them." in italic white; then the lede, three buttons
+  (cream See the work, Get in touch, Résumé) and a mono discipline line.
 - Readout: full-width black band under the hero with a 4px cream top rule, a
   five-cell grid (Transferred KB, Requests, DOM nodes, Third-party, Kathmandu
   NPT clock) read from the browser's own Performance entries, plus availability
