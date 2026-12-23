@@ -462,12 +462,12 @@ main:focus {
 }
 
 .hero h1 {
-  margin: clamp(26px, 3.4vw, 42px) 0 0;
+  margin: clamp(24px, 3vw, 38px) 0 0;
   font-family: var(--serif);
   font-weight: 800;
-  font-size: clamp(1.4rem, 4vw, 3.65rem);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.35rem, 3.15vw, 2.85rem);
+  line-height: 1.06;
+  letter-spacing: -0.018em;
   color: var(--ink);
 }
 
@@ -476,9 +476,13 @@ main:focus {
   text-wrap: balance;
 }
 
+.h1-line:not(.h1-name) {
+  font-weight: 700;
+}
+
 .h1-name {
-  margin-bottom: 0.17em;
-  font-size: clamp(2.3rem, 8vw, 7.4rem);
+  margin-bottom: 0.16em;
+  font-size: clamp(2.35rem, 7.2vw, 6.5rem);
   line-height: 0.92;
   letter-spacing: -0.036em;
   color: var(--ink);
