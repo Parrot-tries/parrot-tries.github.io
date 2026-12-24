@@ -274,14 +274,17 @@
                   "@type": "CreativeWork",
                   "@id": "https://parrot-tries.github.io/#project-ghostcheck",
                   "name": "Ghostcheck",
-                  "url": "https://github.com/Parrot-tries/ghostcheck",
+                  "url": "https://parrot-tries.github.io/ghostcheck/",
                   "description": "Repository intelligence for AI coding instructions. It compares AGENTS.md, CLAUDE.md and README files against what the repository actually contains: manifests, lockfiles, scripts, frameworks and Git history.",
                   "genre": "Developer tool",
                   "dateCreated": "2026",
                   "keywords": "TypeScript, Next.js, SQLite, Node, Playwright",
                   "creator": {
                     "@id": "https://parrot-tries.github.io/#person"
-                  }
+                  },
+                  "sameAs": [
+                    "https://github.com/Parrot-tries/ghostcheck"
+                  ]
                 }
               },
               {
@@ -562,7 +565,7 @@
                 </p>
                 <h3>Trace Zero</h3>
                 <p class="project-lede">An evidence-first browser verification platform. You describe a user journey as versioned JSON, a real Node.js worker drives Chromium through it, and Trace Zero keeps the proof: step results, expected vs actual values, screenshots, console events, failed requests, pixel diffs and a printable report.</p>
-                <p class="project-outcome"><span class="outcome-label">Measured</span>60 tests · 15 actions · 5 + 2 journeys · 2 / 2 workflows</p>
+                <p class="project-outcome"><span class="outcome-label">Measured</span>84 tests in 11 files · 15 actions · 5 + 2 journeys · 2 / 2 workflows</p>
                 <ul class="project-tags"><li>TypeScript</li><li>Next.js</li><li>Playwright</li><li>Prisma</li><li>Zod</li></ul>
                 <div class="project-links"><a class="btn btn-solid" href="https://parrot-tries.github.io/tracezero/" target="_blank" rel="noopener">Open project</a><a class="btn btn-outline" href="https://github.com/Parrot-tries/tracezero" target="_blank" rel="noopener">Source</a></div>
                 <details class="case-notes">
@@ -581,13 +584,13 @@
                       <ul>
                 <li>TypeScript monorepo: Next.js 15 dashboard and API, separate Node.js worker, Prisma on SQLite, Zod-validated journey documents</li>
                 <li>15 browser actions, from goto, click, fill, select and press to waits, assertions and screenshot capture</li>
-                <li>60 automated tests, a Playwright suite, and CI and browser verification workflows</li>
+                <li>84 automated tests in 11 files, a Playwright suite, and CI and browser verification workflows</li>
                 <li>Seeded demo journeys plus intentional failing runs, all startable from the guided demo</li>
                 <li>Evidence viewer with step timelines, screenshots, console and network logs, visual baselines and downloadable JSON or print-ready HTML reports</li>
                 <li>Static landing page in plain HTML, CSS and JavaScript that holds down to 320px and opens every screenshot full screen with zoom</li>
                       </ul>
                     </div>
-                    <dl class="case-stats"><div><dt>Tests</dt><dd>60</dd></div><div><dt>Actions</dt><dd>15</dd></div><div><dt>Journeys</dt><dd>5 + 2</dd></div><div><dt>Workflows</dt><dd>2 / 2</dd></div></dl>
+                    <dl class="case-stats"><div><dt>Tests</dt><dd>84</dd></div><div><dt>Actions</dt><dd>15</dd></div><div><dt>Journeys</dt><dd>5 + 2</dd></div><div><dt>Workflows</dt><dd>2 / 2</dd></div></dl>
                     <div class="case-block">
                       <h4>What's next</h4>
                       <p>Host the dashboard and worker so a journey can be queued from the browser, then add scheduled runs and shareable report links.</p>
@@ -668,9 +671,9 @@
                 </p>
                 <h3>Ghostcheck</h3>
                 <p class="project-lede">Repository intelligence for AI coding instructions. It compares AGENTS.md, CLAUDE.md and README files against what the repository actually contains: manifests, lockfiles, scripts, frameworks and Git history.</p>
-                <p class="project-outcome"><span class="outcome-label">Measured</span>10 rules · 4 severities · 45 tests · 0 model calls</p>
+                <p class="project-outcome"><span class="outcome-label">Measured</span>10 rules · 4 severities · 52 tests in 8 files · 0 model calls</p>
                 <ul class="project-tags"><li>TypeScript</li><li>Next.js</li><li>SQLite</li><li>Node</li><li>Playwright</li></ul>
-                <div class="project-links"><a class="btn btn-outline" href="https://github.com/Parrot-tries/ghostcheck" target="_blank" rel="noopener">Source</a></div>
+                <div class="project-links"><a class="btn btn-solid" href="https://parrot-tries.github.io/ghostcheck/" target="_blank" rel="noopener">Open project</a><a class="btn btn-outline" href="https://github.com/Parrot-tries/ghostcheck" target="_blank" rel="noopener">Source</a></div>
                 <details class="case-notes">
                   <summary>Case study</summary>
                   <div class="case-body">
@@ -690,10 +693,10 @@
                 <li>Ten deterministic consistency rules, each with file and line evidence</li>
                 <li>Accept, reject or reset every finding; export a unified patch, never apply it</li>
                 <li>Bounded Git history inspection for deleted or renamed components</li>
-                <li>45 unit tests and 8 Playwright end-to-end tests on Windows</li>
+                <li>52 unit and integration tests across 8 files and 8 Playwright end-to-end tests</li>
                       </ul>
                     </div>
-                    <dl class="case-stats"><div><dt>Rules</dt><dd>10</dd></div><div><dt>Severities</dt><dd>4</dd></div><div><dt>Tests</dt><dd>45</dd></div><div><dt>Model calls</dt><dd>0</dd></div></dl>
+                    <dl class="case-stats"><div><dt>Rules</dt><dd>10</dd></div><div><dt>Severities</dt><dd>4</dd></div><div><dt>Tests</dt><dd>52</dd></div><div><dt>Model calls</dt><dd>0</dd></div></dl>
                     <div class="case-block">
                       <h4>What's next</h4>
                       <p>Add GitHub API ingestion so a repository can be scanned without cloning it, then share a read-only report for review.</p>

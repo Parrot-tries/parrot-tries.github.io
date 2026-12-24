@@ -35,7 +35,7 @@ The Work section carries seven projects in this order, each with a case study an
 | 01 | Echo Forge | [Parrot-tries/echoforge](https://github.com/Parrot-tries/echoforge) | [Site](https://parrot-tries.github.io/echoforge/) · [Case study](https://parrot-tries.github.io/#project-echoforge) |
 | 02 | Trace Zero | [Parrot-tries/tracezero](https://github.com/Parrot-tries/tracezero) | [Site](https://parrot-tries.github.io/tracezero/) · [Case study](https://parrot-tries.github.io/#project-tracezero) |
 | 03 | Signal | [Parrot-tries/signal-internet-discovery](https://github.com/Parrot-tries/signal-internet-discovery) | [Site](https://parrot-tries.github.io/signal-internet-discovery/) · [Case study](https://parrot-tries.github.io/#project-signal) |
-| 04 | Ghostcheck | [Parrot-tries/ghostcheck](https://github.com/Parrot-tries/ghostcheck) | [Case study](https://parrot-tries.github.io/#project-ghostcheck) |
+| 04 | Ghostcheck | [Parrot-tries/ghostcheck](https://github.com/Parrot-tries/ghostcheck) | [Site](https://parrot-tries.github.io/ghostcheck/) · [Case study](https://parrot-tries.github.io/#project-ghostcheck) |
 | 05 | Scriptguard | [Parrot-tries/scriptguard](https://github.com/Parrot-tries/scriptguard) | [Case study](https://parrot-tries.github.io/#project-scriptguard) |
 | 06 | Lore | [Parrot-tries/lore](https://github.com/Parrot-tries/lore) | [Site](https://parrot-tries.github.io/lore/) · [Case study](https://parrot-tries.github.io/#project-lore) |
 | 07 | Round log | [demos/game-stats.html](demos/game-stats.html) | [Demo](https://parrot-tries.github.io/demos/game-stats.html) · [Case study](https://parrot-tries.github.io/#project-game-stats) |
