@@ -8,6 +8,8 @@ One static page, a monochrome poster in black, white and cream, plus a
 printable résumé page. No framework, no build step. Plain HTML, CSS and
 JavaScript, with a Worker for the guestbook and a small Worker for the map data.
 
+![Portfolio share card: black poster with cream Fraunces type](og.png)
+
 Live: https://parrot-tries.github.io/ (GitHub Pages)
 Free domains in review: `sugat.is-a.dev` (is-a-dev/register PR #66077) and `sugat.is-a.bot` (free-domains/is-a.bot PR #1076)
 Short links: https://is.gd/sugat and https://is.gd/sugatbhattarai, both land on the portfolio.
@@ -21,7 +23,7 @@ client calls it cross-origin (`guestbook.js`), so `worker.js` allows
 
 ## Contents
 
-- [Projects](#projects) · [Design rules](#design-rules) · [Files](#files) · [Change the content](#change-the-content) · [Run it](#run-it)
+- [Projects](#projects) · [Design rules](#design-rules) · [Files](#files) · [Change the content](#change-the-content) · [Run it](#run-it) · [Checks](#checks)
 - [Search engines and IndexNow](#search-engines-and-indexnow) · [Guestbook and database](#guestbook-and-database) · [Headers](#headers) · [The page](#the-page) · [Demo pages](#demo-pages) · [Old links](#old-links)
 
 ## Projects
@@ -101,6 +103,7 @@ favicon.ico           16px + 32px icon
 apple-touch-icon.png  180px touch icon
 og.png                1200x630 share card (black poster, cream type, Fraunces)
 site.webmanifest      name, colours and icons
+.nojekyll             tells GitHub Pages to serve the files as-is
 robots.txt
 sitemap.xml
 data/countries.json   country borders, cut from Natural Earth (public domain)
@@ -145,6 +148,15 @@ Worker API. The demo pages open from `demos/`, and the résumé is at
 `/resume.html`.
 
 With Wrangler, `wrangler pages dev .` serves the Worker and assets together.
+
+## Checks
+
+There is no build step and no test runner in the repository. Before pushing a change:
+
+- Run `node --check` on each script: `config.js`, `app.js`, `globe.js`, `globe-worker.js`, `guestbook.js`, `worker.js`.
+- Open the page at 360, 768 and 1440 px: no horizontal scroll, no console errors, the mobile menu opens and closes with Escape, and every local link and `#anchor` resolves.
+- On a plain static server, confirm the guestbook shows its offline message; on the live site, confirm notes still load and save.
+- Bump the `?v=` query on changed CSS or JS, keep the `dateModified` values in the JSON-LD current, and leave the copy free of em dashes.
 
 ## Search engines and IndexNow
 
