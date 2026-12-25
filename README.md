@@ -27,9 +27,18 @@ client calls it cross-origin (`guestbook.js`), so `worker.js` allows
 `https://sugat.is-a.dev`, `https://sugat.is-a.bot`,
 `https://parrot-tries.github.io` and its own host, and answers `OPTIONS`.
 
+## Stack
+
+- **Markup and styling:** hand-written HTML and CSS, one design-system stylesheet (`styles.css`) with colour tokens and theme flips, plus `page.css` for the résumé, legal and utility pages. No preprocessor, no utility framework, no build step.
+- **Typography:** self-hosted Fraunces variable font (normal and italic) for display, numerals, clocks and the wordmark; system sans and mono for body copy and labels. No third-party font requests.
+- **Interaction:** plain JavaScript modules. `app.js` handles the NPT clocks, the live performance readout, copy buttons, the full-screen mobile menu and the map hover sync. `globe.js` and `globe-worker.js` draw the canvas globe and build its geometry in a Web Worker. `guestbook.js` is the guestbook client.
+- **Guestbook API:** `worker.js` serves the static files, answers `/api/guestbook`, runs moderation calls, adds security headers and stores notes in a D1 database (binding `DB`).
+- **Discoverability:** JSON-LD (`WebSite`, `ProfilePage`, `Person`, `OfferCatalog`, `ItemList`), Open Graph and Twitter cards, `sitemap.xml`, `robots.txt` and an IndexNow ping script.
+- **Hosting:** GitHub Pages serves the static files as-is (`.nojekyll`); the Worker API runs on its own host and allows the Pages origin plus both custom domains.
+
 ## Contents
 
-- [Projects](#projects) · [Design rules](#design-rules) · [Files](#files) · [Change the content](#change-the-content) · [Run it](#run-it) · [Checks](#checks)
+- [Stack](#stack) · [Projects](#projects) · [Design rules](#design-rules) · [Accessibility](#accessibility) · [Files](#files) · [Change the content](#change-the-content) · [Run it](#run-it) · [Checks](#checks)
 - [Search engines and IndexNow](#search-engines-and-indexnow) · [Guestbook and database](#guestbook-and-database) · [Headers](#headers) · [The page](#the-page) · [Demo pages](#demo-pages) · [Old links](#old-links)
 
 ## Projects
@@ -45,6 +54,20 @@ The Work section carries seven projects in this order, each with a case study an
 | 05 | Scriptguard | [Parrot-tries/scriptguard](https://github.com/Parrot-tries/scriptguard) | [Case study](https://parrot-tries.github.io/#project-scriptguard) |
 | 06 | Lore | [Parrot-tries/lore](https://github.com/Parrot-tries/lore) | [Site](https://parrot-tries.github.io/lore/) · [Case study](https://parrot-tries.github.io/#project-lore) |
 | 07 | Round log | [demos/game-stats.html](demos/game-stats.html) | [Demo](https://parrot-tries.github.io/demos/game-stats.html) · [Case study](https://parrot-tries.github.io/#project-game-stats) |
+
+### Measured outcomes
+
+Every Work card ends with a "Measured" strip. Each figure is a shipped count or test result taken from the project's own repository:
+
+| Project | Measured outcome |
+| --- | --- |
+| Echo Forge | 91 tests · 5 crates · 2 migrations · 0 telemetry |
+| Trace Zero | 84 tests in 11 files · 15 actions · 5 + 2 journeys · 2 / 2 workflows |
+| Signal | 24 signals · 6 territories · 5 classes · 29 QA checks |
+| Ghostcheck | 10 rules · 4 severities · 52 tests in 8 files · 0 model calls |
+| Scriptguard | 9 checks · 270 tests · Devanagari shaping · 0 OCR |
+| Lore | 254 tests · 88% coverage · 5 mechanics · 0 network code |
+| Round log | 28 KB · 20 rounds · 3 metrics · 0 chart libraries |
 
 ## Design rules
 
@@ -75,6 +98,15 @@ The Work section carries seven projects in this order, each with a case study an
 - No third-party font requests, no analytics, no cookies, no localStorage on
   the public pages.
 - No em dashes in copy.
+
+## Accessibility
+
+- A skip link jumps to `<main>`. Navigation landmarks are labelled, and every section is tied to its heading with `aria-labelledby`.
+- Native controls throughout: `<button>`, `<a>`, `<details>` / `<summary>` for case studies and the mobile menu, and labelled inputs on the guestbook form. The full-screen menu locks page scroll, closes on Escape and returns focus to its summary.
+- `:focus-visible` outlines on links, buttons and fields; decorative separators, rulers and the emblem are `aria-hidden`.
+- The globe canvas carries `role="img"` and a full text alternative. The seven province rows are focusable (`tabindex="0"`) and highlight their pin on hover or focus through a custom event.
+- Motion is limited to short colour, border and 1.025 cover transitions; all of it is disabled under `prefers-reduced-motion`.
+- `resume.html` ships its own print styles so the résumé prints cleanly from the browser.
 
 ## Files
 
