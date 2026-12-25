@@ -2,6 +2,10 @@
 
 **Seven shipped projects, case studies and measured outcomes. Hand-built HTML, CSS and JavaScript, no framework, no build step.**
 
+[![Stack: HTML, CSS and JavaScript](https://img.shields.io/badge/stack-HTML%20%C2%B7%20CSS%20%C2%B7%20JS-0e0d0b)](https://developer.mozilla.org/docs/Web)
+[![No build step](https://img.shields.io/badge/build%20step-none-0e0d0b)](#run-it)
+[![Hosted on GitHub Pages](https://img.shields.io/badge/hosted%20on-GitHub%20Pages-0e0d0b?logo=githubpages&logoColor=f4efe3)](https://parrot-tries.github.io/)
+
 [Live site](https://parrot-tries.github.io/) · [Résumé](https://parrot-tries.github.io/resume.html) · [Work](https://parrot-tries.github.io/#work) · [Guestbook](https://parrot-tries.github.io/#guestbook)
 
 One static page, a monochrome poster in black, white and cream, plus a
@@ -10,13 +14,15 @@ JavaScript, with a Worker for the guestbook and a small Worker for the map data.
 
 ![Portfolio share card: black poster with cream Fraunces type](og.png)
 
-Live: https://parrot-tries.github.io/ (GitHub Pages)
-Free domains in review: `sugat.is-a.dev` (is-a-dev/register PR #66077) and `sugat.is-a.bot` (free-domains/is-a.bot PR #1076)
-Short links: https://is.gd/sugat and https://is.gd/sugatbhattarai, both land on the portfolio.
+## Status and links
+
+- **Live:** <https://parrot-tries.github.io/> (GitHub Pages)
+- **Custom domains:** `sugat.is-a.dev` (is-a-dev/register PR #66077) and `sugat.is-a.bot` (free-domains/is-a.bot PR #1076) are both merged and their CNAME records point at `parrot-tries.github.io`. The GitHub Pages custom-domain binding and `CNAME` file are not attached yet, so both domains return 404 until that step is done.
+- **Short links:** <https://is.gd/sugatbhattarai> lands on the portfolio. <https://is.gd/sugat> still targets the older Freebuff deployment.
 
 GitHub Pages serves the files at `https://parrot-tries.github.io/`; canonical,
-Open Graph, JSON-LD and `sitemap.xml` all point there until one of the free
-domains resolves. The guestbook API runs on the Freebuff Worker, and the Pages
+Open Graph, JSON-LD and `sitemap.xml` all point there until a custom domain is
+attached. The guestbook API runs on the Freebuff Worker, and the Pages
 client calls it cross-origin (`guestbook.js`), so `worker.js` allows
 `https://sugat.is-a.dev`, `https://sugat.is-a.bot`,
 `https://parrot-tries.github.io` and its own host, and answers `OPTIONS`.
