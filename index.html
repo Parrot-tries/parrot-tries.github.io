@@ -89,7 +89,7 @@
               "@id": "https://parrot-tries.github.io/#person"
             },
             "inLanguage": "en",
-            "dateModified": "2026-12-21",
+            "dateModified": "2026-12-26",
             "primaryImageOfPage": {
               "@type": "ImageObject",
               "url": "https://parrot-tries.github.io/og.png",
@@ -204,8 +204,8 @@
             "@type": "ItemList",
             "@id": "https://parrot-tries.github.io/#work",
             "name": "Selected work by Sugat Bhattarai",
-            "description": "Seven projects I have designed, built and shipped, from local-first developer tools to live data pages. Each one covers the problem, the hard part and what comes next.",
-            "numberOfItems": 7,
+            "description": "Eight projects I have designed and built, from local-first developer tools to live data pages and a desktop ambient engine. Each one covers the problem, the hard part and what comes next.",
+            "numberOfItems": 8,
             "itemListElement": [
               {
                 "@type": "ListItem",
@@ -340,6 +340,26 @@
                   "creator": {
                     "@id": "https://parrot-tries.github.io/#person"
                   }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 8,
+                "item": {
+                  "@type": "CreativeWork",
+                  "@id": "https://parrot-tries.github.io/#project-ambientvellum",
+                  "name": "AmbientVellum",
+                  "url": "https://github.com/Parrot-tries/ambientvellum",
+                  "description": "A cross-device ambient desktop engine in Tauri v2 with a live shader wallpaper, adaptive palette and floating island. Phase 1 ships the three-window skeleton, a strict typed Rust to React IPC contract and validated settings persisted atomically to disk.",
+                  "genre": "Desktop ambient engine",
+                  "dateCreated": "2026",
+                  "keywords": "Tauri v2, Rust, React 18, TypeScript, WebView2",
+                  "creator": {
+                    "@id": "https://parrot-tries.github.io/#person"
+                  },
+                  "sameAs": [
+                    "https://github.com/Parrot-tries/ambientvellum"
+                  ]
                 }
               }
             ]
@@ -489,7 +509,7 @@
           <header class="section-head">
             <p class="section-label">Work</p>
             <h2 id="workTitle">Selected <em>work</em></h2>
-            <p class="section-lede" id="workIntro">Seven projects I have designed, built and shipped, from local-first developer tools to live data pages. Each one covers the problem, the hard part and what comes next.</p>
+            <p class="section-lede" id="workIntro">Eight projects I have designed and built, from local-first developer tools to live data pages and a desktop ambient engine. Each one covers the problem, the hard part and what comes next.</p>
           </header>
           <div class="ruler" aria-hidden="true"></div>
 
@@ -863,6 +883,59 @@
                 </details>
               </div>
             </article>
+
+            <article class="project" id="project-ambientvellum">
+              <figure class="project-media">
+                <img
+                  src="images/ambientvellum.jpg"
+                  alt="AmbientVellum settings dashboard showing the frosted glass palette preview and overlay controls"
+                  width="1280"
+                  height="800"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+              <div class="project-body">
+                <p class="project-meta">
+                  <span>08</span><span class="sep">·</span><span>Desktop ambient engine</span>
+                  <span class="sep">·</span><span>2026</span>
+                </p>
+                <h3>AmbientVellum</h3>
+                <p class="project-lede">A cross-device ambient desktop engine in Tauri v2: a live shader wallpaper, an adaptive palette and a floating island in one native shell. Phase 1 ships the three-window skeleton, a strict typed IPC contract between Rust and React, and validated settings persisted atomically to disk.</p>
+                <p class="project-outcome"><span class="outcome-label">Measured</span>9 Rust tests · 8 IPC commands · 3 windows · 4.4 MiB release binary</p>
+                <ul class="project-tags"><li>Tauri v2</li><li>Rust</li><li>React 18</li><li>TypeScript</li><li>WebView2</li></ul>
+                <div class="project-links"><a class="btn btn-outline" href="https://github.com/Parrot-tries/ambientvellum" target="_blank" rel="noopener">Source</a></div>
+                <details class="case-notes">
+                  <summary>Case study</summary>
+                  <div class="case-body">
+                    <div class="case-block">
+                      <h4>Problem</h4>
+                      <p>A desktop has three surfaces that never talk to each other: the wallpaper, the widgets floating above it and the settings window that controls them. I wanted one small native shell that owns all three, stays quiet at idle and keeps every setting on the machine.</p>
+                    </div>
+                    <div class="case-block">
+                      <h4>The challenge</h4>
+                      <p>Phase 1 had to make three webviews and one Rust core behave like a single application without loosening the boundary. That meant an IPC contract mirrored on both sides, settings validated in Rust before anything is written, a tray-resident lifecycle where closing Settings hides instead of quits, and error paths that never leave a half-applied state behind.</p>
+                    </div>
+                    <div class="case-block">
+                      <h4>What I built</h4>
+                      <ul>
+                        <li>Tauri v2 shell with three windows (settings, floating island and wallpaper), with overlays hidden at boot until WorkerW attachment lands in Phase 2</li>
+                        <li>Eight typed IPC commands and two Rust-to-TypeScript events mirrored in a shared TypeScript contract</li>
+                        <li>Rust-validated settings for four starter palettes, a 30, 60 or 120 fps ceiling, eco-pause, a battery threshold and reduced motion, persisted atomically to settings.json</li>
+                        <li>Tray icon with a left-click Settings toggle and a native menu for settings, overlay preview and quit; a single-instance lock reveals the running window</li>
+                        <li>Typed error model with stable codes, a serialized settings-write queue, a retryable error banner and rollback when a window toggle only partly succeeds</li>
+                        <li>Nine Rust unit tests, zero clippy warnings and a 4.4 MiB stripped release binary with embedded assets</li>
+                      </ul>
+                    </div>
+                    <dl class="case-stats"><div><dt>Tests</dt><dd>9</dd></div><div><dt>IPC commands</dt><dd>8</dd></div><div><dt>Webviews</dt><dd>3</dd></div><div><dt>Release size</dt><dd>4.4 MiB</dd></div></dl>
+                    <div class="case-block">
+                      <h4>What's next</h4>
+                      <p>Phase 2 parents the wallpaper window behind desktop icons through WorkerW and adds click-through hit-testing, followed by eco-pause, audio-reactive shaders, swappable themes and mobile sync in Phases 3 to 6.</p>
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </article>
           </div>
         </div>
       </section>
@@ -935,7 +1008,7 @@
               <div class="prose" id="aboutBody">
                 <p>My focus is simple: pages that load quickly, read clearly and work for everyone. I handle the design, the front-end code, the data behind it and the deployment, so there is no gap between how a site looks and how it performs.</p>
                 <p>I work in plain HTML, CSS and JavaScript when a project only needs a website, and reach for TypeScript, React, Next.js, Node.js or Python when it needs an application. I test on real phones and slow connections, not only on a desktop browser.</p>
-                <p>I learned by reading source code, shipping projects and fixing what broke. That is still how I work: read the docs, build the smallest version that solves the real problem, measure it, then improve it. The seven projects above are the result, from a local-first tool in Rust to a wallpaper engine in Python.</p>
+                <p>I learned by reading source code, shipping projects and fixing what broke. That is still how I work: read the docs, build the smallest version that solves the real problem, measure it, then improve it. The eight projects above are the result, from a local-first tool in Rust to a wallpaper engine in Python and a desktop ambient engine in Tauri.</p>
                 <p>I am open to freelance projects, remote internships and junior front-end roles where I can contribute, learn from a team and keep shipping useful work.</p>
               </div>
               <h3 class="subhead">How I work</h3>
@@ -957,7 +1030,7 @@
                 <div><dt>Role</dt><dd>Web developer</dd></div>
                 <div><dt>Focus</dt><dd>Fast, accessible websites</dd></div>
                 <div><dt>Stack</dt><dd>HTML, CSS, JavaScript, TypeScript</dd></div>
-                <div><dt>Experience</dt><dd>Self-taught, 7 shipped projects</dd></div>
+                <div><dt>Experience</dt><dd>Self-taught, 8 shipped projects</dd></div>
                 <div><dt>Availability</dt><dd>Open to work</dd></div>
               </dl>
             </aside>
@@ -981,7 +1054,7 @@
               <p class="clock-zone">Asia/Kathmandu, UTC+5:45</p>
             </div>
             <dl class="now-list" id="nowList">
-              <div><dt>Building</dt><dd>New case studies, refinements and fixes across the seven projects above.</dd></div>
+              <div><dt>Building</dt><dd>AmbientVellum Phase 2, with WorkerW wallpaper attachment and click-through, plus refinements across the projects above.</dd></div>
               <div><dt>Learning</dt><dd>Advanced TypeScript patterns, canvas rendering and web performance.</dd></div>
               <div><dt>Improving</dt><dd>Accessibility, metadata and load times on my own projects.</dd></div>
               <div><dt>Reading</dt><dd>Open-source code and technical writing worth learning from.</dd></div>
@@ -996,7 +1069,7 @@
           <div class="band-copy">
             <p class="section-label" id="hireKicker">Availability</p>
             <h2 id="hireTitle">Have a project that needs <em>building?</em></h2>
-            <p class="band-text" id="hireText">I have shipped seven projects that run in production and I am ready for the next one. Tell me what you need, your deadline and any constraints. I will reply with a clear scope, what I can deliver and when.</p>
+            <p class="band-text" id="hireText">I have shipped seven projects that run in production, released AmbientVellum as an open Phase 1, and I am ready for the next one. Tell me what you need, your deadline and any constraints. I will reply with a clear scope, what I can deliver and when.</p>
             <div class="band-actions">
               <a class="btn btn-solid" id="hireMail" href="mailto:sugatbhattarai15@gmail.com">Email me</a>
               <button class="btn btn-outline" id="pitchCopy" type="button">Copy my pitch</button>
@@ -1104,7 +1177,7 @@
                 <li class="stack-row">
                   <h4>Rust</h4>
                   <p class="stack-role">Systems</p>
-                  <p class="stack-note">Echo Forge is a Rust workspace with five crates: Clap for the command line, SQLx for SQLite, explicit error handling and 91 passing tests.</p>
+                  <p class="stack-note">Echo Forge is a Rust workspace with five crates: Clap for the command line, SQLx for SQLite, explicit error handling and 91 passing tests. AmbientVellum pairs a Rust Tauri v2 core with a React shell across eight typed IPC commands.</p>
                   <span class="state is-use">Use</span>
                 </li>
                 <li class="stack-row">
@@ -1402,7 +1475,7 @@
       </div>
     </footer>
 
-    <script src="config.js?v=2026-12-20d" defer></script>
+    <script src="config.js?v=2026-12-26a" defer></script>
     <script src="globe.js?v=2026-12-21c" defer></script>
     <script src="guestbook.js?v=2026-12-20d" defer></script>
     <script src="app.js?v=2026-12-21b" defer></script>

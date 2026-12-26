@@ -1,6 +1,6 @@
 ﻿# Sugat Bhattarai | Portfolio
 
-**Seven shipped projects, case studies and measured outcomes. Hand-built HTML, CSS and JavaScript, no framework, no build step.**
+**Eight shipped projects, case studies and measured outcomes. Hand-built HTML, CSS and JavaScript, no framework, no build step.**
 
 [![Stack: HTML, CSS and JavaScript](https://img.shields.io/badge/stack-HTML%20%C2%B7%20CSS%20%C2%B7%20JS-0e0d0b)](https://developer.mozilla.org/docs/Web)
 [![No build step](https://img.shields.io/badge/build%20step-none-0e0d0b)](#run-it)
@@ -34,6 +34,7 @@ client calls it cross-origin (`guestbook.js`), so `worker.js` allows
 - **Interaction:** plain JavaScript modules. `app.js` handles the NPT clocks, the live performance readout, copy buttons, the full-screen mobile menu and the map hover sync. `globe.js` and `globe-worker.js` draw the canvas globe and build its geometry in a Web Worker. `guestbook.js` is the guestbook client.
 - **Guestbook API:** `worker.js` serves the static files, answers `/api/guestbook`, runs moderation calls, adds security headers and stores notes in a D1 database (binding `DB`).
 - **Discoverability:** JSON-LD (`WebSite`, `ProfilePage`, `Person`, `OfferCatalog`, `ItemList`), Open Graph and Twitter cards, `sitemap.xml`, `robots.txt` and an IndexNow ping script.
+- **Desktop shell:** AmbientVellum pairs a Tauri v2 core in Rust with a React and TypeScript front end in WebView2 across eight typed IPC commands and two events.
 - **Hosting:** GitHub Pages serves the static files as-is (`.nojekyll`); the Worker API runs on its own host and allows the Pages origin plus both custom domains.
 
 ## Contents
@@ -43,7 +44,7 @@ client calls it cross-origin (`guestbook.js`), so `worker.js` allows
 
 ## Projects
 
-The Work section carries seven projects in this order, each with a case study and a measured outcome:
+The Work section carries eight projects in this order, each with a case study and a measured outcome:
 
 | # | Project | Source | Live / case study |
 | --- | --- | --- | --- |
@@ -54,6 +55,7 @@ The Work section carries seven projects in this order, each with a case study an
 | 05 | Scriptguard | [Parrot-tries/scriptguard](https://github.com/Parrot-tries/scriptguard) | [Case study](https://parrot-tries.github.io/#project-scriptguard) |
 | 06 | Lore | [Parrot-tries/lore](https://github.com/Parrot-tries/lore) | [Site](https://parrot-tries.github.io/lore/) · [Case study](https://parrot-tries.github.io/#project-lore) |
 | 07 | Round log | [demos/game-stats.html](demos/game-stats.html) | [Demo](https://parrot-tries.github.io/demos/game-stats.html) · [Case study](https://parrot-tries.github.io/#project-game-stats) |
+| 08 | AmbientVellum | [Parrot-tries/ambientvellum](https://github.com/Parrot-tries/ambientvellum) | [Case study](https://parrot-tries.github.io/#project-ambientvellum) |
 
 ### Measured outcomes
 
@@ -68,6 +70,7 @@ Every Work card ends with a "Measured" strip. Each figure is a shipped count or 
 | Scriptguard | 9 checks · 270 tests · Devanagari shaping · 0 OCR |
 | Lore | 254 tests · 88% coverage · 5 mechanics · 0 network code |
 | Round log | 28 KB · 20 rounds · 3 metrics · 0 chart libraries |
+| AmbientVellum | 9 Rust tests · 8 IPC commands · 3 windows · 4.4 MiB release binary |
 
 ## Design rules
 
@@ -111,7 +114,7 @@ Every Work card ends with a "Measured" strip. Each figure is a shipped count or 
 ## Files
 
 ```
-index.html            the page: black hero + readout band, Work (7 projects in
+index.html            the page: black hero + readout band, Work (8 projects in
                       a poster mosaic with case studies), Services, About,
                       Now, white hire band, Stack, black Map,
                       Guestbook, black Contact, footer
@@ -145,7 +148,7 @@ site.webmanifest      name, colours and icons
 robots.txt
 sitemap.xml
 data/countries.json   country borders, cut from Natural Earth (public domain)
-images/               captures of the live project pages, used as work covers (lazy loaded)
+images/               captures of the live project pages and the AmbientVellum app, used as work covers (lazy loaded)
 fonts/                Fraunces variable woff2 faces (normal and italic), plus
                       the older Instrument Serif faces used by demos/
 demos/weather.html    live weather demo (Open-Meteo)
@@ -256,7 +259,7 @@ footer, white hire band, and warm cream sections between them.
   five-cell grid (Transferred KB, Requests, DOM nodes, Third-party, Kathmandu
   NPT clock) read from the browser's own Performance entries, plus availability
   and the note that nothing is sent anywhere.
-- Work: a 2-column mosaic of seven near-white card projects with 6px top bars
+- Work: a 2-column mosaic of eight near-white card projects with 6px top bars
   cycling black, light stone and warm stone. The first and last projects span
   the full width as horizontal features, the first with its cover on the left
   and the last with its cover on the right. Each card has a cover, a middle-dot
