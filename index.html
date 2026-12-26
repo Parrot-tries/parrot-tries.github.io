@@ -382,7 +382,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=2026-12-21f" />
+    <link rel="stylesheet" href="styles.css?v=2026-12-26a" />
   </head>
 
   <body>
@@ -395,26 +395,23 @@
           <span class="brand-name">Sugat Bhattarai</span>
         </a>
 
-        <nav class="site-nav" aria-label="Sections">
+        <nav class="site-nav" aria-label="Primary">
           <a href="#work">Work</a>
           <a href="#services">Services</a>
           <a href="#about">About</a>
           <a href="#stack">Stack</a>
-          <a href="#map">Map</a>
-          <a href="#guestbook">Guestbook</a>
+          <a href="resume.html">Résumé</a>
         </nav>
 
         <a class="btn btn-solid header-cta" href="#contact">Contact</a>
 
         <details class="nav-menu">
           <summary><span class="menu-open">Menu</span><span class="menu-close">Close</span></summary>
-          <nav aria-label="Sections">
+          <nav aria-label="Mobile">
             <a href="#work">Work</a>
             <a href="#services">Services</a>
             <a href="#about">About</a>
             <a href="#stack">Stack</a>
-            <a href="#map">Map</a>
-            <a href="#guestbook">Guestbook</a>
             <a href="resume.html">Résumé</a>
             <a href="#contact">Contact</a>
           </nav>
@@ -517,7 +514,7 @@
             <article class="project" id="project-echoforge">
               <figure class="project-media">
                 <img
-                  src="images/echoforge.jpg"
+                  src="images/echoforge.webp"
                   alt="Echo Forge project page showing local-first workspace history for Rust projects"
                   width="1280"
                   height="800"
@@ -570,7 +567,7 @@
             <article class="project" id="project-tracezero">
               <figure class="project-media">
                 <img
-                  src="images/tracezero.jpg"
+                  src="images/tracezero.webp"
                   alt="Trace Zero project page showing browser verification reports and test evidence"
                   width="1280"
                   height="800"
@@ -623,7 +620,7 @@
             <article class="project" id="project-signal">
               <figure class="project-media">
                 <img
-                  src="images/signal.jpg"
+                  src="images/signal.webp"
                   alt="Signal curated web archive home page with featured independent websites"
                   width="1280"
                   height="800"
@@ -676,7 +673,7 @@
             <article class="project" id="project-ghostcheck">
               <figure class="project-media">
                 <img
-                  src="images/ghostcheck.jpg"
+                  src="images/ghostcheck.webp"
                   alt="Ghostcheck project page showing repository checks for AI coding instructions"
                   width="1280"
                   height="800"
@@ -729,7 +726,7 @@
             <article class="project" id="project-scriptguard">
               <figure class="project-media">
                 <img
-                  src="images/scriptguard.jpg"
+                  src="images/scriptguard.webp"
                   alt="Scriptguard project page showing document integrity checks and Devanagari shaping"
                   width="1280"
                   height="800"
@@ -782,7 +779,7 @@
             <article class="project" id="project-lore">
               <figure class="project-media">
                 <img
-                  src="images/lore.jpg"
+                  src="images/lore.webp"
                   alt="Lore landing page showing a local wallpaper engine that ages with desktop use"
                   width="1280"
                   height="800"
@@ -835,7 +832,7 @@
             <article class="project" id="project-game-stats">
               <figure class="project-media">
                 <img
-                  src="images/game-stats.jpg"
+                  src="images/game-stats.webp"
                   alt="Round log sample game statistics page with a bar chart and round table"
                   width="1280"
                   height="800"
@@ -887,7 +884,7 @@
             <article class="project" id="project-ambientvellum">
               <figure class="project-media">
                 <img
-                  src="images/ambientvellum.jpg"
+                  src="images/ambientvellum.webp"
                   alt="AmbientVellum settings dashboard showing the frosted glass palette preview and overlay controls"
                   width="1280"
                   height="800"
@@ -1023,7 +1020,7 @@
               </p>
             </div>
 
-            <aside class="about-side" aria-label="Quick facts">
+            <div class="about-side" role="group" aria-label="Quick facts">
               <p class="aside-kicker">Quick facts</p>
               <dl class="facts" id="aboutFacts">
                 <div><dt>Based in</dt><dd>Kathmandu, Nepal</dd></div>
@@ -1033,7 +1030,7 @@
                 <div><dt>Experience</dt><dd>Self-taught, 8 shipped projects</dd></div>
                 <div><dt>Availability</dt><dd>Open to work</dd></div>
               </dl>
-            </aside>
+            </div>
           </div>
         </div>
       </section>
@@ -1069,10 +1066,10 @@
           <div class="band-copy">
             <p class="section-label" id="hireKicker">Availability</p>
             <h2 id="hireTitle">Have a project that needs <em>building?</em></h2>
-            <p class="band-text" id="hireText">I have shipped seven projects that run in production, released AmbientVellum as an open Phase 1, and I am ready for the next one. Tell me what you need, your deadline and any constraints. I will reply with a clear scope, what I can deliver and when.</p>
+            <p class="band-text" id="hireText">I have shipped eight projects across local-first tools, live sites and a desktop app, and released AmbientVellum as an open Phase 1. I am ready for the next one. Tell me what you need, your deadline and any constraints. I will reply with a clear scope, what I can deliver and when.</p>
             <div class="band-actions">
               <a class="btn btn-solid" id="hireMail" href="mailto:sugatbhattarai15@gmail.com">Email me</a>
-              <button class="btn btn-outline" id="pitchCopy" type="button">Copy my pitch</button>
+              <button class="btn btn-outline" id="pitchCopy" type="button">Copy short bio</button>
               <a class="btn btn-outline" href="resume.html">Résumé</a>
             </div>
             <p class="copy-status" id="pitchStatus" role="status" aria-live="polite"></p>
@@ -1152,7 +1149,13 @@
                 <li class="stack-row">
                   <h4>SQLite</h4>
                   <p class="stack-role">Storage</p>
-                  <p class="stack-note">Local storage for the guestbook, Echo Forge history and Trace Zero runs. Embedded, easy to back up and private by default.</p>
+                  <p class="stack-note">Relational storage for Echo Forge history and Trace Zero runs, plus the D1 database behind the guestbook. Embedded, easy to back up and private by default.</p>
+                  <span class="state is-use">Use</span>
+                </li>
+                <li class="stack-row">
+                  <h4>Cloudflare Workers</h4>
+                  <p class="stack-role">Edge runtime</p>
+                  <p class="stack-note">The guestbook API runs on a Worker over D1 storage, with salted request keys, moderation throttles and CORS limited to the portfolio origins.</p>
                   <span class="state is-use">Use</span>
                 </li>
               </ul>
@@ -1404,7 +1407,7 @@
                   </div>
                   <div>
                     <dt>Reply time</dt>
-                    <dd id="contactNote">I reply to every message. Usually within one working day.</dd>
+                    <dd id="contactNote">I reply to every message, usually within one working day.</dd>
                   </div>
                 </dl>
               </div>
@@ -1447,7 +1450,7 @@
           </p>
           <a class="footer-mail" href="mailto:sugatbhattarai15@gmail.com">sugatbhattarai15@gmail.com</a>
         </div>
-        <nav class="footer-col" aria-label="Sections">
+        <nav class="footer-col" aria-label="Footer sections">
           <p class="footer-label">Sections</p>
           <a href="#work">Work</a>
           <a href="#services">Services</a>

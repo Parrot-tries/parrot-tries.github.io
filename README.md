@@ -79,13 +79,16 @@ Every Work card ends with a "Measured" strip. Each figure is a shipped count or 
   `#e9e2d3` and `#ded6c4`, black `#0e0d0b`, white `#ffffff`, warm stone
   `#6e685d` and `#b9b1a0`, body ink `#3b3833`, muted `#625e57`, faint `#8a857b`.
   Every other tone is black or cream at reduced opacity.
+- Project covers are WebP captures displayed in grayscale (`filter: grayscale(1)
+  contrast(1.04)`), so the Work mosaic stays inside the monochrome palette.
 - Colour-blocked sections flip a token set instead of adding new rules:
   `.theme-night` (black, used on the hero and the map), `.theme-ink` (black,
   used on the contact and footer) and `.band` (white hire band). The readout
   band sits on the black hero with a cream top rule.
 - Poster typography: self-hosted Fraunces (variable, weight 600 to 900, normal
   and italic) for headings, numerals, clocks and the wordmark; system sans for
-  body copy; system mono for labels.
+  body copy; system mono for labels. Headings balance their lines and paragraphs
+  use `text-wrap: pretty` where the browser supports it.
 - Section kickers are plain words with an accent square. A tick-marked ruler
   (SVG mask, solid colour) sits under every section head.
 - No pill shapes. Buttons, chips and cards use a 2px radius.
@@ -148,7 +151,8 @@ site.webmanifest      name, colours and icons
 robots.txt
 sitemap.xml
 data/countries.json   country borders, cut from Natural Earth (public domain)
-images/               captures of the live project pages and the AmbientVellum app, used as work covers (lazy loaded)
+images/               WebP captures (1280x800) of the live project pages and the AmbientVellum app, used as
+                      work covers (lazy loaded, shown in grayscale)
 fonts/                Fraunces variable woff2 faces (normal and italic), plus
                       the older Instrument Serif faces used by demos/
 demos/weather.html    live weather demo (Open-Meteo)
@@ -244,11 +248,12 @@ built as a stack of solid tone blocks: black hero and map, black contact and
 footer, white hire band, and warm cream sections between them.
 
 - Header: black bar with a cream SB monogram, sentence-case links (Work,
-  Services, About, Stack, Map, Guestbook) and a cream Contact button. Below
-  980px it collapses to a `<details>` button that opens a full-screen black
-  overlay menu with numbered Fraunces links (01 Work to 08 Contact, plus
-  Résumé). `app.js` locks page scroll while it is open and closes it on Escape
-  (refocusing the summary), on outside click and on link click.
+  Services, About, Stack, Résumé) and a cream Contact button. Map and Guestbook
+  stay linked from the footer. Below 980px the header collapses to a `<details>`
+  button that opens a full-screen black overlay menu with numbered Fraunces
+  links (01 Work to 06 Contact). `app.js` locks page scroll while it is open
+  and closes it on Escape (refocusing the summary), on outside click and on
+  link click.
 - Hero (`.theme-night`): mono strip with place and coordinates, the roundel
   emblem, a three-line Fraunces lockup: the name "Sugat Bhattarai" alone on
   its masthead line (`.h1-name`, cream, weight 800, 0.92 leading), the claim
@@ -262,23 +267,25 @@ footer, white hire band, and warm cream sections between them.
 - Work: a 2-column mosaic of eight near-white card projects with 6px top bars
   cycling black, light stone and warm stone. The first and last projects span
   the full width as horizontal features, the first with its cover on the left
-  and the last with its cover on the right. Each card has a cover, a middle-dot
-  meta row, title, lede, a "Measured" outcome strip with a black left bar,
-  tags, Open and Source buttons, and a native `<details>` case study (problem,
-  the challenge, what I built, four stat cells, what's next).
+  and the last with its cover on the right. Each card has a grayscale WebP
+  cover, a middle-dot meta row, title, lede, a "Measured" outcome strip with a
+  black left bar, tags, Open and Source buttons, and a native `<details>` case
+  study (problem, the challenge, what I built, four stat cells, what's next).
 - Services: three tone-block cards (black with cream text, white with black
   text, cream shade with black text), each with a Fraunces numeral, title,
-  summary and a square-bullet deliverables list pinned to the bottom.
+  summary and a square-bullet deliverables list pinned to the bottom. On desktop
+  the cards use `grid-template-rows: subgrid`, so headings, summaries and lists
+  share their rows and line up across all three columns.
 - About: Fraunces lead, short bio, numbered working method, a "View résumé"
   button and a black "Quick facts" panel with a white top bar.
 - Now: a black clock card with cream Fraunces digits beside five rows
   (Building, Learning, Improving, Reading, Open to).
 - Hire band: white band with black copy, a warm stone italic accent word, Email
-  and Copy my pitch buttons, Résumé, and a 2x2 grid of cream role cells with
+  and Copy short bio buttons, Résumé, and a 2x2 grid of cream role cells with
   mono 01 to 04 counters.
-- Stack: three static side-by-side panels (Front-end 5, Back-end & data 3,
-  Languages & systems 4) with black, warm stone and light stone top bars. All
-  rows are always visible; there are no tabs and nothing is hidden.
+- Stack: three equal-height static side-by-side panels (Front-end 5, Back-end
+  & data 4, Languages & systems 4) with black, warm stone and light stone top
+  bars. All rows are always visible; there are no tabs and nothing is hidden.
 - Map (`.theme-night`): black block with a near-black globe stage (charcoal
   ocean, stone land, cream Nepal, ink province pins), facts on a charcoal card,
   and the seven provinces of Nepal on charcoal cards with cream capitals.
