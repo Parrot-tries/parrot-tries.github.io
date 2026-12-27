@@ -89,7 +89,7 @@
               "@id": "https://parrot-tries.github.io/#person"
             },
             "inLanguage": "en",
-            "dateModified": "2026-12-26",
+            "dateModified": "2026-12-27",
             "primaryImageOfPage": {
               "@type": "ImageObject",
               "url": "https://parrot-tries.github.io/og.png",
@@ -204,8 +204,8 @@
             "@type": "ItemList",
             "@id": "https://parrot-tries.github.io/#work",
             "name": "Selected work by Sugat Bhattarai",
-            "description": "Eight projects I have designed and built, from local-first developer tools to live data pages and a desktop ambient engine. Each one covers the problem, the hard part and what comes next.",
-            "numberOfItems": 8,
+            "description": "Nine projects I have designed and built, from local-first developer tools to a browser drum studio and a desktop ambient engine. Each one covers the problem, the hard part and what comes next.",
+            "numberOfItems": 9,
             "itemListElement": [
               {
                 "@type": "ListItem",
@@ -361,6 +361,33 @@
                     "https://github.com/Parrot-tries/ambientvellum"
                   ]
                 }
+              },
+              {
+                "@type": "ListItem",
+                "position": 9,
+                "item": {
+                  "@type": "SoftwareSourceCode",
+                  "@id": "https://parrot-tries.github.io/#project-velokit",
+                  "name": "VeloKit",
+                  "url": "https://github.com/Parrot-tries/velokit",
+                  "codeRepository": "https://github.com/Parrot-tries/velokit",
+                  "description": "An open-source drum-learning rhythm game and practice studio for the browser and Windows desktop. A falling-note canvas highway, ten-piece SVG kit, AudioWorklet clock, Web MIDI Learn, calibration wizard, waveform chart editor, Rust DSP crate compiled to WebAssembly, four CC0 starter grooves, and a desktop YouTube link importer that caches audio locally for Studio and Play. A Start here guide opens the app, a four-beat count-in leads fresh playback, and the percussion gate keeps tonal-only songs free of phantom drum hits.",
+                  "genre": "Drum practice studio",
+                  "dateCreated": "2026",
+                  "softwareVersion": "1.2.0",
+                  "operatingSystem": "Windows 10/11, Web browser",
+                  "downloadUrl": "https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe",
+                  "license": "https://opensource.org/license/mit",
+                  "programmingLanguage": ["TypeScript", "Rust"],
+                  "keywords": "TypeScript, Next.js, Rust, WebAssembly, Web Audio, Web MIDI, Canvas, Zod",
+                  "creator": {
+                    "@id": "https://parrot-tries.github.io/#person"
+                  },
+                  "sameAs": [
+                    "https://github.com/Parrot-tries/velokit",
+                    "https://github.com/Parrot-tries/velokit/releases"
+                  ]
+                }
               }
             ]
           }
@@ -382,7 +409,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=2026-12-26a" />
+    <link rel="stylesheet" href="styles.css?v=2026-12-27a" />
   </head>
 
   <body>
@@ -506,7 +533,7 @@
           <header class="section-head">
             <p class="section-label">Work</p>
             <h2 id="workTitle">Selected <em>work</em></h2>
-            <p class="section-lede" id="workIntro">Eight projects I have designed and built, from local-first developer tools to live data pages and a desktop ambient engine. Each one covers the problem, the hard part and what comes next.</p>
+            <p class="section-lede" id="workIntro">Nine projects I have designed and built, from local-first developer tools to a browser drum studio and a desktop ambient engine. Each one covers the problem, the hard part and what comes next.</p>
           </header>
           <div class="ruler" aria-hidden="true"></div>
 
@@ -933,6 +960,112 @@
                 </details>
               </div>
             </article>
+
+            <article class="project" id="project-velokit">
+              <figure class="project-media">
+                <img
+                  src="images/velokit.webp"
+                  alt="VeloKit landing page showing the flat print-sheet hero, Windows installer download and beginner start guide"
+                  width="1280"
+                  height="800"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+              <div class="project-body">
+                <p class="project-meta">
+                  <span>09</span><span class="sep">·</span><span>Drum practice studio</span>
+                  <span class="sep">·</span><span>2026</span>
+                </p>
+                <h3>VeloKit</h3>
+                <p class="project-lede">An open-source drum-learning rhythm game and practice studio for the browser and Windows desktop. Canvas falling-note highway, playable ten-piece SVG kit, AudioWorklet clock, Web MIDI Learn, calibration wizard, waveform chart editor and a Rust DSP crate compiled to WebAssembly. The Windows app adds a YouTube link importer that caches audio locally, auto-charts it and preloads it in Play. A Start here page opens the app with three plain-language steps and an Easy mode, fresh playback starts with a four-beat count-in, guide hits stay off for recorded songs and a broadband percussion gate keeps drumless tracks from picking up phantom drum hits.</p>
+                <p class="project-outcome"><span class="outcome-label">Measured</span>56&nbsp;TypeScript&nbsp;tests&nbsp;· 7&nbsp;desktop&nbsp;tests&nbsp;· 20&nbsp;Rust&nbsp;tests&nbsp;· 15&nbsp;Playwright&nbsp;checks&nbsp;· 0&nbsp;uploads</p>
+                <ul class="project-tags"><li>TypeScript</li><li>Next.js</li><li>Rust</li><li>WebAssembly</li><li>Electron</li><li>Windows</li></ul>
+                <div class="project-links"><a class="btn btn-solid" href="https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe" target="_blank" rel="noopener">Download VeloKit-Setup.exe</a><a class="btn btn-outline" href="https://github.com/Parrot-tries/velokit" target="_blank" rel="noopener">Source</a><a class="btn btn-outline" href="https://github.com/Parrot-tries/velokit/releases/tag/v1.2.0" target="_blank" rel="noopener">Release notes</a><a class="btn btn-outline" href="#velokitUpdater">Updater</a></div>
+                <details class="case-notes">
+                  <summary>Case study</summary>
+                  <div class="case-body">
+                    <div class="case-block">
+                      <h4>Problem</h4>
+                      <p>Drum practice usually splits across a metronome, a PDF of notation, a video and a game that hides its timing model. I wanted one local-first room where a player can read falling notes, hit a responsive kit, loop two bars and see exactly how early or late every hit landed.</p>
+                    </div>
+                    <div class="case-block">
+                      <h4>The challenge</h4>
+                      <p>Timing had to be honest and testable. Judging runs on the AudioContext clock through a dedicated worklet, offsets live in one explicit formula, and the canvas highway and SVG kit animate outside React so the UI stays smooth under a stream of notes. The Rust crate mirrors the same chart contract as the TypeScript schema, and the auto-chart worker falls back to a pure-TypeScript FFT when the WASM package is not built.</p>
+                    </div>
+                    <div class="case-block">
+                      <h4>What I built</h4>
+                      <ul>
+                        <li>pnpm + Turborepo monorepo: Next.js 16 client, shared Zod chart schema and crates/velokit-dsp</li>
+                        <li>Canvas falling-note highway, ten-piece SVG kit, A-B loop with note re-arm, 0.50× to 1.25× speed, metronome and hit guide</li>
+                        <li>Beginner Start here page and Easy mode: plain-language steps, a ten-pad key map, 0.65× speed with the metronome, and a four-beat count-in before fresh playback</li>
+                        <li>Percussion gate in the Rust WASM and TypeScript onset detectors: spectral flatness and high/mid tail checks plus an isolated-kick branch cut tonal-only tracks from hundreds of false hits to near zero</li>
+                        <li>AudioWorklet clock with allocation-free process(), seqlock SharedArrayBuffer telemetry when cross-origin isolated, MessagePort fallback otherwise</li>
+                        <li>Judging at ±35 ms Perfect, ±75 ms Great, ±120 ms Good, with calibration wizard, Web MIDI Learn and telemetry drawer</li>
+                        <li>Chart studio: local audio decode, waveform timeline, .velokit.json import/export, .mid import and experimental auto-chart worker with phase-aligned grid snapping</li>
+                        <li>Windows desktop app (Electron 45): local Next.js server on 127.0.0.1 with SharedArrayBuffer telemetry, bundled yt-dlp helper, YouTube link import and paste-a-link auto-chart</li>
+                        <li>Cache-first re-import: IndexedDB audio cache shared by Studio and Play, saved link charts reopen with no second download; guide hits default off for recorded audio</li>
+                        <li>Four CC0 starter grooves synthesized at runtime; CI runs Web, Rust and WASM jobs</li>
+                      </ul>
+                    </div>
+                    <dl class="case-stats"><div><dt>TypeScript tests</dt><dd>56</dd></div><div><dt>Desktop tests</dt><dd>7</dd></div><div><dt>Rust tests</dt><dd>20</dd></div><div><dt>Playwright checks</dt><dd>15</dd></div></dl>
+                    <div class="case-block">
+                      <h4>What's next</h4>
+                      <p>Track the release channel from the updater below, add more CC0 groove packs, sign the Windows installer to drop the SmartScreen prompt, and keep improving pad classification while leaving the timing model and local-first defaults unchanged.</p>
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </article>
+          </div>
+
+          <div class="velokit-updater theme-ink" id="velokitUpdater" aria-labelledby="velokitUpdaterTitle">
+            <div class="vu-head">
+              <p class="vu-label">VeloKit updater</p>
+              <h3 id="velokitUpdaterTitle">Release channel</h3>
+              <p class="vu-status" id="vuStatus" role="status" aria-live="polite">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="vuStatusText">Up to date · v1.2.0 is the latest release</span>
+              </p>
+            </div>
+            <dl class="vu-facts">
+              <div><dt>Installed build</dt><dd id="vuInstalled">v1.2.0</dd></div>
+              <div><dt>Latest release</dt><dd id="vuLatest">v1.2.0</dd></div>
+              <div><dt>Published</dt><dd id="vuPublished">27 Dec 2026</dd></div>
+              <div><dt>Channel</dt><dd id="vuChannel">Stable</dd></div>
+            </dl>
+            <div class="vu-releases">
+              <p class="vu-releases-label">Recent releases</p>
+              <ol class="vu-notes" id="vuNotes">
+                <li>
+                  <a href="https://github.com/Parrot-tries/velokit/releases/tag/v1.2.0" target="_blank" rel="noopener">
+                    <span class="vu-version">v1.2.0</span>
+                    <span class="vu-name">Start here, four-beat count-in and no phantom drums</span>
+                    <span class="vu-date">27 Dec 2026</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://github.com/Parrot-tries/velokit/releases/tag/v1.1.1" target="_blank" rel="noopener">
+                    <span class="vu-version">v1.1.1</span>
+                    <span class="vu-name">Cache-first YouTube re-import and runtime check</span>
+                    <span class="vu-date">27 Dec 2026</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://github.com/Parrot-tries/velokit/releases/tag/v1.1.0" target="_blank" rel="noopener">
+                    <span class="vu-version">v1.1.0</span>
+                    <span class="vu-name">Windows app, YouTube link import and local audio cache</span>
+                    <span class="vu-date">27 Dec 2026</span>
+                  </a>
+                </li>
+              </ol>
+            </div>
+            <div class="vu-actions">
+              <a class="btn btn-solid" id="vuDownload" href="https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe" target="_blank" rel="noopener">Download Windows installer</a>
+              <a class="btn btn-outline" id="vuReleaseLink" href="https://github.com/Parrot-tries/velokit/releases/tag/v1.2.0" target="_blank" rel="noopener">Release notes</a>
+              <button class="btn btn-outline" id="vuCheck" type="button">Check for updates</button>
+              <p class="vu-note" id="vuNote">The updater asks the public GitHub Releases API for the newest VeloKit release, compares it with the installed build and links the notes. No account or token needed.</p>
+            </div>
           </div>
         </div>
       </section>
@@ -1005,7 +1138,7 @@
               <div class="prose" id="aboutBody">
                 <p>My focus is simple: pages that load quickly, read clearly and work for everyone. I handle the design, the front-end code, the data behind it and the deployment, so there is no gap between how a site looks and how it performs.</p>
                 <p>I work in plain HTML, CSS and JavaScript when a project only needs a website, and reach for TypeScript, React, Next.js, Node.js or Python when it needs an application. I test on real phones and slow connections, not only on a desktop browser.</p>
-                <p>I learned by reading source code, shipping projects and fixing what broke. That is still how I work: read the docs, build the smallest version that solves the real problem, measure it, then improve it. The eight projects above are the result, from a local-first tool in Rust to a wallpaper engine in Python and a desktop ambient engine in Tauri.</p>
+                <p>I learned by reading source code, shipping projects and fixing what broke. That is still how I work: read the docs, build the smallest version that solves the real problem, measure it, then improve it. The nine projects above are the result, from a local-first tool in Rust to a browser drum studio, a wallpaper engine in Python and a desktop ambient engine in Tauri.</p>
                 <p>I am open to freelance projects, remote internships and junior front-end roles where I can contribute, learn from a team and keep shipping useful work.</p>
               </div>
               <h3 class="subhead">How I work</h3>
@@ -1027,7 +1160,7 @@
                 <div><dt>Role</dt><dd>Web developer</dd></div>
                 <div><dt>Focus</dt><dd>Fast, accessible websites</dd></div>
                 <div><dt>Stack</dt><dd>HTML, CSS, JavaScript, TypeScript</dd></div>
-                <div><dt>Experience</dt><dd>Self-taught, 8 shipped projects</dd></div>
+                <div><dt>Experience</dt><dd>Self-taught, 9 shipped projects</dd></div>
                 <div><dt>Availability</dt><dd>Open to work</dd></div>
               </dl>
             </div>
@@ -1066,7 +1199,7 @@
           <div class="band-copy">
             <p class="section-label" id="hireKicker">Availability</p>
             <h2 id="hireTitle">Have a project that needs <em>building?</em></h2>
-            <p class="band-text" id="hireText">I have shipped eight projects across local-first tools, live sites and a desktop app, and released AmbientVellum as an open Phase 1. I am ready for the next one. Tell me what you need, your deadline and any constraints. I will reply with a clear scope, what I can deliver and when.</p>
+            <p class="band-text" id="hireText">I have shipped nine projects across local-first tools, live sites, a browser drum studio and a desktop app, and released AmbientVellum as an open Phase 1. I am ready for the next one. Tell me what you need, your deadline and any constraints. I will reply with a clear scope, what I can deliver and when.</p>
             <div class="band-actions">
               <a class="btn btn-solid" id="hireMail" href="mailto:sugatbhattarai15@gmail.com">Email me</a>
               <button class="btn btn-outline" id="pitchCopy" type="button">Copy short bio</button>
@@ -1180,7 +1313,7 @@
                 <li class="stack-row">
                   <h4>Rust</h4>
                   <p class="stack-role">Systems</p>
-                  <p class="stack-note">Echo Forge is a Rust workspace with five crates: Clap for the command line, SQLx for SQLite, explicit error handling and 91 passing tests. AmbientVellum pairs a Rust Tauri v2 core with a React shell across eight typed IPC commands.</p>
+                  <p class="stack-note">Echo Forge is a Rust workspace with five crates: Clap for the command line, SQLx for SQLite, explicit error handling and 91 passing tests. AmbientVellum pairs a Rust Tauri v2 core with a React shell across eight typed IPC commands. VeloKit compiles a Rust DSP crate to WebAssembly for chart validation, MIDI import and onset detection.</p>
                   <span class="state is-use">Use</span>
                 </li>
                 <li class="stack-row">
@@ -1478,9 +1611,10 @@
       </div>
     </footer>
 
-    <script src="config.js?v=2026-12-26a" defer></script>
+    <script src="config.js?v=2026-12-27b" defer></script>
     <script src="globe.js?v=2026-12-21c" defer></script>
     <script src="guestbook.js?v=2026-12-20d" defer></script>
     <script src="app.js?v=2026-12-21b" defer></script>
+    <script src="velokit-updater.js?v=2026-12-27b" defer></script>
   </body>
 </html>

@@ -1,6 +1,6 @@
 ﻿# Sugat Bhattarai | Portfolio
 
-**Eight shipped projects, case studies and measured outcomes. Hand-built HTML, CSS and JavaScript, no framework, no build step.**
+**Nine shipped projects, case studies and measured outcomes. Hand-built HTML, CSS and JavaScript, no framework, no build step.**
 
 [![Stack: HTML, CSS and JavaScript](https://img.shields.io/badge/stack-HTML%20%C2%B7%20CSS%20%C2%B7%20JS-0e0d0b)](https://developer.mozilla.org/docs/Web)
 [![No build step](https://img.shields.io/badge/build%20step-none-0e0d0b)](#run-it)
@@ -31,7 +31,8 @@ client calls it cross-origin (`guestbook.js`), so `worker.js` allows
 
 - **Markup and styling:** hand-written HTML and CSS, one design-system stylesheet (`styles.css`) with colour tokens and theme flips, plus `page.css` for the résumé, legal and utility pages. No preprocessor, no utility framework, no build step.
 - **Typography:** self-hosted Fraunces variable font (normal and italic) for display, numerals, clocks and the wordmark; system sans and mono for body copy and labels. No third-party font requests.
-- **Interaction:** plain JavaScript modules. `app.js` handles the NPT clocks, the live performance readout, copy buttons, the full-screen mobile menu and the map hover sync. `globe.js` and `globe-worker.js` draw the canvas globe and build its geometry in a Web Worker. `guestbook.js` is the guestbook client.
+- **Interaction:** plain JavaScript modules. `app.js` handles the NPT clocks, the live performance readout, copy buttons, the full-screen mobile menu and the map hover sync. `globe.js` and `globe-worker.js` draw the canvas globe and build its geometry in a Web Worker. `guestbook.js` is the guestbook client. `velokit-updater.js` reads the public GitHub Releases API for the VeloKit repository, compares the latest release with the installed build and falls back to the bundled release record when GitHub is unreachable.
+- **VeloKit:** an open-source drum-learning rhythm game and practice studio for the browser and Windows desktop, in TypeScript, Rust, WebAssembly and Electron. The app opens on a beginner Start here page, fresh playback starts with a four-beat count-in, and the auto-chart detector gates out tonal instruments so drumless songs stay clean. The Work card links the Windows installer, source, release notes and the updater ledger; the landing page lives in the `velokit/` project folder.
 - **Guestbook API:** `worker.js` serves the static files, answers `/api/guestbook`, runs moderation calls, adds security headers and stores notes in a D1 database (binding `DB`).
 - **Discoverability:** JSON-LD (`WebSite`, `ProfilePage`, `Person`, `OfferCatalog`, `ItemList`), Open Graph and Twitter cards, `sitemap.xml`, `robots.txt` and an IndexNow ping script.
 - **Desktop shell:** AmbientVellum pairs a Tauri v2 core in Rust with a React and TypeScript front end in WebView2 across eight typed IPC commands and two events.
@@ -44,7 +45,7 @@ client calls it cross-origin (`guestbook.js`), so `worker.js` allows
 
 ## Projects
 
-The Work section carries eight projects in this order, each with a case study and a measured outcome:
+The Work section carries nine projects in this order, each with a case study and a measured outcome:
 
 | # | Project | Source | Live / case study |
 | --- | --- | --- | --- |
@@ -56,6 +57,7 @@ The Work section carries eight projects in this order, each with a case study an
 | 06 | Lore | [Parrot-tries/lore](https://github.com/Parrot-tries/lore) | [Site](https://parrot-tries.github.io/lore/) · [Case study](https://parrot-tries.github.io/#project-lore) |
 | 07 | Round log | [demos/game-stats.html](demos/game-stats.html) | [Demo](https://parrot-tries.github.io/demos/game-stats.html) · [Case study](https://parrot-tries.github.io/#project-game-stats) |
 | 08 | AmbientVellum | [Parrot-tries/ambientvellum](https://github.com/Parrot-tries/ambientvellum) | [Case study](https://parrot-tries.github.io/#project-ambientvellum) |
+| 09 | VeloKit | [Parrot-tries/velokit](https://github.com/Parrot-tries/velokit) | [Download](https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe) · [Release notes](https://github.com/Parrot-tries/velokit/releases/tag/v1.2.0) · [Updater](https://parrot-tries.github.io/#velokitUpdater) · [Case study](https://parrot-tries.github.io/#project-velokit) |
 
 ### Measured outcomes
 
@@ -71,6 +73,7 @@ Every Work card ends with a "Measured" strip. Each figure is a shipped count or 
 | Lore | 254 tests · 88% coverage · 5 mechanics · 0 network code |
 | Round log | 28 KB · 20 rounds · 3 metrics · 0 chart libraries |
 | AmbientVellum | 9 Rust tests · 8 IPC commands · 3 windows · 4.4 MiB release binary |
+| VeloKit | 56 TypeScript tests · 7 desktop tests · 20 Rust tests · 15 Playwright checks · 0 uploads |
 
 ## Design rules
 
@@ -117,18 +120,23 @@ Every Work card ends with a "Measured" strip. Each figure is a shipped count or 
 ## Files
 
 ```
-index.html            the page: black hero + readout band, Work (8 projects in
-                      a poster mosaic with case studies), Services, About,
-                      Now, white hire band, Stack, black Map,
-                      Guestbook, black Contact, footer
+index.html            the page: black hero + readout band, Work (9 projects in
+                      a poster mosaic with case studies plus the VeloKit
+                      updater ledger), Services, About, Now, white hire band,
+                      Stack, black Map, Guestbook, black Contact, footer
 resume.html           printable résumé built on page.css, with print styles
 styles.css            the design system: tokens, colour themes, layout
 page.css              shared shell for the résumé, legal and utility pages
 config.js             runtime values for the scripts: person (name, email,
-                      time zone, pitch, places, provinces) and guestbook limits
+                      time zone, pitch, places, provinces), guestbook limits
+                      and the VeloKit release channel (repo, API URL, installed
+                      version, bundled fallback release)
 app.js                NPT clocks, page readout, copy buttons, full-screen
                       mobile menu (scroll lock, Escape, outside click),
                       province-to-globe hover sync, footer year
+velokit-updater.js    VeloKit release ledger: fetches the public GitHub
+                      Releases API, compares versions, renders up to three
+                      releases and falls back to the bundled record offline
 globe.js              hand-drawn canvas globe, drag to turn, zoom to Nepal,
                       province pins, loads data only near the viewport
 globe-worker.js       builds the globe typed arrays off the main thread
@@ -151,8 +159,8 @@ site.webmanifest      name, colours and icons
 robots.txt
 sitemap.xml
 data/countries.json   country borders, cut from Natural Earth (public domain)
-images/               WebP captures (1280x800) of the live project pages and the AmbientVellum app, used as
-                      work covers (lazy loaded, shown in grayscale)
+images/               WebP captures (1280x800) of the live project pages, the AmbientVellum app and
+                      the VeloKit landing page, used as work covers (lazy loaded, shown in grayscale)
 fonts/                Fraunces variable woff2 faces (normal and italic), plus
                       the older Instrument Serif faces used by demos/
 demos/weather.html    live weather demo (Open-Meteo)
@@ -172,6 +180,11 @@ search engines can index it without running JavaScript. Edit the markup there.
 
 - `person`: name, email, time zone, pitch, places and provinces.
 - `guestbook`: heading, hint and length limits.
+- `velokit`: repository, releases API URL, installed build version, the
+  setup and portable download URLs and the bundled fallback release. When
+  VeloKit publishes a new GitHub release, update `installedVersion` and
+  `latestFallback`, the static updater values in `index.html` and the VeloKit
+  card links so the no-JavaScript view matches.
 
 When you change `styles.css`, `page.css` or a script, bump the `?v=YYYY-MM-DDx`
 query on its `<link>` / `<script>` tags so browsers fetch the new file.
@@ -198,8 +211,9 @@ With Wrangler, `wrangler pages dev .` serves the Worker and assets together.
 
 There is no build step and no test runner in the repository. Before pushing a change:
 
-- Run `node --check` on each script: `config.js`, `app.js`, `globe.js`, `globe-worker.js`, `guestbook.js`, `worker.js`.
+- Run `node --check` on each script: `config.js`, `app.js`, `velokit-updater.js`, `globe.js`, `globe-worker.js`, `guestbook.js`, `worker.js`.
 - Open the page at 360, 768 and 1440 px: no horizontal scroll, no console errors, the mobile menu opens and closes with Escape, and every local link and `#anchor` resolves.
+- Check the VeloKit updater twice: once online (GitHub API answers, status reads "Up to date" or "Update available") and once with `api.github.com` blocked (status reads "GitHub unreachable" and the bundled record stays visible).
 - On a plain static server, confirm the guestbook shows its offline message; on the live site, confirm notes still load and save.
 - Bump the `?v=` query on changed CSS or JS, keep the `dateModified` values in the JSON-LD current, and leave the copy free of em dashes.
 
@@ -239,7 +253,10 @@ before storage and escaped again before display.
 
 `worker.js` adds CSP, HSTS, `X-Content-Type-Options`, `X-Frame-Options`,
 `Referrer-Policy` and `Permissions-Policy` to every response. The CSP is
-self-only: scripts, styles, images and connections all stay on the origin.
+self-only for scripts, styles, images and connections, with one connection
+exception: `connect-src` also allows `https://api.github.com` so the VeloKit
+updater can read the public release list. GitHub Pages itself does not send
+this header; it applies only where the Worker serves the site.
 
 ## The page
 
@@ -264,13 +281,23 @@ footer, white hire band, and warm cream sections between them.
   five-cell grid (Transferred KB, Requests, DOM nodes, Third-party, Kathmandu
   NPT clock) read from the browser's own Performance entries, plus availability
   and the note that nothing is sent anywhere.
-- Work: a 2-column mosaic of eight near-white card projects with 6px top bars
-  cycling black, light stone and warm stone. The first and last projects span
-  the full width as horizontal features, the first with its cover on the left
-  and the last with its cover on the right. Each card has a grayscale WebP
-  cover, a middle-dot meta row, title, lede, a "Measured" outcome strip with a
-  black left bar, tags, Open and Source buttons, and a native `<details>` case
-  study (problem, the challenge, what I built, four stat cells, what's next).
+- Work: a 2-column mosaic of nine near-white card projects with 6px top bars
+  cycling black, light stone and warm stone. The first project (Echo Forge)
+  spans the full width as a horizontal feature with its cover on the left;
+  the other eight pair across four rows, ending with AmbientVellum and
+  VeloKit side by side. Each card has a grayscale WebP cover, a middle-dot
+  meta row, title, lede, a "Measured" outcome strip with a black left bar,
+  tags, action buttons, and a native `<details>` case study (problem, the
+  challenge, what I built, four stat cells, what's next).
+- VeloKit updater: a full-width black ledger under the work grid (inside the
+  Work section) with the installed build, latest GitHub release, publish date,
+  channel, up to three recent releases, a Release notes link and a "Check for
+  updates" button. `velokit-updater.js` fetches the releases on load and on
+  click, sorts by version and writes the status line: up to date, update
+  available, installed build ahead, or GitHub unreachable with the bundled
+  record. Release text is inserted with `textContent`, never `innerHTML`.
+  The "Download Windows installer" button always points at the latest
+  `VeloKit-Setup.exe` asset on GitHub Releases.
 - Services: three tone-block cards (black with cream text, white with black
   text, cream shade with black text), each with a Fraunces numeral, title,
   summary and a square-bullet deliverables list pinned to the bottom. On desktop

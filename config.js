@@ -4,8 +4,8 @@
    All readable page copy now lives directly in index.html (and
    resume.html) so search engines can index it without running
    JavaScript. This file only holds the values the scripts need:
-   clocks, the copy-my-pitch button, the globe pins and guestbook
-   limits.
+   clocks, the copy-my-pitch button, the globe pins, guestbook
+   limits and the VeloKit release channel.
 ------------------------------------------------------------------ */
 
 const SITE_CONFIG = {
@@ -14,7 +14,7 @@ const SITE_CONFIG = {
     email: "sugatbhattarai15@gmail.com",
     timeZone: "Asia/Kathmandu",
     pitch:
-      "Sugat Bhattarai is a web developer in Kathmandu, Nepal, hand-building fast, accessible websites and web applications. Recent work includes Echo Forge, a local-first workspace history tool in Rust; AmbientVellum, a Tauri v2 ambient desktop engine now in Phase 1; Trace Zero, a browser verification platform in TypeScript; Signal, a curated web archive; Ghostcheck and Scriptguard, two developer and document QA tools; and Lore, a local-first Python wallpaper engine. Available for freelance projects, remote internships and junior front-end roles.",
+      "Sugat Bhattarai is a web developer in Kathmandu, Nepal, hand-building fast, accessible websites and web applications. Recent work includes Echo Forge, a local-first workspace history tool in Rust; VeloKit, an open-source browser and Windows drum practice studio in TypeScript and Rust; AmbientVellum, a Tauri v2 ambient desktop engine now in Phase 1; Trace Zero, a browser verification platform in TypeScript; Signal, a curated web archive; Ghostcheck and Scriptguard, two developer and document QA tools; and Lore, a local-first Python wallpaper engine. Available for freelance projects, remote internships and junior front-end roles.",
     places: [
       { label: "Nepal", lat: 27.9, lon: 84.1 },
       { label: "Kathmandu", lat: 27.7172, lon: 85.324 },
@@ -37,5 +37,26 @@ const SITE_CONFIG = {
     maxLength: 140,
     nameMaxLength: 40,
     empty: "No notes yet. Be the first to leave one."
+  },
+
+  /* VeloKit release channel. installedVersion is the build the portfolio
+     speaks for; latestFallback is what the page ships with when GitHub
+     cannot be reached. Keep both in step with a new GitHub release. */
+  velokit: {
+    repo: "Parrot-tries/velokit",
+    apiUrl: "https://api.github.com/repos/Parrot-tries/velokit/releases?per_page=6",
+    releasesUrl: "https://github.com/Parrot-tries/velokit/releases",
+    sourceUrl: "https://github.com/Parrot-tries/velokit",
+    installedVersion: "1.2.0",
+    setupDownloadUrl:
+      "https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe",
+    portableDownloadUrl:
+      "https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Portable.exe",
+    latestFallback: {
+      tag: "v1.2.0",
+      name: "Start here, four-beat count-in and no phantom drums",
+      publishedAt: "2026-12-27T10:44:25Z",
+      url: "https://github.com/Parrot-tries/velokit/releases/tag/v1.2.0"
+    }
   }
 };
