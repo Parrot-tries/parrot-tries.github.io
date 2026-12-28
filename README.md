@@ -32,7 +32,7 @@ client calls it cross-origin (`guestbook.js`), so `worker.js` allows
 - **Markup and styling:** hand-written HTML and CSS, one design-system stylesheet (`styles.css`) with colour tokens and theme flips, plus `page.css` for the résumé, legal and utility pages. No preprocessor, no utility framework, no build step.
 - **Typography:** self-hosted Fraunces variable font (normal and italic) for display, numerals, clocks and the wordmark; system sans and mono for body copy and labels. No third-party font requests.
 - **Interaction:** plain JavaScript modules. `app.js` handles the NPT clocks, the live performance readout, copy buttons, the full-screen mobile menu and the map hover sync. `globe.js` and `globe-worker.js` draw the canvas globe and build its geometry in a Web Worker. `guestbook.js` is the guestbook client. `velokit-updater.js` reads the public GitHub Releases API for the VeloKit repository, compares the latest release with the installed build and falls back to the bundled release record when GitHub is unreachable.
-- **VeloKit:** an open-source drum-learning rhythm game and practice studio for the browser and Windows desktop, in TypeScript, Rust, WebAssembly and Electron. The app opens on a beginner Start here page, fresh playback starts with a four-beat count-in, and the auto-chart detector gates out tonal instruments so drumless songs stay clean. The Work card links the Windows installer, source, release notes and the updater ledger; the landing page lives in the `velokit/` project folder.
+- **VeloKit:** an open-source drum-learning rhythm game and practice studio for the browser and Windows desktop, in TypeScript, Rust, WebAssembly and Electron. The app opens on a beginner Start here page in Strum view (one timestamped lane, named chord blocks, Space/tap strum), plays a bundled recorded acoustic drum kit, ships a timestamped per-part Song map with per-drum step grids, starts fresh playback with a four-beat count-in, and gates tonal instruments out of auto-chart so drumless songs stay clean. The Work card links the Windows installer, source, release notes and the updater ledger; the landing page lives in the `velokit/` project folder.
 - **Guestbook API:** `worker.js` serves the static files, answers `/api/guestbook`, runs moderation calls, adds security headers and stores notes in a D1 database (binding `DB`).
 - **Discoverability:** JSON-LD (`WebSite`, `ProfilePage`, `Person`, `OfferCatalog`, `ItemList`), Open Graph and Twitter cards, `sitemap.xml`, `robots.txt` and an IndexNow ping script.
 - **Desktop shell:** AmbientVellum pairs a Tauri v2 core in Rust with a React and TypeScript front end in WebView2 across eight typed IPC commands and two events.
@@ -57,7 +57,7 @@ The Work section carries nine projects in this order, each with a case study and
 | 06 | Lore | [Parrot-tries/lore](https://github.com/Parrot-tries/lore) | [Site](https://parrot-tries.github.io/lore/) · [Case study](https://parrot-tries.github.io/#project-lore) |
 | 07 | Round log | [demos/game-stats.html](demos/game-stats.html) | [Demo](https://parrot-tries.github.io/demos/game-stats.html) · [Case study](https://parrot-tries.github.io/#project-game-stats) |
 | 08 | AmbientVellum | [Parrot-tries/ambientvellum](https://github.com/Parrot-tries/ambientvellum) | [Case study](https://parrot-tries.github.io/#project-ambientvellum) |
-| 09 | VeloKit | [Parrot-tries/velokit](https://github.com/Parrot-tries/velokit) | [Download](https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe) · [Release notes](https://github.com/Parrot-tries/velokit/releases/tag/v1.3.0) · [Updater](https://parrot-tries.github.io/#velokitUpdater) · [Case study](https://parrot-tries.github.io/#project-velokit) |
+| 09 | VeloKit | [Parrot-tries/velokit](https://github.com/Parrot-tries/velokit) | [Download](https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe) · [Release notes](https://github.com/Parrot-tries/velokit/releases/tag/v1.4.0) · [Updater](https://parrot-tries.github.io/#velokitUpdater) · [Case study](https://parrot-tries.github.io/#project-velokit) |
 
 ### Measured outcomes
 
@@ -73,7 +73,7 @@ Every Work card ends with a "Measured" strip. Each figure is a shipped count or 
 | Lore | 254 tests · 88% coverage · 5 mechanics · 0 network code |
 | Round log | 28 KB · 20 rounds · 3 metrics · 0 chart libraries |
 | AmbientVellum | 9 Rust tests · 8 IPC commands · 3 windows · 4.4 MiB release binary |
-| VeloKit | 65 TypeScript tests · 7 desktop tests · 20 Rust tests · 16 Playwright checks · 0 uploads |
+| VeloKit | 76 TypeScript tests · 7 desktop tests · 20 Rust tests · 18 Playwright checks · 0 uploads |
 
 ## Design rules
 

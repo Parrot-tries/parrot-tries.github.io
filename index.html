@@ -371,10 +371,10 @@
                   "name": "VeloKit",
                   "url": "https://github.com/Parrot-tries/velokit",
                   "codeRepository": "https://github.com/Parrot-tries/velokit",
-                  "description": "An open-source drum-learning rhythm game and practice studio for the browser and Windows desktop. A falling-note canvas highway, ten-piece SVG kit, acoustic-modelled DrumSynth engine (layered heads, stick attacks, wire and metal bodies, shared room, master limiter, no sample packs), AudioWorklet clock, Web MIDI Learn, calibration wizard, waveform chart editor, Rust DSP crate compiled to WebAssembly, four CC0 starter grooves, and a desktop YouTube link importer that caches audio locally for Studio and Play. A Start here guide opens the app, a four-beat count-in leads fresh playback, and the percussion gate keeps tonal-only songs free of phantom drum hits.",
+                  "description": "An open-source drum-learning rhythm game and practice studio for the browser and Windows desktop. A Strum view canvas highway with m:ss timestamps and named chord blocks, a timestamped Song map with per-drum step grids, a ten-piece SVG kit backed by a bundled recorded acoustic drum kit (21 stereo hits, Re: TUNES CC BY 4.0, velocity layers, round-robin, synth fallback), AudioWorklet clock, Web MIDI Learn, calibration wizard, waveform chart editor, Rust DSP crate compiled to WebAssembly, four CC0 starter grooves, and a desktop YouTube link importer that caches audio locally for Studio and Play. A Start here guide opens the app, a four-beat count-in leads fresh playback, and the percussion gate keeps tonal-only songs free of phantom drum hits.",
                   "genre": "Drum practice studio",
                   "dateCreated": "2026",
-                  "softwareVersion": "1.3.0",
+                  "softwareVersion": "1.4.0",
                   "operatingSystem": "Windows 10/11, Web browser",
                   "downloadUrl": "https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe",
                   "license": "https://opensource.org/license/mit",
@@ -965,7 +965,7 @@
               <figure class="project-media">
                 <img
                   src="images/velokit.webp"
-                  alt="VeloKit landing page showing a flat print-sheet hero, V1.3.0 badge, Windows installer download buttons and a sample practice highway"
+                  alt="VeloKit landing page showing a flat print-sheet hero, V1.4.0 badge, Windows installer download buttons and a sample practice highway"
                   width="1280"
                   height="800"
                   loading="lazy"
@@ -978,10 +978,10 @@
                   <span class="sep">·</span><span>2026</span>
                 </p>
                 <h3>VeloKit</h3>
-                <p class="project-lede">An open-source drum-learning rhythm game and practice studio for the browser and Windows desktop. Canvas falling-note highway, playable ten-piece SVG kit, AudioWorklet clock, Web MIDI Learn, calibration wizard, waveform chart editor and a Rust DSP crate compiled to WebAssembly. The Windows app adds a YouTube link importer that caches audio locally, auto-charts it and preloads it in Play. A Start here page opens the app with three plain-language steps and an Easy mode, fresh playback starts with a four-beat count-in, guide hits stay off for recorded songs and a broadband percussion gate keeps drumless tracks from picking up phantom drum hits. The built-in DrumSynth kit models each acoustic drum in layers — tuned head, stick or beater transient, wire or metal body, stereo placement and one shared room — so the pads sound like a real kit without sample packs.</p>
-                <p class="project-outcome"><span class="outcome-label">Measured</span>65&nbsp;TypeScript&nbsp;tests&nbsp;· 7&nbsp;desktop&nbsp;tests&nbsp;· 20&nbsp;Rust&nbsp;tests&nbsp;· 16&nbsp;Playwright&nbsp;checks&nbsp;· 0&nbsp;uploads</p>
+                <p class="project-lede">An open-source drum-learning rhythm game and practice studio for the browser and Windows desktop. Canvas falling-note highway, playable ten-piece SVG kit, AudioWorklet clock, Web MIDI Learn, calibration wizard, waveform chart editor and a Rust DSP crate compiled to WebAssembly. The Windows app adds a YouTube link importer that caches audio locally, auto-charts it and preloads it in Play. A Start here page opens the app with three plain-language steps and an Easy mode, fresh playback starts with a four-beat count-in, guide hits stay off for recorded songs and a broadband percussion gate keeps drumless tracks from picking up phantom drum hits. VeloKit ships a recorded acoustic drum kit (Re: TUNES, 21 stereo hits, CC BY 4.0) with soft/hard velocity layers and round-robin alternates. Play opens in Strum view: one wide lane with m:ss timestamps, named chord blocks and a Space/tap strum, above a Song map that breaks every chart into timestamped parts with per-drum 16th-note grids and one-click part looping.</p>
+                <p class="project-outcome"><span class="outcome-label">Measured</span>76&nbsp;TypeScript&nbsp;tests&nbsp;· 7&nbsp;desktop&nbsp;tests&nbsp;· 20&nbsp;Rust&nbsp;tests&nbsp;· 18&nbsp;Playwright&nbsp;checks&nbsp;· 0&nbsp;uploads</p>
                 <ul class="project-tags"><li>TypeScript</li><li>Next.js</li><li>Rust</li><li>WebAssembly</li><li>Electron</li><li>Windows</li></ul>
-                <div class="project-links"><a class="btn btn-solid" href="https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe" target="_blank" rel="noopener">Download VeloKit-Setup.exe</a><a class="btn btn-outline" href="https://github.com/Parrot-tries/velokit" target="_blank" rel="noopener">Source</a><a class="btn btn-outline" href="https://github.com/Parrot-tries/velokit/releases/tag/v1.3.0" target="_blank" rel="noopener">Release notes</a><a class="btn btn-outline" href="#velokitUpdater">Updater</a></div>
+                <div class="project-links"><a class="btn btn-solid" href="https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe" target="_blank" rel="noopener">Download VeloKit-Setup.exe</a><a class="btn btn-outline" href="https://github.com/Parrot-tries/velokit" target="_blank" rel="noopener">Source</a><a class="btn btn-outline" href="https://github.com/Parrot-tries/velokit/releases/tag/v1.4.0" target="_blank" rel="noopener">Release notes</a><a class="btn btn-outline" href="#velokitUpdater">Updater</a></div>
                 <details class="case-notes">
                   <summary>Case study</summary>
                   <div class="case-body">
@@ -1005,11 +1005,13 @@
                         <li>Chart studio: local audio decode, waveform timeline, .velokit.json import/export, .mid import and experimental auto-chart worker with phase-aligned grid snapping</li>
                         <li>Windows desktop app (Electron 45): local Next.js server on 127.0.0.1 with SharedArrayBuffer telemetry, bundled yt-dlp helper, YouTube link import and paste-a-link auto-chart</li>
                         <li>Cache-first re-import: IndexedDB audio cache shared by Studio and Play, saved link charts reopen with no second download; guide hits default off for recorded audio</li>
-                        <li>Acoustic-modelled DrumSynth kit: layered membrane modes, velocity-aware stick and beater transients, wire and metal bodies, four cymbal voices, stereo placement, one shared room convolver per destination and a master limiter — no sample packs</li>
-                        <li>Four CC0 starter grooves played by the built-in kit; CI runs Web, Rust and WASM jobs</li>
+                        <li>Recorded acoustic drum kit bundled offline: 21 stereo hits (624 KB, 192 kbps MP3) by Re: TUNES (CC BY 4.0), soft/hard velocity layers, round-robin alternates, peak-normalised decode, 22 ms open-hat choke and the procedural kit as an automatic fallback</li>
+                        <li>Strum view (default): one wide lane, m:ss beat ruler, named chord blocks (KICK + CLOSED HI-HAT), Space or tap strums the nearest block within ±120 ms and scores every drum in it; ten-lane Highway view stays one click away</li>
+                        <li>Song map: bar-aligned timestamped parts with roles (opening, main groove, variation, tom fill, ending), per-drum hit counts, 16th-note step grids and one-click part looping</li>
+                        <li>Four CC0 starter grooves played by the recorded kit; CI runs Web, Rust and WASM jobs</li>
                       </ul>
                     </div>
-                    <dl class="case-stats"><div><dt>TypeScript tests</dt><dd>65</dd></div><div><dt>Desktop tests</dt><dd>7</dd></div><div><dt>Rust tests</dt><dd>20</dd></div><div><dt>Playwright checks</dt><dd>16</dd></div></dl>
+                    <dl class="case-stats"><div><dt>TypeScript tests</dt><dd>76</dd></div><div><dt>Desktop tests</dt><dd>7</dd></div><div><dt>Rust tests</dt><dd>20</dd></div><div><dt>Playwright checks</dt><dd>18</dd></div></dl>
                     <div class="case-block">
                       <h4>What's next</h4>
                       <p>Track the release channel from the updater below, add more CC0 groove packs, sign the Windows installer to drop the SmartScreen prompt, and keep improving pad classification while leaving the timing model and local-first defaults unchanged.</p>
@@ -1026,18 +1028,25 @@
               <h3 id="velokitUpdaterTitle">Release channel</h3>
               <p class="vu-status" id="vuStatus" role="status" aria-live="polite">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span id="vuStatusText">Up to date · v1.3.0 is the latest release</span>
+                <span id="vuStatusText">Up to date · v1.4.0 is the latest release</span>
               </p>
             </div>
             <dl class="vu-facts">
-              <div><dt>Installed build</dt><dd id="vuInstalled">v1.3.0</dd></div>
-              <div><dt>Latest release</dt><dd id="vuLatest">v1.3.0</dd></div>
+              <div><dt>Installed build</dt><dd id="vuInstalled">v1.4.0</dd></div>
+              <div><dt>Latest release</dt><dd id="vuLatest">v1.4.0</dd></div>
               <div><dt>Published</dt><dd id="vuPublished">28 Dec 2026</dd></div>
               <div><dt>Channel</dt><dd id="vuChannel">Stable</dd></div>
             </dl>
             <div class="vu-releases">
               <p class="vu-releases-label">Recent releases</p>
               <ol class="vu-notes" id="vuNotes">
+                <li>
+                  <a href="https://github.com/Parrot-tries/velokit/releases/tag/v1.4.0" target="_blank" rel="noopener">
+                    <span class="vu-version">v1.4.0</span>
+                    <span class="vu-name">Recorded acoustic drums, strum view and timestamped song map</span>
+                    <span class="vu-date">28 Dec 2026</span>
+                  </a>
+                </li>
                 <li>
                   <a href="https://github.com/Parrot-tries/velokit/releases/tag/v1.3.0" target="_blank" rel="noopener">
                     <span class="vu-version">v1.3.0</span>
@@ -1052,18 +1061,11 @@
                     <span class="vu-date">27 Dec 2026</span>
                   </a>
                 </li>
-                <li>
-                  <a href="https://github.com/Parrot-tries/velokit/releases/tag/v1.1.1" target="_blank" rel="noopener">
-                    <span class="vu-version">v1.1.1</span>
-                    <span class="vu-name">Cache-first YouTube re-import and runtime check</span>
-                    <span class="vu-date">27 Dec 2026</span>
-                  </a>
-                </li>
               </ol>
             </div>
             <div class="vu-actions">
               <a class="btn btn-solid" id="vuDownload" href="https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe" target="_blank" rel="noopener">Download Windows installer</a>
-              <a class="btn btn-outline" id="vuReleaseLink" href="https://github.com/Parrot-tries/velokit/releases/tag/v1.3.0" target="_blank" rel="noopener">Release notes</a>
+              <a class="btn btn-outline" id="vuReleaseLink" href="https://github.com/Parrot-tries/velokit/releases/tag/v1.4.0" target="_blank" rel="noopener">Release notes</a>
               <button class="btn btn-outline" id="vuCheck" type="button">Check for updates</button>
               <p class="vu-note" id="vuNote">The updater asks the public GitHub Releases API for the newest VeloKit release, compares it with the installed build and links the notes. No account or token needed.</p>
             </div>
@@ -1612,10 +1614,10 @@
       </div>
     </footer>
 
-    <script src="config.js?v=2026-12-27b" defer></script>
+    <script src="config.js?v=2026-12-28a" defer></script>
     <script src="globe.js?v=2026-12-21c" defer></script>
     <script src="guestbook.js?v=2026-12-20d" defer></script>
     <script src="app.js?v=2026-12-21b" defer></script>
-    <script src="velokit-updater.js?v=2026-12-27b" defer></script>
+    <script src="velokit-updater.js?v=2026-12-28a" defer></script>
   </body>
 </html>
