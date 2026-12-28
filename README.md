@@ -57,7 +57,7 @@ The Work section carries nine projects in this order, each with a case study and
 | 06 | Lore | [Parrot-tries/lore](https://github.com/Parrot-tries/lore) | [Site](https://parrot-tries.github.io/lore/) · [Case study](https://parrot-tries.github.io/#project-lore) |
 | 07 | Round log | [demos/game-stats.html](demos/game-stats.html) | [Demo](https://parrot-tries.github.io/demos/game-stats.html) · [Case study](https://parrot-tries.github.io/#project-game-stats) |
 | 08 | AmbientVellum | [Parrot-tries/ambientvellum](https://github.com/Parrot-tries/ambientvellum) | [Case study](https://parrot-tries.github.io/#project-ambientvellum) |
-| 09 | VeloKit | [Parrot-tries/velokit](https://github.com/Parrot-tries/velokit) | [Download](https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe) · [Release notes](https://github.com/Parrot-tries/velokit/releases/tag/v1.2.0) · [Updater](https://parrot-tries.github.io/#velokitUpdater) · [Case study](https://parrot-tries.github.io/#project-velokit) |
+| 09 | VeloKit | [Parrot-tries/velokit](https://github.com/Parrot-tries/velokit) | [Download](https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe) · [Release notes](https://github.com/Parrot-tries/velokit/releases/tag/v1.3.0) · [Updater](https://parrot-tries.github.io/#velokitUpdater) · [Case study](https://parrot-tries.github.io/#project-velokit) |
 
 ### Measured outcomes
 
@@ -73,7 +73,7 @@ Every Work card ends with a "Measured" strip. Each figure is a shipped count or 
 | Lore | 254 tests · 88% coverage · 5 mechanics · 0 network code |
 | Round log | 28 KB · 20 rounds · 3 metrics · 0 chart libraries |
 | AmbientVellum | 9 Rust tests · 8 IPC commands · 3 windows · 4.4 MiB release binary |
-| VeloKit | 56 TypeScript tests · 7 desktop tests · 20 Rust tests · 15 Playwright checks · 0 uploads |
+| VeloKit | 65 TypeScript tests · 7 desktop tests · 20 Rust tests · 16 Playwright checks · 0 uploads |
 
 ## Design rules
 
