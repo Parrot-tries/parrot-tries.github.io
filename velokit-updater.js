@@ -22,15 +22,15 @@
     apiUrl:
       V.apiUrl || "https://api.github.com/repos/Parrot-tries/velokit/releases?per_page=6",
     releasesUrl: V.releasesUrl || "https://github.com/Parrot-tries/velokit/releases",
-    installedVersion: V.installedVersion || "1.6.1",
+    installedVersion: V.installedVersion || "1.6.2",
     setupDownloadUrl:
       V.setupDownloadUrl ||
       "https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe",
     fallback: V.latestFallback || {
-      tag: "v1.6.1",
-      name: "Drum-model auto-chart with legacy chart rebuild",
-      publishedAt: "2026-12-30T13:30:23Z",
-      url: "https://github.com/Parrot-tries/velokit/releases/tag/v1.6.1"
+      tag: "v1.6.2",
+      name: "Long-song drum-model auto-chart with per-window resampling",
+      publishedAt: "2026-12-30T15:42:51Z",
+      url: "https://github.com/Parrot-tries/velokit/releases/tag/v1.6.2"
     }
   };
 

@@ -706,17 +706,18 @@
             Open-source drum-learning rhythm game and practice studio for the browser and Windows desktop:
             guided Coach bar above a strum-view canvas highway with m:ss timestamps and named chord blocks, one Space key that starts and strums, folded More controls, pick-a-groove start cards, timestamped per-part Song map with per-drum step grids, playable ten-piece SVG kit backed by a bundled recorded acoustic drum kit (Re: TUNES, CC BY 4.0), AudioWorklet clock, Web MIDI Learn,
             calibration wizard, waveform chart editor, on-device Dettato drum-kit ONNX auto-chart over the
-            full song (50 fps raw timing, punch-in/rebuild of legacy flux charts from cached audio), and a Rust
-            DSP crate compiled to WebAssembly. A Start here page and Easy mode open the app to beginners, fresh
+            full song (50 fps raw timing, per-window resampling, up to 4 WASM threads on desktop,
+            punch-in/rebuild of legacy flux charts from cached audio), and a Rust DSP crate compiled to
+            WebAssembly. A Start here page and Easy mode open the app to beginners, fresh
             playback starts with a four-beat count-in, and the Windows app adds a YouTube link importer that
             caches audio locally, keeps a stable localhost origin across restarts and reopens model-built charts
             without downloading twice.
           </p>
-          <p class="outcome">94&nbsp;TypeScript&nbsp;tests&nbsp;· 7&nbsp;desktop&nbsp;tests&nbsp;· 20&nbsp;Rust&nbsp;tests&nbsp;· 20&nbsp;Playwright&nbsp;checks</p>
+          <p class="outcome">96&nbsp;TypeScript&nbsp;tests&nbsp;· 7&nbsp;desktop&nbsp;tests&nbsp;· 20&nbsp;Rust&nbsp;tests&nbsp;· 20&nbsp;Playwright&nbsp;checks</p>
           <div class="entry-links">
             <a href="https://github.com/Parrot-tries/velokit" target="_blank" rel="noopener">Source</a>
             <a href="https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe" target="_blank" rel="noopener">Download for Windows</a>
-            <a href="https://github.com/Parrot-tries/velokit/releases/tag/v1.6.1" target="_blank" rel="noopener">Release notes</a>
+            <a href="https://github.com/Parrot-tries/velokit/releases/tag/v1.6.2" target="_blank" rel="noopener">Release notes</a>
           </div>
         </article>
       </section>
