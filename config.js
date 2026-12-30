@@ -47,16 +47,16 @@ const SITE_CONFIG = {
     apiUrl: "https://api.github.com/repos/Parrot-tries/velokit/releases?per_page=6",
     releasesUrl: "https://github.com/Parrot-tries/velokit/releases",
     sourceUrl: "https://github.com/Parrot-tries/velokit",
-    installedVersion: "1.5.0",
+    installedVersion: "1.6.1",
     setupDownloadUrl:
       "https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe",
     portableDownloadUrl:
       "https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Portable.exe",
     latestFallback: {
-      tag: "v1.5.0",
-      name: "Coach bar, simpler Play screen and pick-a-groove start page",
-      publishedAt: "2026-12-29T01:20:30Z",
-      url: "https://github.com/Parrot-tries/velokit/releases/tag/v1.5.0"
+      tag: "v1.6.1",
+      name: "Drum-model auto-chart with legacy chart rebuild",
+      publishedAt: "2026-12-30T13:30:23Z",
+      url: "https://github.com/Parrot-tries/velokit/releases/tag/v1.6.1"
     }
   }
 };
