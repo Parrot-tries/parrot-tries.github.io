@@ -89,7 +89,7 @@
               "@id": "https://parrot-tries.github.io/#person"
             },
             "inLanguage": "en",
-            "dateModified": "2026-12-27",
+            "dateModified": "2026-12-31",
             "primaryImageOfPage": {
               "@type": "ImageObject",
               "url": "https://parrot-tries.github.io/og.png",
@@ -204,8 +204,8 @@
             "@type": "ItemList",
             "@id": "https://parrot-tries.github.io/#work",
             "name": "Selected work by Sugat Bhattarai",
-            "description": "Nine projects I have designed and built, from local-first developer tools to a browser drum studio and a desktop ambient engine. Each one covers the problem, the hard part and what comes next.",
-            "numberOfItems": 9,
+            "description": "Ten projects I have designed and built, from local-first developer tools to a browser drum studio and a desktop ambient engine. Each one covers the problem, the hard part and what comes next.",
+            "numberOfItems": 10,
             "itemListElement": [
               {
                 "@type": "ListItem",
@@ -388,6 +388,30 @@
                     "https://github.com/Parrot-tries/velokit/releases"
                   ]
                 }
+              },
+              {
+                "@type": "ListItem",
+                "position": 10,
+                "item": {
+                  "@type": "SoftwareSourceCode",
+                  "@id": "https://parrot-tries.github.io/#project-aether",
+                  "name": "Aether",
+                  "url": "https://parrot-tries.github.io/aether/",
+                  "codeRepository": "https://github.com/Parrot-tries/aether",
+                  "description": "Local-first codebase intelligence for senior engineers and consultants. Aether indexes local Git repositories into a private SQLite index: symbols, imports, calls, inheritance and docs across Rust, TypeScript/TSX and Python, with offline keyword search.",
+                  "genre": "Codebase intelligence",
+                  "dateCreated": "2026",
+                  "license": "https://opensource.org/license/apache-2-0",
+                  "programmingLanguage": ["Rust", "TypeScript", "Python"],
+                  "keywords": "Rust, SQLite, FTS5, tree-sitter, TypeScript, Python",
+                  "creator": {
+                    "@id": "https://parrot-tries.github.io/#person"
+                  },
+                  "sameAs": [
+                    "https://parrot-tries.github.io/aether/",
+                    "https://github.com/Parrot-tries/aether"
+                  ]
+                }
               }
             ]
           }
@@ -409,7 +433,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=2026-12-27a" />
+    <link rel="stylesheet" href="styles.css?v=2026-12-31c" />
   </head>
 
   <body>
@@ -428,6 +452,7 @@
           <a href="#about">About</a>
           <a href="#stack">Stack</a>
           <a href="resume.html">Résumé</a>
+          <a href="vibe-coded/">Vibe-coded version</a>
         </nav>
 
         <a class="btn btn-solid header-cta" href="#contact">Contact</a>
@@ -440,6 +465,7 @@
             <a href="#about">About</a>
             <a href="#stack">Stack</a>
             <a href="resume.html">Résumé</a>
+            <a href="vibe-coded/">Vibe-coded version</a>
             <a href="#contact">Contact</a>
           </nav>
         </details>
@@ -483,6 +509,7 @@
               <a class="btn btn-solid" href="#work">See the work</a>
               <a class="btn btn-outline" href="#contact">Get in touch</a>
               <a class="btn btn-outline" href="resume.html">Résumé</a>
+              <a class="btn btn-vibe" href="vibe-coded/"><span class="btn-vibe-star" aria-hidden="true">&#10022;</span>Vibe-coded version</a>
             </div>
           </div>
 
@@ -533,7 +560,7 @@
           <header class="section-head">
             <p class="section-label">Work</p>
             <h2 id="workTitle">Selected <em>work</em></h2>
-            <p class="section-lede" id="workIntro">Nine projects I have designed and built, from local-first developer tools to a browser drum studio and a desktop ambient engine. Each one covers the problem, the hard part and what comes next.</p>
+            <p class="section-lede" id="workIntro">Ten projects I have designed and built, from local-first developer tools to a browser drum studio and a desktop ambient engine. Each one covers the problem, the hard part and what comes next.</p>
           </header>
           <div class="ruler" aria-hidden="true"></div>
 
@@ -1023,6 +1050,59 @@
                 </details>
               </div>
             </article>
+
+            <article class="project" id="project-aether">
+              <figure class="project-media">
+                <img
+                  src="images/aether.webp"
+                  alt="Aether landing page showing local-first codebase indexing and keyword search for Rust, TypeScript and Python repositories"
+                  width="1280"
+                  height="800"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+              <div class="project-body">
+                <p class="project-meta">
+                  <span>10</span><span class="sep">·</span><span>Codebase intelligence</span>
+                  <span class="sep">·</span><span>2026</span>
+                </p>
+                <h3>Aether</h3>
+                <p class="project-lede">Local-first codebase intelligence for senior engineers and consultants. Aether indexes local Git repositories into a private SQLite index and keyword search, with symbols, imports, calls and documentation across Rust, TypeScript/TSX and Python. Phase 1 ships config, index, search and status with human and JSON output; semantic search, reports and the desktop app are later phases, also free.</p>
+                <p class="project-outcome"><span class="outcome-label">Measured</span>3&nbsp;crates&nbsp;· 71&nbsp;tests&nbsp;· 3&nbsp;languages&nbsp;· 0&nbsp;network&nbsp;code</p>
+                <ul class="project-tags"><li>Rust</li><li>SQLite</li><li>FTS5</li><li>tree-sitter</li><li>TypeScript</li><li>Python</li></ul>
+                <div class="project-links"><a class="btn btn-solid" href="https://parrot-tries.github.io/aether/" target="_blank" rel="noopener">Open project</a><a class="btn btn-outline" href="https://github.com/Parrot-tries/aether" target="_blank" rel="noopener">Source</a></div>
+                <details class="case-notes">
+                  <summary>Case study</summary>
+                  <div class="case-body">
+                    <div class="case-block">
+                      <h4>Problem</h4>
+                      <p>Senior engineers and consultants lose hours rediscovering how their own systems work: where rate limiting, retries, caching or auth live across a dozen repositories, which services share the same technical debt, and what the architecture actually looks like. Sending private source to a cloud model is not the answer; the index has to stay on the machine.</p>
+                    </div>
+                    <div class="case-block">
+                      <h4>The challenge</h4>
+                      <p>The index had to be trustworthy on a real repository. A root that is a Git repository is indexed directly; otherwise Aether scans below it and stops at each repository boundary. Changed files are re-extracted only when size, mtime or SHA-256 says they moved, one repository commits in one SQLite transaction, and files with syntax errors, bad UTF-8 or binary content are rejected with a warning instead of publishing partial symbols. Every search result names the file and line it came from.</p>
+                    </div>
+                    <div class="case-block">
+                      <h4>What I built</h4>
+                      <ul>
+                        <li>Rust workspace with three crates: aether-core, aether-extractors and the aether CLI</li>
+                        <li>tree-sitter extractors for Rust, TypeScript/TSX and Python with a shared IR for symbols, imports, calls, inheritance and documentation</li>
+                        <li>SQLite schema v1 in WAL mode with FTS5 search, one transaction per repository, stale-run recovery and soft deletes for removed or broken files</li>
+                        <li><code>config init/show/validate</code>, <code>index</code>, <code>search</code> and <code>status</code> with human and <code>--json</code> output, plus deterministic exit codes</li>
+                        <li>Incremental indexing with a (size, mtime) fast path, SHA-256 confirmation, .gitignore and .aetherignore rules and <code>--force</code> rebuilds</li>
+                        <li>71 tests across CLI, core and extractors, CI on Ubuntu, macOS and Windows, and a Criterion run on a 1,998,332-line corpus: 54.09 s mean cold index and 586 µs common-keyword search</li>
+                      </ul>
+                    </div>
+                    <dl class="case-stats"><div><dt>Crates</dt><dd>3</dd></div><div><dt>Tests</dt><dd>71</dd></div><div><dt>Languages</dt><dd>3</dd></div><div><dt>Network code</dt><dd>0</dd></div></dl>
+                    <div class="case-block">
+                      <h4>What's next</h4>
+                      <p>Phase 2 adds embeddings through a local Python worker, semantic and hybrid search, Markdown and JSON reports and grounded docs; Phase 3 brings the Tauri 2 desktop shell. All of it stays free, open source under Apache-2.0 and local-first.</p>
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </article>
           </div>
 
           <div class="velokit-updater theme-ink" id="velokitUpdater" aria-labelledby="velokitUpdaterTitle">
@@ -1144,7 +1224,7 @@
               <div class="prose" id="aboutBody">
                 <p>My focus is simple: pages that load quickly, read clearly and work for everyone. I handle the design, the front-end code, the data behind it and the deployment, so there is no gap between how a site looks and how it performs.</p>
                 <p>I work in plain HTML, CSS and JavaScript when a project only needs a website, and reach for TypeScript, React, Next.js, Node.js or Python when it needs an application. I test on real phones and slow connections, not only on a desktop browser.</p>
-                <p>I learned by reading source code, shipping projects and fixing what broke. That is still how I work: read the docs, build the smallest version that solves the real problem, measure it, then improve it. The nine projects above are the result, from a local-first tool in Rust to a browser drum studio, a wallpaper engine in Python and a desktop ambient engine in Tauri.</p>
+                <p>I learned by reading source code, shipping projects and fixing what broke. That is still how I work: read the docs, build the smallest version that solves the real problem, measure it, then improve it. The ten projects above are the result, from local-first Rust tools to a browser drum studio, a wallpaper engine in Python and a desktop ambient engine in Tauri.</p>
                 <p>I am open to freelance projects, remote internships and junior front-end roles where I can contribute, learn from a team and keep shipping useful work.</p>
               </div>
               <h3 class="subhead">How I work</h3>
@@ -1166,7 +1246,7 @@
                 <div><dt>Role</dt><dd>Web developer</dd></div>
                 <div><dt>Focus</dt><dd>Fast, accessible websites</dd></div>
                 <div><dt>Stack</dt><dd>HTML, CSS, JavaScript, TypeScript</dd></div>
-                <div><dt>Experience</dt><dd>Self-taught, 9 shipped projects</dd></div>
+                <div><dt>Experience</dt><dd>Self-taught, 10 shipped projects</dd></div>
                 <div><dt>Availability</dt><dd>Open to work</dd></div>
               </dl>
             </div>
@@ -1205,7 +1285,7 @@
           <div class="band-copy">
             <p class="section-label" id="hireKicker">Availability</p>
             <h2 id="hireTitle">Have a project that needs <em>building?</em></h2>
-            <p class="band-text" id="hireText">I have shipped nine projects across local-first tools, live sites, a browser drum studio and a desktop app, and released AmbientVellum as an open Phase 1. I am ready for the next one. Tell me what you need, your deadline and any constraints. I will reply with a clear scope, what I can deliver and when.</p>
+            <p class="band-text" id="hireText">I have shipped ten projects across local-first tools, live sites, a browser drum studio and a desktop app, and released AmbientVellum as an open Phase 1. I am ready for the next one. Tell me what you need, your deadline and any constraints. I will reply with a clear scope, what I can deliver and when.</p>
             <div class="band-actions">
               <a class="btn btn-solid" id="hireMail" href="mailto:sugatbhattarai15@gmail.com">Email me</a>
               <button class="btn btn-outline" id="pitchCopy" type="button">Copy short bio</button>
@@ -1226,8 +1306,8 @@
         <div class="shell">
           <header class="section-head">
             <p class="section-label">Stack</p>
-            <h2 id="stackTitle">Tools &amp; <em>stack</em></h2>
-            <p class="section-lede" id="stackIntro">The tools behind these projects, listed plainly. No score bars and no invented years of experience.</p>
+            <h2 id="stackTitle">Stack</h2>
+            <p class="section-lede" id="stackIntro">The stack behind these projects, listed plainly. No score bars and no invented years of experience.</p>
           </header>
           <div class="ruler" aria-hidden="true"></div>
 
@@ -1330,113 +1410,6 @@
                 </li>
               </ul>
             </section>
-          </div>
-        </div>
-      </section>
-
-      <section class="section theme-night" id="map" aria-labelledby="mapTitle">
-        <div class="shell">
-          <header class="section-head">
-            <p class="section-label">Map</p>
-            <h2 id="mapTitle">Where I <em>am</em></h2>
-            <p class="section-lede">
-              A globe drawn from real country borders. Drag it to turn, or zoom straight to Nepal.
-              The clock shows the real time in Kathmandu.
-            </p>
-          </header>
-          <div class="ruler" aria-hidden="true"></div>
-
-          <div class="map-grid">
-            <div class="map-col">
-              <div class="globe-stage">
-                <canvas
-                  id="globe"
-                  width="720"
-                  height="720"
-                  role="img"
-                  aria-label="Globe of the world with Nepal highlighted, showing Nepal, Kathmandu and Dhumbarahi"
-                ></canvas>
-                <div class="globe-pins" id="globePins" aria-hidden="true"></div>
-              </div>
-              <div class="globe-bar">
-                <button class="btn btn-outline btn-small" id="globeZoom" type="button">Zoom to Nepal</button>
-                <p class="globe-hint" id="globeHint">Drag to turn</p>
-                <p class="globe-alt">
-                  <span>Camera altitude</span>
-                  <span class="globe-alt-val"><b id="globeAltNum">20,000</b> <span id="globeAltUnit">km</span></span>
-                </p>
-              </div>
-            </div>
-
-            <div class="map-side">
-              <dl class="map-facts">
-                <div><dt>Country</dt><dd>Nepal</dd></div>
-                <div><dt>City</dt><dd>Kathmandu</dd></div>
-                <div><dt>Area</dt><dd>Dhumbarahi</dd></div>
-                <div><dt>Latitude</dt><dd>27.7172° N</dd></div>
-                <div><dt>Longitude</dt><dd>85.3240° E</dd></div>
-                <div><dt>Time zone</dt><dd>UTC+5:45</dd></div>
-                <div><dt>Local time</dt><dd id="mapClock">--:--</dd></div>
-              </dl>
-              <p class="map-note">
-                Nepal has seven provinces and 77 districts, between India and China, under the
-                highest mountains on earth. Dhumbarahi is an area in the north of Kathmandu.
-              </p>
-            </div>
-          </div>
-
-          <div class="provinces">
-            <div class="provinces-head">
-              <h3>Seven provinces</h3>
-              <p>
-                Every province, its capital, and a few cities. Hover or focus a row to light its
-                capital on the globe.
-              </p>
-            </div>
-            <ol class="province-grid" id="provinceGrid">
-              <li class="province" tabindex="0" data-province="0">
-                <h4>Koshi</h4>
-                <p class="capital">Capital: Biratnagar</p>
-                <p class="cities">Dharan, Itahari, Ilam</p>
-                <p class="districts">14 districts</p>
-              </li>
-              <li class="province" tabindex="0" data-province="1">
-                <h4>Madhesh</h4>
-                <p class="capital">Capital: Janakpur</p>
-                <p class="cities">Birgunj, Rajbiraj, Kalaiya</p>
-                <p class="districts">8 districts</p>
-              </li>
-              <li class="province" tabindex="0" data-province="2">
-                <h4>Bagmati</h4>
-                <p class="capital">Capital: Hetauda</p>
-                <p class="cities">Kathmandu, Lalitpur, Bhaktapur, Bharatpur</p>
-                <p class="districts">13 districts</p>
-              </li>
-              <li class="province" tabindex="0" data-province="3">
-                <h4>Gandaki</h4>
-                <p class="capital">Capital: Pokhara</p>
-                <p class="cities">Gorkha, Baglung, Besishahar</p>
-                <p class="districts">11 districts</p>
-              </li>
-              <li class="province" tabindex="0" data-province="4">
-                <h4>Lumbini</h4>
-                <p class="capital">Capital: Deukhuri</p>
-                <p class="cities">Butwal, Bhairahawa, Ghorahi</p>
-                <p class="districts">12 districts</p>
-              </li>
-              <li class="province" tabindex="0" data-province="5">
-                <h4>Karnali</h4>
-                <p class="capital">Capital: Birendranagar</p>
-                <p class="cities">Jumla, Dailekh, Musikot</p>
-                <p class="districts">10 districts</p>
-              </li>
-              <li class="province" tabindex="0" data-province="6">
-                <h4>Sudurpashchim</h4>
-                <p class="capital">Capital: Godawari</p>
-                <p class="cities">Dhangadhi, Bhimdatta, Dadeldhura</p>
-                <p class="districts">9 districts</p>
-              </li>
-            </ol>
           </div>
         </div>
       </section>
@@ -1595,13 +1568,13 @@
           <a href="#services">Services</a>
           <a href="#about">About</a>
           <a href="#stack">Stack</a>
-          <a href="#map">Map</a>
           <a href="#guestbook">Guestbook</a>
           <a href="#contact">Contact</a>
         </nav>
         <nav class="footer-col" aria-label="More">
           <p class="footer-label">More</p>
           <a href="resume.html">Résumé</a>
+          <a href="vibe-coded/">Vibe-coded version</a>
           <a href="https://github.com/parrot-tries" target="_blank" rel="me noopener">GitHub</a>
           <a href="https://www.instagram.com/sugatbhattar.ai/" target="_blank" rel="me noopener">Instagram</a>
           <a href="mailto:sugatbhattarai15@gmail.com">Email</a>
@@ -1617,10 +1590,9 @@
       </div>
     </footer>
 
-    <script src="config.js?v=2026-12-31b" defer></script>
-    <script src="globe.js?v=2026-12-21c" defer></script>
+    <script src="config.js?v=2026-12-31c" defer></script>
     <script src="guestbook.js?v=2026-12-20d" defer></script>
-    <script src="app.js?v=2026-12-21b" defer></script>
+    <script src="app.js?v=2026-12-31c" defer></script>
     <script src="velokit-updater.js?v=2026-12-31b" defer></script>
   </body>
 </html>

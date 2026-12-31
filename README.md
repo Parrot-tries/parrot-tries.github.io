@@ -1,6 +1,6 @@
 # Sugat Bhattarai | Portfolio
 
-**Nine shipped projects, case studies and measured outcomes. Hand-built HTML, CSS and JavaScript, no framework, no build step.**
+**Ten shipped projects, case studies and measured outcomes. Hand-built HTML, CSS and JavaScript, no framework, no build step.**
 
 [![Stack: HTML, CSS and JavaScript](https://img.shields.io/badge/stack-HTML%20%C2%B7%20CSS%20%C2%B7%20JS-0e0d0b)](https://developer.mozilla.org/docs/Web)
 [![No build step](https://img.shields.io/badge/build%20step-none-0e0d0b)](#run-it)
@@ -10,7 +10,8 @@
 
 One static page, a monochrome poster in black, white and cream, plus a
 printable résumé page. No framework, no build step. Plain HTML, CSS and
-JavaScript, with a Worker for the guestbook and a small Worker for the map data.
+JavaScript, with a Worker for the guestbook. Neither version has a map, globe
+or province section.
 
 ![Portfolio share card: black poster with cream Fraunces type](og.png)
 
@@ -31,7 +32,8 @@ client calls it cross-origin (`guestbook.js`), so `worker.js` allows
 
 - **Markup and styling:** hand-written HTML and CSS, one design-system stylesheet (`styles.css`) with colour tokens and theme flips, plus `page.css` for the résumé, legal and utility pages. No preprocessor, no utility framework, no build step.
 - **Typography:** self-hosted Fraunces variable font (normal and italic) for display, numerals, clocks and the wordmark; system sans and mono for body copy and labels. No third-party font requests.
-- **Interaction:** plain JavaScript modules. `app.js` handles the NPT clocks, the live performance readout, copy buttons, the full-screen mobile menu and the map hover sync. `globe.js` and `globe-worker.js` draw the canvas globe and build its geometry in a Web Worker. `guestbook.js` is the guestbook client. `velokit-updater.js` reads the public GitHub Releases API for the VeloKit repository, compares the latest release with the installed build and falls back to the bundled release record when GitHub is unreachable.
+- **Interaction:** plain JavaScript modules. `app.js` handles the NPT clocks, the live performance readout, copy buttons and the full-screen mobile menu. `guestbook.js` is the guestbook client. `velokit-updater.js` reads the public GitHub Releases API for the VeloKit repository, compares the latest release with the installed build and falls back to the bundled release record when GitHub is unreachable.
+- **Aether:** local-first codebase intelligence for senior engineers and consultants, in Rust with SQLite, FTS5 and tree-sitter extractors for Rust, TypeScript/TSX and Python. Phase 1 ships `config`, `index`, `search` and `status` with human and JSON output, incremental indexing and one transaction per repository, with no network code in the core. Free and open source under Apache-2.0.
 - **VeloKit:** an open-source drum-learning rhythm game and practice studio for the browser and Windows desktop, in TypeScript, Rust, WebAssembly, ONNX and Electron. The app opens on a beginner Start here page with four Pick a groove cards, plays in Strum view (one timestamped lane, named chord blocks, a Coach bar that names the next move, one Space key that starts and strums), ships a bundled recorded acoustic drum kit and a timestamped per-part Song map with per-drum step grids, folds secondary controls behind More controls, and starts fresh playback with a four-beat count-in. Auto-chart runs the Dettato drum-kit ONNX model locally over the full song through ONNX Runtime Web (50 fps raw timing, kick / snare / hats / toms / crash / ride) with per-window resampling and up to 4 WASM threads on desktop so 4–5 minute songs finish reliably, writes the estimated tempo and downbeat grid origin into imported charts so Play's bar lines, count-in and metronome line up with the recording, with Rust WASM and pure-TypeScript spectral-flux detectors as fallbacks; saved flux charts are rebuilt from cached audio, and the desktop server keeps a stable localhost port so saved charts and audio survive restarts. The Work card links the Windows installer, source, release notes and the updater ledger; the landing page lives in the `velokit/` project folder.
 - **Guestbook API:** `worker.js` serves the static files, answers `/api/guestbook`, runs moderation calls, adds security headers and stores notes in a D1 database (binding `DB`).
 - **Discoverability:** JSON-LD (`WebSite`, `ProfilePage`, `Person`, `OfferCatalog`, `ItemList`), Open Graph and Twitter cards, `sitemap.xml`, `robots.txt` and an IndexNow ping script.
@@ -45,7 +47,7 @@ client calls it cross-origin (`guestbook.js`), so `worker.js` allows
 
 ## Projects
 
-The Work section carries nine projects in this order, each with a case study and a measured outcome:
+The Work section carries ten projects in this order, each with a case study and a measured outcome:
 
 | # | Project | Source | Live / case study |
 | --- | --- | --- | --- |
@@ -58,6 +60,7 @@ The Work section carries nine projects in this order, each with a case study and
 | 07 | Round log | [demos/game-stats.html](demos/game-stats.html) | [Demo](https://parrot-tries.github.io/demos/game-stats.html) · [Case study](https://parrot-tries.github.io/#project-game-stats) |
 | 08 | AmbientVellum | [Parrot-tries/ambientvellum](https://github.com/Parrot-tries/ambientvellum) | [Case study](https://parrot-tries.github.io/#project-ambientvellum) |
 | 09 | VeloKit | [Parrot-tries/velokit](https://github.com/Parrot-tries/velokit) | [Download](https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe) · [Release notes](https://github.com/Parrot-tries/velokit/releases/tag/v1.6.4) · [Updater](https://parrot-tries.github.io/#velokitUpdater) · [Case study](https://parrot-tries.github.io/#project-velokit) |
+| 10 | Aether | [Parrot-tries/aether](https://github.com/Parrot-tries/aether) | [Site](https://parrot-tries.github.io/aether/) · [Case study](https://parrot-tries.github.io/#project-aether) |
 
 ### Measured outcomes
 
@@ -74,6 +77,7 @@ Every Work card ends with a "Measured" strip. Each figure is a shipped count or 
 | Round log | 28 KB · 20 rounds · 3 metrics · 0 chart libraries |
 | AmbientVellum | 9 Rust tests · 8 IPC commands · 3 windows · 4.4 MiB release binary |
 | VeloKit | 116 TypeScript tests · 7 desktop tests · 20 Rust tests · 20 Playwright checks · 0 uploads |
+| Aether | 3 crates · 71 tests · 3 languages · 0 network code |
 
 ## Design rules
 
@@ -85,9 +89,9 @@ Every Work card ends with a "Measured" strip. Each figure is a shipped count or 
 - Project covers are WebP captures displayed in grayscale (`filter: grayscale(1)
   contrast(1.04)`), so the Work mosaic stays inside the monochrome palette.
 - Colour-blocked sections flip a token set instead of adding new rules:
-  `.theme-night` (black, used on the hero and the map), `.theme-ink` (black,
-  used on the contact and footer) and `.band` (white hire band). The readout
-  band sits on the black hero with a cream top rule.
+  `.theme-night` (black, used on the hero), `.theme-ink` (black, used on the
+  readout, updater, contact and footer) and `.band` (white hire band). The
+  readout band sits on the black hero with a cream top rule.
 - Poster typography: self-hosted Fraunces (variable, weight 600 to 900, normal
   and italic) for headings, numerals, clocks and the wordmark; system sans for
   body copy; system mono for labels. Headings balance their lines and paragraphs
@@ -113,33 +117,29 @@ Every Work card ends with a "Measured" strip. Each figure is a shipped count or 
 - A skip link jumps to `<main>`. Navigation landmarks are labelled, and every section is tied to its heading with `aria-labelledby`.
 - Native controls throughout: `<button>`, `<a>`, `<details>` / `<summary>` for case studies and the mobile menu, and labelled inputs on the guestbook form. The full-screen menu locks page scroll, closes on Escape and returns focus to its summary.
 - `:focus-visible` outlines on links, buttons and fields; decorative separators, rulers and the emblem are `aria-hidden`.
-- The globe canvas carries `role="img"` and a full text alternative. The seven province rows are focusable (`tabindex="0"`) and highlight their pin on hover or focus through a custom event.
 - Motion is limited to short colour, border and 1.025 cover transitions; all of it is disabled under `prefers-reduced-motion`.
 - `resume.html` ships its own print styles so the résumé prints cleanly from the browser.
 
 ## Files
 
 ```
-index.html            the page: black hero + readout band, Work (9 projects in
+index.html            the page: black hero + readout band, Work (10 projects in
                       a poster mosaic with case studies plus the VeloKit
                       updater ledger), Services, About, Now, white hire band,
-                      Stack, black Map, Guestbook, black Contact, footer
+                      Stack, Guestbook, black Contact, footer
 resume.html           printable résumé built on page.css, with print styles
 styles.css            the design system: tokens, colour themes, layout
 page.css              shared shell for the résumé, legal and utility pages
 config.js             runtime values for the scripts: person (name, email,
-                      time zone, pitch, places, provinces), guestbook limits
-                      and the VeloKit release channel (repo, API URL, installed
-                      version, bundled fallback release)
+                      time zone, pitch), guestbook limits and the VeloKit
+                      release channel (repo, API URL, installed version,
+                      bundled fallback release)
 app.js                NPT clocks, page readout, copy buttons, full-screen
                       mobile menu (scroll lock, Escape, outside click),
-                      province-to-globe hover sync, footer year
+                      footer year
 velokit-updater.js    VeloKit release ledger: fetches the public GitHub
                       Releases API, compares versions, renders up to three
                       releases and falls back to the bundled record offline
-globe.js              hand-drawn canvas globe, drag to turn, zoom to Nepal,
-                      province pins, loads data only near the viewport
-globe-worker.js       builds the globe typed arrays off the main thread
 guestbook.js          guestbook form and wall
 worker.js             serves files, runs /api/guestbook, adds headers
 moderate.html         private page to hide, restore or delete notes
@@ -158,14 +158,21 @@ site.webmanifest      name, colours and icons
 .nojekyll             tells GitHub Pages to serve the files as-is
 robots.txt
 sitemap.xml
-data/countries.json   country borders, cut from Natural Earth (public domain)
-images/               WebP captures (1280x800) of the live project pages, the AmbientVellum app and
-                      the VeloKit landing page, used as work covers (lazy loaded, shown in grayscale)
+images/               WebP captures (1280x800) of the live project pages, including
+                      Aether, AmbientVellum and VeloKit, used as work covers
+                      (lazy loaded, shown in grayscale)
 fonts/                Fraunces variable woff2 faces (normal and italic), plus
                       the older Instrument Serif faces used by demos/
 demos/weather.html    live weather demo (Open-Meteo)
 demos/air.html        live CAMS air-quality page
 demos/game-stats.html sample round log demo
+vibe-coded/           earlier version of the portfolio: loader with hold-to-open
+                      burst, star field, scroll-driven work reel, music player
+                      (Reflections excerpt from "We were too close to the stars"
+                      into Side Street) and its own copies of the old pages,
+                      audio, fonts, images and demos. Linked as "Vibe-coded
+                      version" from the hero button, header, mobile menu and
+                      footer.
 ```
 
 There is no `public/` folder and no `site-manifest.json`. Run the site from this
@@ -178,7 +185,7 @@ search engines can index it without running JavaScript. Edit the markup there.
 
 `config.js` only holds the values the scripts need:
 
-- `person`: name, email, time zone, pitch, places and provinces.
+- `person`: name, email, time zone and pitch.
 - `guestbook`: heading, hint and length limits.
 - `velokit`: repository, releases API URL, installed build version, the
   setup and portable download URLs and the bundled fallback release. When
@@ -211,7 +218,7 @@ With Wrangler, `wrangler pages dev .` serves the Worker and assets together.
 
 There is no build step and no test runner in the repository. Before pushing a change:
 
-- Run `node --check` on each script: `config.js`, `app.js`, `velokit-updater.js`, `globe.js`, `globe-worker.js`, `guestbook.js`, `worker.js`.
+- Run `node --check` on each script: `config.js`, `app.js`, `velokit-updater.js`, `guestbook.js`, `worker.js`, and `vibe-coded/config.js`, `vibe-coded/app.js`.
 - Open the page at 360, 768 and 1440 px: no horizontal scroll, no console errors, the mobile menu opens and closes with Escape, and every local link and `#anchor` resolves.
 - Check the VeloKit updater twice: once online (GitHub API answers, status reads "Up to date" or "Update available") and once with `api.github.com` blocked (status reads "GitHub unreachable" and the bundled record stays visible).
 - On a plain static server, confirm the guestbook shows its offline message; on the live site, confirm notes still load and save.
@@ -261,34 +268,37 @@ this header; it applies only where the Worker serves the site.
 ## The page
 
 The page scrolls natively, with no snap points and no wheel interception. It is
-built as a stack of solid tone blocks: black hero and map, black contact and
-footer, white hire band, and warm cream sections between them.
+built as a stack of solid tone blocks: black hero, black contact and footer,
+white hire band, and warm cream sections between them. Neither this page nor
+`vibe-coded/` has a Map, globe or province section.
 
 - Header: black bar with a cream SB monogram, sentence-case links (Work,
-  Services, About, Stack, Résumé) and a cream Contact button. Map and Guestbook
-  stay linked from the footer. Below 980px the header collapses to a `<details>`
-  button that opens a full-screen black overlay menu with numbered Fraunces
-  links (01 Work to 06 Contact). `app.js` locks page scroll while it is open
-  and closes it on Escape (refocusing the summary), on outside click and on
-  link click.
+  Services, About, Stack, Résumé, Vibe-coded version) and a cream Contact
+  button. Guestbook stays linked from the footer. Below 980px the header
+  collapses to a `<details>` button that opens a full-screen black overlay menu
+  with numbered Fraunces links (01 Work to 07 Contact). `app.js` locks page
+  scroll while it is open and closes it on Escape (refocusing the summary), on
+  outside click and on link click.
 - Hero (`.theme-night`): mono strip with place and coordinates, the roundel
   emblem, a three-line Fraunces lockup: the name "Sugat Bhattarai" alone on
   its masthead line (`.h1-name`, cream, weight 800, 0.92 leading), the claim
   "builds fast, accessible websites" below at subtitle scale (weight 700) and
-  "by hand, then measures them." in italic white; then the lede, three buttons
-  (cream See the work, Get in touch, Résumé) and a mono discipline line.
+  "by hand, then measures them." in italic white; then the lede, four buttons
+  (cream See the work, Get in touch, Résumé, and the italic serif Vibe-coded
+  version button with a four-point star that opens `vibe-coded/`) and a mono
+  discipline line.
 - Readout: full-width black band under the hero with a 4px cream top rule, a
   five-cell grid (Transferred KB, Requests, DOM nodes, Third-party, Kathmandu
   NPT clock) read from the browser's own Performance entries, plus availability
   and the note that nothing is sent anywhere.
-- Work: a 2-column mosaic of nine near-white card projects with 6px top bars
+- Work: a 2-column mosaic of ten near-white card projects with 6px top bars
   cycling black, light stone and warm stone. The first project (Echo Forge)
-  spans the full width as a horizontal feature with its cover on the left;
-  the other eight pair across four rows, ending with AmbientVellum and
-  VeloKit side by side. Each card has a grayscale WebP cover, a middle-dot
-  meta row, title, lede, a "Measured" outcome strip with a black left bar,
-  tags, action buttons, and a native `<details>` case study (problem, the
-  challenge, what I built, four stat cells, what's next).
+  and the last (Aether) each span the full width as horizontal features with
+  their covers on the left; the eight between them pair across four rows, with
+  AmbientVellum and VeloKit side by side. Each card has a grayscale WebP cover,
+  a middle-dot meta row, title, lede, a "Measured" outcome strip with a black
+  left bar, tags, action buttons, and a native `<details>` case study (problem,
+  the challenge, what I built, four stat cells, what's next).
 - VeloKit updater: a full-width black ledger under the work grid (inside the
   Work section) with the installed build, latest GitHub release, publish date,
   channel, up to three recent releases, a Release notes link and a "Check for
@@ -313,12 +323,6 @@ footer, white hire band, and warm cream sections between them.
 - Stack: three equal-height static side-by-side panels (Front-end 5, Back-end
   & data 4, Languages & systems 4) with black, warm stone and light stone top
   bars. All rows are always visible; there are no tabs and nothing is hidden.
-- Map (`.theme-night`): black block with a near-black globe stage (charcoal
-  ocean, stone land, cream Nepal, ink province pins), facts on a charcoal card,
-  and the seven provinces of Nepal on charcoal cards with cream capitals.
-  Dragging turns the globe; the zoom button flies to Nepal; hovering or focusing
-  a province row lights its pin. Data loads only when the section approaches
-  the viewport.
 - Guestbook: near-white form card with a black top bar and square inputs,
   beside the wall under a 2px black rule, backed by the Worker API.
 - Contact (`.theme-ink`): black block with no card, cream Fraunces email link,
@@ -328,10 +332,6 @@ footer, white hire band, and warm cream sections between them.
 - Footer (`.theme-ink`): a four-segment strip (cream, white, light stone, warm
   stone), a large Fraunces wordmark with a white dot, section and more columns,
   and a mono base line.
-
-The globe loads `data/countries.json` through `globe-worker.js` so parsing
-never blocks the main thread. If the data cannot load, the plain sphere stays
-and the hint reports that the map data is offline.
 
 ## Demo pages
 
@@ -352,3 +352,25 @@ and a shared footer linking to Privacy, Terms and the portfolio.
 `/about`, `/projects`, `/contact`, `/project`, `/work` and `/index.html` are
 mapped in `404.html` and redirect to the matching part of the one page.
 `worker.js` also redirects unknown paths on its own host to the Pages origin.
+
+## Vibe-coded version
+
+`vibe-coded/` is the earlier build of the site, kept next to the static one and
+served at `/vibe-coded/`. It is the last commit before the lean rebuild and
+still has the star field, grain, custom cursor, scroll-driven work reel and
+project deck, the hold-to-open loader with its burst, the music player
+(Reflections excerpt opening on "We were too close to the stars" at 41.77 s,
+then the Side Street track) and the cookie banner. The old Map section, the
+canvas globe, the seven province cards, `globe.js`, `globe-worker.js`,
+`data/countries.json` and the globe styles and scripts were removed, and the
+sections after Stack were renumbered to 05 Guestbook and 06 Contact. Its Stack
+section heading reads "Stack" instead of the old "Tools, honestly".
+
+The Work reel there carries eleven projects: the original eight plus Aether,
+AmbientVellum and VeloKit, with matching covers in `vibe-coded/images/`
+(aether.jpg, ambientvellum.jpg, velokit.jpg), and the hero showreel now cycles
+those three covers too. The old page's own pages, audio, fonts, images and
+demos live inside the folder, and the local links were switched to relative
+paths so it works from the subfolder. The old top bar carries a "New version"
+link back to `/`. The current portfolio links to it as "Vibe-coded version"
+from the hero button, the header, the mobile menu and the footer's More column.

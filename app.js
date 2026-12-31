@@ -3,7 +3,7 @@
 
    Everything readable on the page is already in index.html, so this
    file only adds the live pieces: Kathmandu clocks, the page ledger,
-   copy buttons, the mobile menu and the province-to-globe hover sync.
+   copy buttons and the mobile menu.
    No rendering, no trackers, no third-party requests.
    ------------------------------------------------------------------ */
 (function () {
@@ -22,8 +22,7 @@
   var clockEls = {
     hero: $("heroClock"),
     big: $("bigClock"),
-    date: $("bigDate"),
-    map: $("mapClock")
+    date: $("bigDate")
   };
 
   function makeFormat(opts) {
@@ -49,16 +48,12 @@
 
   function tickClocks() {
     var now = new Date();
-    if (fmtHM) {
-      var hm = fmtHM.format(now);
-      setText(clockEls.hero, hm);
-      setText(clockEls.map, hm);
-    }
+    if (fmtHM) setText(clockEls.hero, fmtHM.format(now));
     if (fmtHMS) setText(clockEls.big, fmtHMS.format(now));
     if (fmtDate) setText(clockEls.date, fmtDate.format(now));
   }
 
-  if (clockEls.hero || clockEls.big || clockEls.map) {
+  if (clockEls.hero || clockEls.big || clockEls.date) {
     tickClocks();
     window.setInterval(tickClocks, 1000);
   }
@@ -184,31 +179,6 @@
           reportCopy($("pitchStatus"), false);
         }
       );
-    });
-  }
-
-  /* ---------- province rows light their capital on the globe ---------- */
-
-  var rows = document.querySelectorAll("#provinceGrid .province");
-  if (rows.length) {
-    function focusProvince(index) {
-      document.dispatchEvent(new CustomEvent("globe:focus", { detail: index }));
-    }
-    Array.prototype.forEach.call(rows, function (row) {
-      var index = parseInt(row.getAttribute("data-province"), 10);
-      if (isNaN(index)) return;
-      row.addEventListener("mouseenter", function () {
-        focusProvince(index);
-      });
-      row.addEventListener("mouseleave", function () {
-        focusProvince(-1);
-      });
-      row.addEventListener("focus", function () {
-        focusProvince(index);
-      });
-      row.addEventListener("blur", function () {
-        focusProvince(-1);
-      });
     });
   }
 
