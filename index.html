@@ -371,10 +371,10 @@
                   "name": "VeloKit",
                   "url": "https://github.com/Parrot-tries/velokit",
                   "codeRepository": "https://github.com/Parrot-tries/velokit",
-                  "description": "An open-source drum-learning rhythm game and practice studio for the browser and Windows desktop. a guided Coach bar above a Strum view canvas highway with m:ss timestamps and named chord blocks, one Space key that starts, resumes and strums, folded More controls, a pick-a-groove start page, a timestamped Song map with per-drum step grids, a ten-piece SVG kit backed by a bundled recorded acoustic drum kit (21 stereo hits, Re: TUNES CC BY 4.0, velocity layers, round-robin, synth fallback), AudioWorklet clock, Web MIDI Learn, calibration wizard, waveform chart editor, on-device Dettato drum-kit ONNX auto-chart over the full song with raw 50 fps timing, per-window resampling and threaded WASM for 4–5 minute songs, Rust DSP crate compiled to WebAssembly, four CC0 starter grooves, and a desktop YouTube link importer that caches audio locally for Studio and Play and rebuilds legacy charts with the drum model. A Start here guide opens the app, a four-beat count-in leads fresh playback, and the percussion gate keeps tonal-only songs free of phantom drum hits.",
+                  "description": "An open-source drum-learning rhythm game and practice studio for the browser and Windows desktop. a guided Coach bar above a Strum view canvas highway with m:ss timestamps and named chord blocks, one Space key that starts, resumes and strums, folded More controls, a pick-a-groove start page, a timestamped Song map with per-drum step grids, a ten-piece SVG kit backed by a bundled recorded acoustic drum kit (21 stereo hits, Re: TUNES CC BY 4.0, velocity layers, round-robin, synth fallback), AudioWorklet clock, Web MIDI Learn, calibration wizard, waveform chart editor, on-device Dettato drum-kit ONNX auto-chart over the full song with raw 50 fps timing, per-window resampling, threaded WASM for 4–5 minute songs and the estimated tempo applied to imported charts, Rust DSP crate compiled to WebAssembly, four CC0 starter grooves, and a desktop YouTube link importer that caches audio locally for Studio and Play and rebuilds legacy charts with the drum model. A Start here guide opens the app, a four-beat count-in leads fresh playback, and the percussion gate keeps tonal-only songs free of phantom drum hits.",
                   "genre": "Drum practice studio",
                   "dateCreated": "2026",
-                  "softwareVersion": "1.6.2",
+                  "softwareVersion": "1.6.3",
                   "operatingSystem": "Windows 10/11, Web browser",
                   "downloadUrl": "https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe",
                   "license": "https://opensource.org/license/mit",
@@ -965,7 +965,7 @@
               <figure class="project-media">
                 <img
                   src="images/velokit.webp"
-                  alt="VeloKit landing page showing a flat print-sheet hero, V1.6.2 badge, Windows installer download buttons and a sample practice highway"
+                  alt="VeloKit landing page showing a flat print-sheet hero, V1.6.3 badge, Windows installer download buttons and a sample practice highway"
                   width="1280"
                   height="800"
                   loading="lazy"
@@ -978,10 +978,10 @@
                   <span class="sep">·</span><span>2026</span>
                 </p>
                 <h3>VeloKit</h3>
-                <p class="project-lede">An open-source drum-learning rhythm game and practice studio for the browser and Windows desktop. Canvas falling-note highway, playable ten-piece SVG kit, AudioWorklet clock, Web MIDI Learn, calibration wizard, waveform chart editor and a Rust DSP crate compiled to WebAssembly. The Windows app adds a YouTube link importer that caches audio locally, transcribes the full song with the on-device Dettato drum-kit ONNX model (50 fps raw timing; kick, snare, hats, toms, crashes, ride) in 28 s windows resampled on demand, using up to 4 WASM threads in the desktop shell so 4–5 minute tracks finish without running out of memory, and preloads it in Play. A Start here page opens the app with three plain-language steps and an Easy mode, fresh playback starts with a four-beat count-in, guide hits stay off for recorded songs and a broadband percussion gate keeps drumless tracks from picking up phantom drum hits. VeloKit ships a recorded acoustic drum kit (Re: TUNES, 21 stereo hits, CC BY 4.0) with soft/hard velocity layers and round-robin alternates. Play opens in Strum view: one wide lane with m:ss timestamps, named chord blocks and a Space/tap strum, above a Song map that breaks every chart into timestamped parts with per-drum 16th-note grids and one-click part looping. A Coach bar above the lane names the next move ("Press Space or Enter to start", "Next: Kick + Closed Hi-Hat", "STRUM NOW"), Space starts, resumes and strums, secondary controls fold behind More controls, and the Start page offers four one-click Pick a groove cards. Charts saved by older builds are rebuilt from cached audio with the drum model, and the desktop server keeps a stable localhost port so saved charts and audio survive restarts.</p>
-                <p class="project-outcome"><span class="outcome-label">Measured</span>96&nbsp;TypeScript&nbsp;tests&nbsp;· 7&nbsp;desktop&nbsp;tests&nbsp;· 20&nbsp;Rust&nbsp;tests&nbsp;· 20&nbsp;Playwright&nbsp;checks&nbsp;· 0&nbsp;uploads</p>
+                <p class="project-lede">An open-source drum-learning rhythm game and practice studio for the browser and Windows desktop. Canvas falling-note highway, playable ten-piece SVG kit, AudioWorklet clock, Web MIDI Learn, calibration wizard, waveform chart editor and a Rust DSP crate compiled to WebAssembly. The Windows app adds a YouTube link importer that caches audio locally, transcribes the full song with the on-device Dettato drum-kit ONNX model (50 fps raw timing; kick, snare, hats, toms, crashes, ride) in 28 s windows resampled on demand, using up to 4 WASM threads in the desktop shell so 4–5 minute tracks finish without running out of memory, writes the estimated tempo into the saved chart so the beat grid, four-beat count-in and metronome follow the song, and preloads it in Play. A Start here page opens the app with three plain-language steps and an Easy mode, fresh playback starts with a four-beat count-in, guide hits stay off for recorded songs and a broadband percussion gate keeps drumless tracks from picking up phantom drum hits. VeloKit ships a recorded acoustic drum kit (Re: TUNES, 21 stereo hits, CC BY 4.0) with soft/hard velocity layers and round-robin alternates. Play opens in Strum view: one wide lane with m:ss timestamps, named chord blocks and a Space/tap strum, above a Song map that breaks every chart into timestamped parts with per-drum 16th-note grids and one-click part looping. A Coach bar above the lane names the next move ("Press Space or Enter to start", "Next: Kick + Closed Hi-Hat", "STRUM NOW"), Space starts, resumes and strums, secondary controls fold behind More controls, and the Start page offers four one-click Pick a groove cards. Charts saved by older builds are rebuilt from cached audio with the drum model, and the desktop server keeps a stable localhost port so saved charts and audio survive restarts.</p>
+                <p class="project-outcome"><span class="outcome-label">Measured</span>100&nbsp;TypeScript&nbsp;tests&nbsp;· 7&nbsp;desktop&nbsp;tests&nbsp;· 20&nbsp;Rust&nbsp;tests&nbsp;· 20&nbsp;Playwright&nbsp;checks&nbsp;· 0&nbsp;uploads</p>
                 <ul class="project-tags"><li>TypeScript</li><li>Next.js</li><li>Rust</li><li>WebAssembly</li><li>Electron</li><li>Windows</li></ul>
-                <div class="project-links"><a class="btn btn-solid" href="https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe" target="_blank" rel="noopener">Download VeloKit-Setup.exe</a><a class="btn btn-outline" href="https://github.com/Parrot-tries/velokit" target="_blank" rel="noopener">Source</a><a class="btn btn-outline" href="https://github.com/Parrot-tries/velokit/releases/tag/v1.6.2" target="_blank" rel="noopener">Release notes</a><a class="btn btn-outline" href="#velokitUpdater">Updater</a></div>
+                <div class="project-links"><a class="btn btn-solid" href="https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe" target="_blank" rel="noopener">Download VeloKit-Setup.exe</a><a class="btn btn-outline" href="https://github.com/Parrot-tries/velokit" target="_blank" rel="noopener">Source</a><a class="btn btn-outline" href="https://github.com/Parrot-tries/velokit/releases/tag/v1.6.3" target="_blank" rel="noopener">Release notes</a><a class="btn btn-outline" href="#velokitUpdater">Updater</a></div>
                 <details class="case-notes">
                   <summary>Case study</summary>
                   <div class="case-body">
@@ -991,7 +991,7 @@
                     </div>
                     <div class="case-block">
                       <h4>The challenge</h4>
-                      <p>Timing had to be honest and testable. Judging runs on the AudioContext clock through a dedicated worklet, offsets live in one explicit formula, and the canvas highway and SVG kit animate outside React so the UI stays smooth under a stream of notes. The Rust crate mirrors the same chart contract as the TypeScript schema, and the auto-chart worker runs the Dettato drum-kit ONNX model locally through ONNX Runtime Web with per-window resampling and up to 4 WASM threads on desktop, with Rust WASM and pure-TypeScript spectral-flux detectors as fallbacks.</p>
+                      <p>Timing had to be honest and testable. Judging runs on the AudioContext clock through a dedicated worklet, offsets live in one explicit formula, and the canvas highway and SVG kit animate outside React so the UI stays smooth under a stream of notes. The Rust crate mirrors the same chart contract as the TypeScript schema, and the auto-chart worker runs the Dettato drum-kit ONNX model locally through ONNX Runtime Web with per-window resampling and up to 4 WASM threads on desktop, and applies the estimated tempo to the chart when hits replace the notes so count-in, metronome and beat lines match the song, with Rust WASM and pure-TypeScript spectral-flux detectors as fallbacks.</p>
                     </div>
                     <div class="case-block">
                       <h4>What I built</h4>
@@ -1000,7 +1000,7 @@
                         <li>Canvas falling-note highway, ten-piece SVG kit, A-B loop with note re-arm, 0.50× to 1.25× speed, metronome and hit guide</li>
                         <li>Beginner Start here page and Easy mode: plain-language steps, four Pick a groove cards that open in Easy mode, a ten-pad key map, 0.65× speed with the metronome, and a four-beat count-in before fresh playback</li>
                         <li>Guided Coach bar above the lane: "Press Space or Enter to start", count-in beats, "Next: Kick + Closed Hi-Hat" with a live countdown, a flashing "STRUM NOW" inside ±120 ms, plus the current part chip; one Space key starts, resumes and strums; secondary controls fold behind More controls; HUD reduced to Combo / Accuracy / Score with Timing bias under More stats</li>
-                        <li>Dettato drum-kit auto-chart: ONNX model (Apache-2.0, 61 GM keys at 50 fps) through ONNX Runtime Web in a Web Worker; per-window band-limited resampling to 44.1 kHz and 16 kHz, 28 s windows with 2 s context over the full song, up to 4 WASM threads when cross-origin isolated, drum-kit and orchestral heads, per-pad NMS, closed/open hi-hat conflict cleanup, open hi-hat / crash / ride output, raw timing by default and optional single-pass grid snap</li>
+                        <li>Dettato drum-kit auto-chart: ONNX model (Apache-2.0, 61 GM keys at 50 fps) through ONNX Runtime Web in a Web Worker; per-window band-limited resampling to 44.1 kHz and 16 kHz, 28 s windows with 2 s context over the full song, up to 4 WASM threads when cross-origin isolated, drum-kit and orchestral heads, per-pad NMS, closed/open hi-hat conflict cleanup, open hi-hat / crash / ride output, estimated tempo written into the chart when hits replace notes (unless a BPM is typed), raw timing by default and optional single-pass grid snap</li>
                         <li>Legacy chart rebuild and stable desktop origin: saved charts from the old flux detector are re-transcribed from cached audio with the drum model; the Electron server prefers a fixed port range from 47321 so localStorage and IndexedDB survive restarts</li>
                         <li>Percussion-gated spectral-flux fallback in Rust WASM and TypeScript: still reached only if the model assets fail to load</li>
                         <li>AudioWorklet clock with allocation-free process(), seqlock SharedArrayBuffer telemetry when cross-origin isolated, MessagePort fallback otherwise</li>
@@ -1014,7 +1014,7 @@
                         <li>Four CC0 starter grooves played by the recorded kit; CI runs Web, Rust and WASM jobs</li>
                       </ul>
                     </div>
-                    <dl class="case-stats"><div><dt>TypeScript tests</dt><dd>96</dd></div><div><dt>Desktop tests</dt><dd>7</dd></div><div><dt>Rust tests</dt><dd>20</dd></div><div><dt>Playwright checks</dt><dd>20</dd></div></dl>
+                    <dl class="case-stats"><div><dt>TypeScript tests</dt><dd>100</dd></div><div><dt>Desktop tests</dt><dd>7</dd></div><div><dt>Rust tests</dt><dd>20</dd></div><div><dt>Playwright checks</dt><dd>20</dd></div></dl>
                     <div class="case-block">
                       <h4>What's next</h4>
                       <p>Track the release channel from the updater below, refine the on-device drum model mapping (open vs closed hi-hat and crash left/right), add more CC0 groove packs and sign the Windows installer to drop the SmartScreen prompt while leaving the timing model and local-first defaults unchanged.</p>
@@ -1031,18 +1031,25 @@
               <h3 id="velokitUpdaterTitle">Release channel</h3>
               <p class="vu-status" id="vuStatus" role="status" aria-live="polite">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span id="vuStatusText">Up to date · v1.6.2 is the latest release</span>
+                <span id="vuStatusText">Up to date · v1.6.3 is the latest release</span>
               </p>
             </div>
             <dl class="vu-facts">
-              <div><dt>Installed build</dt><dd id="vuInstalled">v1.6.2</dd></div>
-              <div><dt>Latest release</dt><dd id="vuLatest">v1.6.2</dd></div>
+              <div><dt>Installed build</dt><dd id="vuInstalled">v1.6.3</dd></div>
+              <div><dt>Latest release</dt><dd id="vuLatest">v1.6.3</dd></div>
               <div><dt>Published</dt><dd id="vuPublished">30 Dec 2026</dd></div>
               <div><dt>Channel</dt><dd id="vuChannel">Stable</dd></div>
             </dl>
             <div class="vu-releases">
               <p class="vu-releases-label">Recent releases</p>
               <ol class="vu-notes" id="vuNotes">
+                <li>
+                  <a href="https://github.com/Parrot-tries/velokit/releases/tag/v1.6.3" target="_blank" rel="noopener">
+                    <span class="vu-version">v1.6.3</span>
+                    <span class="vu-name">Imported charts run on the song's estimated tempo</span>
+                    <span class="vu-date">31 Dec 2026</span>
+                  </a>
+                </li>
                 <li>
                   <a href="https://github.com/Parrot-tries/velokit/releases/tag/v1.6.2" target="_blank" rel="noopener">
                     <span class="vu-version">v1.6.2</span>
@@ -1057,18 +1064,11 @@
                     <span class="vu-date">30 Dec 2026</span>
                   </a>
                 </li>
-                <li>
-                  <a href="https://github.com/Parrot-tries/velokit/releases/tag/v1.6.0" target="_blank" rel="noopener">
-                    <span class="vu-version">v1.6.0</span>
-                    <span class="vu-name">Auto-chart that hears real drums with the Dettato model</span>
-                    <span class="vu-date">30 Dec 2026</span>
-                  </a>
-                </li>
               </ol>
             </div>
             <div class="vu-actions">
               <a class="btn btn-solid" id="vuDownload" href="https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe" target="_blank" rel="noopener">Download Windows installer</a>
-              <a class="btn btn-outline" id="vuReleaseLink" href="https://github.com/Parrot-tries/velokit/releases/tag/v1.6.2" target="_blank" rel="noopener">Release notes</a>
+              <a class="btn btn-outline" id="vuReleaseLink" href="https://github.com/Parrot-tries/velokit/releases/tag/v1.6.3" target="_blank" rel="noopener">Release notes</a>
               <button class="btn btn-outline" id="vuCheck" type="button">Check for updates</button>
               <p class="vu-note" id="vuNote">The updater asks the public GitHub Releases API for the newest VeloKit release, compares it with the installed build and links the notes. No account or token needed.</p>
             </div>
@@ -1617,10 +1617,10 @@
       </div>
     </footer>
 
-    <script src="config.js?v=2026-12-30b" defer></script>
+    <script src="config.js?v=2026-12-31a" defer></script>
     <script src="globe.js?v=2026-12-21c" defer></script>
     <script src="guestbook.js?v=2026-12-20d" defer></script>
     <script src="app.js?v=2026-12-21b" defer></script>
-    <script src="velokit-updater.js?v=2026-12-30b" defer></script>
+    <script src="velokit-updater.js?v=2026-12-31a" defer></script>
   </body>
 </html>
