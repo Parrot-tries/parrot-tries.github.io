@@ -47,16 +47,16 @@ const SITE_CONFIG = {
     apiUrl: "https://api.github.com/repos/Parrot-tries/velokit/releases?per_page=6",
     releasesUrl: "https://github.com/Parrot-tries/velokit/releases",
     sourceUrl: "https://github.com/Parrot-tries/velokit",
-    installedVersion: "1.6.3",
+    installedVersion: "1.6.4",
     setupDownloadUrl:
       "https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe",
     portableDownloadUrl:
       "https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Portable.exe",
     latestFallback: {
-      tag: "v1.6.3",
-      name: "Imported charts run on the song's estimated tempo",
-      publishedAt: "2026-12-31T02:21:13Z",
-      url: "https://github.com/Parrot-tries/velokit/releases/tag/v1.6.3"
+      tag: "v1.6.4",
+      name: "Beat-grid origin, count-in and metronome aligned to the song",
+      publishedAt: "2026-12-31T03:59:20Z",
+      url: "https://github.com/Parrot-tries/velokit/releases/tag/v1.6.4"
     }
   }
 };

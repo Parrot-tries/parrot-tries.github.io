@@ -22,15 +22,15 @@
     apiUrl:
       V.apiUrl || "https://api.github.com/repos/Parrot-tries/velokit/releases?per_page=6",
     releasesUrl: V.releasesUrl || "https://github.com/Parrot-tries/velokit/releases",
-    installedVersion: V.installedVersion || "1.6.3",
+    installedVersion: V.installedVersion || "1.6.4",
     setupDownloadUrl:
       V.setupDownloadUrl ||
       "https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe",
     fallback: V.latestFallback || {
-      tag: "v1.6.3",
-      name: "Imported charts run on the song's estimated tempo",
-      publishedAt: "2026-12-31T02:21:13Z",
-      url: "https://github.com/Parrot-tries/velokit/releases/tag/v1.6.3"
+      tag: "v1.6.4",
+      name: "Beat-grid origin, count-in and metronome aligned to the song",
+      publishedAt: "2026-12-31T03:59:20Z",
+      url: "https://github.com/Parrot-tries/velokit/releases/tag/v1.6.4"
     }
   };
 
