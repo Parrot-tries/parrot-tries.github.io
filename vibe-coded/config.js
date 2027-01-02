@@ -471,15 +471,18 @@ const SITE_CONFIG = {
         year: "2026",
         role: "Design and code",
         kind: "Drum practice studio",
-        outcome: "100 TypeScript tests · 7 desktop tests · 20 Rust tests · 20 Playwright checks · 0 uploads",
+        outcome: "121 TypeScript tests · 7 desktop tests · 57 Rust tests · 20 Playwright checks · 0 uploads",
         lede:
           "An open-source drum-learning rhythm game and practice studio for the browser and Windows desktop: Strum view with a Coach bar, a timestamped Song map with per-drum step grids, a recorded acoustic kit, Web MIDI Learn, a waveform chart editor and on-device Dettato ONNX auto-charting that runs 4–5 minute songs locally.",
         problem:
           "Drum practice usually splits across a metronome, a PDF of notation, a video and a game that hides its timing model. I wanted one local-first room where a player can read falling notes, hit a responsive kit, loop two bars and see exactly how early or late every hit landed.",
         hard:
-          "Timing had to be honest and testable. Judging runs on the AudioContext clock through a dedicated worklet, offsets live in one explicit formula, and the canvas highway and SVG kit animate outside React so the UI stays smooth under a stream of notes. The Rust crate mirrors the same chart contract as the TypeScript schema, and the auto-chart worker runs the Dettato drum-kit ONNX model locally through ONNX Runtime Web with per-window resampling and up to 4 WASM threads on desktop, applying the estimated tempo to the chart so count-in, metronome and beat lines match the song.",
+          "Timing had to be honest and testable. Judging runs on the AudioContext clock through a dedicated worklet, offsets live in one explicit formula, and the canvas highway and SVG kit animate outside React so the UI stays smooth under a stream of notes. The Rust core mirrors the TypeScript behavior across validation, timing, judging, storage, MIDI import and the auto-chart pipeline, pinned by generated parity fixtures, and the auto-chart worker runs the Dettato drum-kit ONNX model locally through ONNX Runtime Web with per-window resampling and up to 4 WASM threads on desktop, applying the estimated tempo to the chart so count-in, metronome and beat lines match the song, and routes hit picking and finalization through the Rust WASM exports when present.",
         did: [
-          "pnpm + Turborepo monorepo: Next.js 16 client, shared Zod chart schema and crates/velokit-dsp",
+          "pnpm + Turborepo monorepo: Next.js 16 client, shared Zod chart schema, crates/velokit-core domain crate and crates/velokit-dsp WASM boundary",
+          "Rust domain core (crates/velokit-core): Chart v1 schema, Zod-compatible validation and issue ordering, JavaScript numeric formatting, timing math and beat grids, hit judging, song parts, Coach states, starter grooves, storage validation and v0 migration, Standard MIDI File import, MIDI bridge parsing, count-in, drum-model mapping and peak picking, and the auto-chart worker pipeline",
+          "WASM boundary (crates/velokit-dsp): JSON-envelope exports for validation, parse issues, MIDI import with typed errors, the spectral-flux detector, drum-model hit picking and finalization, and a stateful storage adapter, preferred by the auto-chart worker and /play MIDI import with TypeScript mirrors as offline fallbacks",
+          "TypeScript parity harness (tools/parity): esbuild bundles of the live modules generate fixtures replayed by 57 Rust tests and the Vitest WASM suites, pinning issue messages and order, NaN and negative-zero edges, storage migrations, MIDI error codes and worker messages",
           "Canvas falling-note highway, ten-piece SVG kit, A-B loop with note re-arm, 0.50x to 1.25x speed, metronome and hit guide",
           "Guided Coach bar above a Strum view lane: one Space key starts, resumes and strums named chord blocks, with a four-beat count-in and secondary controls folded behind More controls",
           "Dettato drum-kit ONNX auto-chart in a Web Worker: 50 fps raw timing, 28 s windows with 2 s context, per-window resampling, up to 4 WASM threads, hit-based tempo estimate written into the chart",
@@ -489,8 +492,8 @@ const SITE_CONFIG = {
           "Song map with timestamped parts, per-drum hit counts, 16th-note step grids and one-click part looping"
         ],
         stats: [
-          { k: "TypeScript tests", v: "100" },
-          { k: "Rust tests", v: "20" },
+          { k: "TypeScript tests", v: "121" },
+          { k: "Rust tests", v: "57" },
           { k: "Playwright checks", v: "20" },
           { k: "Uploads", v: "0" }
         ],
