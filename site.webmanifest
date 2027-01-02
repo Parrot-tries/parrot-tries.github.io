@@ -1,7 +1,7 @@
-{
-  "name": "Sugat Bhattarai | Web Developer Portfolio",
+﻿{
+  "name": "Sugat Bhattarai | Product & Systems Developer",
   "short_name": "Sugat Bhattarai",
-  "description": "Official portfolio of Sugat Bhattarai, a web developer in Kathmandu, Nepal, building fast, accessible websites by hand.",
+  "description": "Portfolio of Sugat Bhattarai, a product and systems-minded developer in Kathmandu, Nepal, building fast web apps and local-first tools.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/",
@@ -10,9 +10,27 @@
   "background_color": "#f4efe3",
   "theme_color": "#0e0d0b",
   "icons": [
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "/favicon-32.png", "sizes": "32x32", "type": "image/png" },
-    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "/og.png", "sizes": "1200x630", "type": "image/png", "purpose": "any" }
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon-32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/og.png",
+      "sizes": "1200x630",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }

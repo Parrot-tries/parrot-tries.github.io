@@ -14,7 +14,7 @@ const SITE_CONFIG = {
     email: "sugatbhattarai15@gmail.com",
     timeZone: "Asia/Kathmandu",
     pitch:
-      "Sugat Bhattarai is a web developer in Kathmandu, Nepal, hand-building fast, accessible websites and web applications. Recent work includes Echo Forge, a local-first workspace history tool in Rust; Aether, local-first codebase intelligence in Rust; VeloKit, an open-source browser and Windows drum practice studio in TypeScript and Rust; AmbientVellum, a Tauri v2 ambient desktop engine now in Phase 1; Trace Zero, a browser verification platform in TypeScript; Signal, a curated web archive; Ghostcheck and Scriptguard, two developer and document QA tools; and Lore, a local-first Python wallpaper engine. Available for freelance projects, remote internships and junior front-end roles."
+      "Sugat Bhattarai is a product and systems-minded developer in Kathmandu, Nepal, building fast web apps and local-first tools. He uses plain HTML, CSS and JavaScript when that is enough, and TypeScript, Next.js, Rust or Python when the problem demands more. Recent work includes VeloKit, a browser and Windows drum practice studio with a Rust core; Aether, local-first codebase intelligence; Scriptguard, a PDF integrity checker; Echo Forge, local workspace history; Trace Zero, browser verification; AmbientVellum, a Tauri desktop engine; and Lore, a local wallpaper engine. Available for freelance product builds, remote internships and full-stack or software engineering roles."
   },
 
   guestbook: {

@@ -3,7 +3,8 @@
 
    Everything readable on the page is already in index.html, so this
    file only adds the live pieces: Kathmandu clocks, the page ledger,
-   copy buttons and the mobile menu.
+   copy buttons, the case study and archive disclosures, and the mobile
+   menu.
    No rendering, no trackers, no third-party requests.
    ------------------------------------------------------------------ */
 (function () {
@@ -179,6 +180,32 @@
           reportCopy($("pitchStatus"), false);
         }
       );
+    });
+  }
+
+  /* ---------- case study and archive disclosures ---------- */
+
+  Array.prototype.forEach.call(document.querySelectorAll(".case-toggle"), function (button) {
+    var panel = $(button.getAttribute("aria-controls"));
+    if (!panel) return;
+    var label = button.querySelector(".case-toggle-label");
+    button.addEventListener("click", function () {
+      var open = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+      panel.hidden = !open;
+      if (label) label.textContent = open ? "Hide case study" : "Read case study";
+    });
+  });
+
+  var archiveToggle = $("archiveToggle");
+  var archiveGrid = $("archiveGrid");
+  if (archiveToggle && archiveGrid) {
+    var archiveLabel = archiveToggle.querySelector(".archive-toggle-label");
+    archiveToggle.addEventListener("click", function () {
+      var open = archiveToggle.getAttribute("aria-expanded") !== "true";
+      archiveToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      archiveGrid.hidden = !open;
+      if (archiveLabel) archiveLabel.textContent = open ? "Hide archive" : "Show archive";
     });
   }
 

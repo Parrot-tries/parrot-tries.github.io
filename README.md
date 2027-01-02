@@ -1,6 +1,6 @@
 # Sugat Bhattarai | Portfolio
 
-**Ten shipped projects, case studies and measured outcomes. Hand-built HTML, CSS and JavaScript, no framework, no build step.**
+**Five flagship projects and five archive builds, with collapsed case studies and measured outcomes. Hand-built HTML, CSS and JavaScript.**
 
 [![Stack: HTML, CSS and JavaScript](https://img.shields.io/badge/stack-HTML%20%C2%B7%20CSS%20%C2%B7%20JS-0e0d0b)](https://developer.mozilla.org/docs/Web)
 [![No build step](https://img.shields.io/badge/build%20step-none-0e0d0b)](#run-it)
@@ -47,20 +47,20 @@ client calls it cross-origin (`guestbook.js`), so `worker.js` allows
 
 ## Projects
 
-The Work section carries ten projects in this order, each with a case study and a measured outcome:
+The Work section promotes five flagship projects, each with a collapsed case study and a measured outcome. The other five sit in a compact collapsible Archive / More work grid with title, one-line summary, year, primary tag and links:
 
 | # | Project | Source | Live / case study |
 | --- | --- | --- | --- |
-| 01 | Echo Forge | [Parrot-tries/echoforge](https://github.com/Parrot-tries/echoforge) | [Site](https://parrot-tries.github.io/echoforge/) · [Case study](https://parrot-tries.github.io/#project-echoforge) |
-| 02 | Trace Zero | [Parrot-tries/tracezero](https://github.com/Parrot-tries/tracezero) | [Site](https://parrot-tries.github.io/tracezero/) · [Case study](https://parrot-tries.github.io/#project-tracezero) |
-| 03 | Signal | [Parrot-tries/signal-internet-discovery](https://github.com/Parrot-tries/signal-internet-discovery) | [Site](https://parrot-tries.github.io/signal-internet-discovery/) · [Case study](https://parrot-tries.github.io/#project-signal) |
-| 04 | Ghostcheck | [Parrot-tries/ghostcheck](https://github.com/Parrot-tries/ghostcheck) | [Site](https://parrot-tries.github.io/ghostcheck/) · [Case study](https://parrot-tries.github.io/#project-ghostcheck) |
-| 05 | Scriptguard | [Parrot-tries/scriptguard](https://github.com/Parrot-tries/scriptguard) | [Case study](https://parrot-tries.github.io/#project-scriptguard) |
-| 06 | Lore | [Parrot-tries/lore](https://github.com/Parrot-tries/lore) | [Site](https://parrot-tries.github.io/lore/) · [Case study](https://parrot-tries.github.io/#project-lore) |
-| 07 | Round log | [demos/game-stats.html](demos/game-stats.html) | [Demo](https://parrot-tries.github.io/demos/game-stats.html) · [Case study](https://parrot-tries.github.io/#project-game-stats) |
-| 08 | AmbientVellum | [Parrot-tries/ambientvellum](https://github.com/Parrot-tries/ambientvellum) | [Case study](https://parrot-tries.github.io/#project-ambientvellum) |
-| 09 | VeloKit | [Parrot-tries/velokit](https://github.com/Parrot-tries/velokit) | [Download](https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe) · [Release notes](https://github.com/Parrot-tries/velokit/releases/tag/v1.7.0) · [Updater](https://parrot-tries.github.io/#velokitUpdater) · [Case study](https://parrot-tries.github.io/#project-velokit) |
-| 10 | Aether | [Parrot-tries/aether](https://github.com/Parrot-tries/aether) | [Site](https://parrot-tries.github.io/aether/) · [Case study](https://parrot-tries.github.io/#project-aether) |
+| 01 | VeloKit | [Parrot-tries/velokit](https://github.com/Parrot-tries/velokit) | [Download](https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe) ? [Release notes](https://github.com/Parrot-tries/velokit/releases/tag/v1.7.0) ? [Case study](https://parrot-tries.github.io/#project-velokit) |
+| 02 | Aether | [Parrot-tries/aether](https://github.com/Parrot-tries/aether) | [Site](https://parrot-tries.github.io/aether/) ? [Case study](https://parrot-tries.github.io/#project-aether) |
+| 03 | Scriptguard | [Parrot-tries/scriptguard](https://github.com/Parrot-tries/scriptguard) | [Case study](https://parrot-tries.github.io/#project-scriptguard) |
+| 04 | Echo Forge | [Parrot-tries/echoforge](https://github.com/Parrot-tries/echoforge) | [Site](https://parrot-tries.github.io/echoforge/) ? [Case study](https://parrot-tries.github.io/#project-echoforge) |
+| 05 | Trace Zero | [Parrot-tries/tracezero](https://github.com/Parrot-tries/tracezero) | [Site](https://parrot-tries.github.io/tracezero/) ? [Case study](https://parrot-tries.github.io/#project-tracezero) |
+| A1 | Ghostcheck (archive) | [Parrot-tries/ghostcheck](https://github.com/Parrot-tries/ghostcheck) | [Site](https://parrot-tries.github.io/ghostcheck/) |
+| A2 | Lore (archive) | [Parrot-tries/lore](https://github.com/Parrot-tries/lore) | [Site](https://parrot-tries.github.io/lore/) |
+| A3 | AmbientVellum (archive) | [Parrot-tries/ambientvellum](https://github.com/Parrot-tries/ambientvellum) | [Site](https://github.com/Parrot-tries/ambientvellum) |
+| A4 | Signal (archive) | [Parrot-tries/signal-internet-discovery](https://github.com/Parrot-tries/signal-internet-discovery) | [Site](https://parrot-tries.github.io/signal-internet-discovery/) |
+| A5 | Round log (archive) | [demos/game-stats.html](demos/game-stats.html) | [Demo](https://parrot-tries.github.io/demos/game-stats.html) |
 
 ### Measured outcomes
 
@@ -115,7 +115,7 @@ Every Work card ends with a "Measured" strip. Each figure is a shipped count or 
 ## Accessibility
 
 - A skip link jumps to `<main>`. Navigation landmarks are labelled, and every section is tied to its heading with `aria-labelledby`.
-- Native controls throughout: `<button>`, `<a>`, `<details>` / `<summary>` for case studies and the mobile menu, and labelled inputs on the guestbook form. The full-screen menu locks page scroll, closes on Escape and returns focus to its summary.
+- Native controls throughout: `<button>` and `aria-expanded` / `aria-controls` / `role="region"` for the five case-study toggles and the archive disclosure, `<details>` / `<summary>` for the mobile menu, and labelled inputs on the guestbook form. A `<noscript>` rule leaves every case study and the archive visible when JavaScript is off. The full-screen menu locks page scroll, closes on Escape and returns focus to its summary.
 - `:focus-visible` outlines on links, buttons and fields; decorative separators, rulers and the emblem are `aria-hidden`.
 - Motion is limited to short colour, border and 1.025 cover transitions; all of it is disabled under `prefers-reduced-motion`.
 - `resume.html` ships its own print styles so the résumé prints cleanly from the browser.
@@ -123,10 +123,11 @@ Every Work card ends with a "Measured" strip. Each figure is a shipped count or 
 ## Files
 
 ```
-index.html            the page: black hero + readout band, Work (10 projects in
-                      a poster mosaic with case studies plus the VeloKit
-                      updater ledger), Services, About, Now, white hire band,
-                      Stack, Guestbook, black Contact, footer
+index.html            the page: black hero + readout band, Work (five
+                      flagship cards with collapsed case studies, the
+                      collapsible archive and the VeloKit updater ledger),
+                      Services, About, Now, white hire band, Stack,
+                      Guestbook, black Contact, footer
 resume.html           printable résumé built on page.css, with print styles
 styles.css            the design system: tokens, colour themes, layout
 page.css              shared shell for the résumé, legal and utility pages
@@ -282,23 +283,27 @@ white hire band, and warm cream sections between them. Neither this page nor
 - Hero (`.theme-night`): mono strip with place and coordinates, the roundel
   emblem, a three-line Fraunces lockup: the name "Sugat Bhattarai" alone on
   its masthead line (`.h1-name`, cream, weight 800, 0.92 leading), the claim
-  "builds fast, accessible websites" below at subtitle scale (weight 700) and
-  "by hand, then measures them." in italic white; then the lede, four buttons
-  (cream See the work, Get in touch, Résumé, and the italic serif Vibe-coded
-  version button with a four-point star that opens `vibe-coded/`) and a mono
-  discipline line.
+  "builds fast web apps and" below at subtitle scale (weight 700) and
+  "local-first tools." in italic white; then the product-and-systems lede,
+  four buttons (cream See the work, Get in touch, R?sum?, and the italic serif
+  Vibe-coded version button with a four-point star that opens `vibe-coded/`)
+  and a mono discipline line. Availability names freelance product builds,
+  remote internships and full-stack or software engineering roles.
 - Readout: full-width black band under the hero with a 4px cream top rule, a
   five-cell grid (Transferred KB, Requests, DOM nodes, Third-party, Kathmandu
   NPT clock) read from the browser's own Performance entries, plus availability
   and the note that nothing is sent anywhere.
-- Work: a 2-column mosaic of ten near-white card projects with 6px top bars
-  cycling black, light stone and warm stone. The first project (Echo Forge)
-  and the last (Aether) each span the full width as horizontal features with
-  their covers on the left; the eight between them pair across four rows, with
-  AmbientVellum and VeloKit side by side. Each card has a grayscale WebP cover,
-  a middle-dot meta row, title, lede, a "Measured" outcome strip with a black
-  left bar, tags, action buttons, and a native `<details>` case study (problem,
-  the challenge, what I built, four stat cells, what's next).
+- Work: five flagship cards in a 2-column grid with generous row spacing.
+  VeloKit leads as a full-width horizontal feature with its cover on the left;
+  Aether and Scriptguard pair on the first row, Echo Forge and Trace Zero on
+  the second. Each card carries a grayscale WebP cover, a middle-dot meta row,
+  title, a summary under 35 words, a "Measured" strip with a black left bar,
+  tags, action links and a "Read case study +" button (`aria-expanded`,
+  `aria-controls`, collapsed panel with `hidden`). The VeloKit case study is
+  all bullet points. Below the cards sits the Archive / More work disclosure:
+  a single Show archive button reveals five compact cards (Ghostcheck, Lore,
+  AmbientVellum, Signal, Round log) with title, one-line summary, year, primary
+  tag and links.
 - VeloKit updater: a full-width black ledger under the work grid (inside the
   Work section) with the installed build, latest GitHub release, publish date,
   channel, up to three recent releases, a Release notes link and a "Check for
