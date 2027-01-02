@@ -471,13 +471,13 @@ const SITE_CONFIG = {
         year: "2026",
         role: "Design and code",
         kind: "Drum practice studio",
-        outcome: "121 TypeScript tests · 7 desktop tests · 57 Rust tests · 20 Playwright checks · 0 uploads",
+        outcome: "57 Rust tests · 121 TypeScript tests · 7 desktop tests · 20 Playwright checks · 0 uploads",
         lede:
           "An open-source drum-learning rhythm game and practice studio for the browser and Windows desktop: Strum view with a Coach bar, a timestamped Song map with per-drum step grids, a recorded acoustic kit, Web MIDI Learn, a waveform chart editor and on-device Dettato ONNX auto-charting that runs 4–5 minute songs locally.",
         problem:
           "Drum practice usually splits across a metronome, a PDF of notation, a video and a game that hides its timing model. I wanted one local-first room where a player can read falling notes, hit a responsive kit, loop two bars and see exactly how early or late every hit landed.",
         hard:
-          "Timing had to be honest and testable. Judging runs on the AudioContext clock through a dedicated worklet, offsets live in one explicit formula, and the canvas highway and SVG kit animate outside React so the UI stays smooth under a stream of notes. The Rust core mirrors the TypeScript behavior across validation, timing, judging, storage, MIDI import and the auto-chart pipeline, pinned by generated parity fixtures, and the auto-chart worker runs the Dettato drum-kit ONNX model locally through ONNX Runtime Web with per-window resampling and up to 4 WASM threads on desktop, applying the estimated tempo to the chart so count-in, metronome and beat lines match the song, and routes hit picking and finalization through the Rust WASM exports when present.",
+          "Timing had to be honest and testable. Judging runs on the AudioContext clock through a dedicated worklet, offsets live in one explicit formula, and the canvas highway and SVG kit animate outside React so the UI stays smooth under a stream of notes. The Rust core owns validation, timing, judging, storage, MIDI import and the auto-chart pipeline, pinned to the TypeScript oracle by generated parity fixtures, and the auto-chart worker runs the Dettato drum-kit ONNX model locally through ONNX Runtime Web with per-window resampling and up to 4 WASM threads on desktop, applying the estimated tempo to the chart so count-in, metronome and beat lines match the song, and routes hit picking and finalization through the Rust WASM exports when present.",
         did: [
           "pnpm + Turborepo monorepo: Next.js 16 client, shared Zod chart schema, crates/velokit-core domain crate and crates/velokit-dsp WASM boundary",
           "Rust domain core (crates/velokit-core): Chart v1 schema, Zod-compatible validation and issue ordering, JavaScript numeric formatting, timing math and beat grids, hit judging, song parts, Coach states, starter grooves, storage validation and v0 migration, Standard MIDI File import, MIDI bridge parsing, count-in, drum-model mapping and peak picking, and the auto-chart worker pipeline",
@@ -492,14 +492,14 @@ const SITE_CONFIG = {
           "Song map with timestamped parts, per-drum hit counts, 16th-note step grids and one-click part looping"
         ],
         stats: [
-          { k: "TypeScript tests", v: "121" },
           { k: "Rust tests", v: "57" },
+          { k: "TypeScript tests", v: "121" },
           { k: "Playwright checks", v: "20" },
           { k: "Uploads", v: "0" }
         ],
         next:
           "Track the release channel, refine the on-device drum model mapping (open vs closed hi-hat and crash left/right), add more CC0 groove packs and sign the Windows installer while leaving the timing model and local-first defaults unchanged.",
-        tags: ["TypeScript", "Next.js", "Rust", "WebAssembly", "Electron"],
+        tags: ["Rust", "WebAssembly", "TypeScript", "Next.js", "Electron"],
         live: "",
         repo: "https://github.com/Parrot-tries/velokit",
         preview: "velokit"

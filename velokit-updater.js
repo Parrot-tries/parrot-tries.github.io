@@ -22,15 +22,15 @@
     apiUrl:
       V.apiUrl || "https://api.github.com/repos/Parrot-tries/velokit/releases?per_page=6",
     releasesUrl: V.releasesUrl || "https://github.com/Parrot-tries/velokit/releases",
-    installedVersion: V.installedVersion || "1.6.4",
+    installedVersion: V.installedVersion || "1.7.0",
     setupDownloadUrl:
       V.setupDownloadUrl ||
       "https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe",
     fallback: V.latestFallback || {
-      tag: "v1.6.4",
-      name: "Beat-grid origin, count-in and metronome aligned to the song",
-      publishedAt: "2026-12-31T03:59:20Z",
-      url: "https://github.com/Parrot-tries/velokit/releases/tag/v1.6.4"
+      tag: "v1.7.0",
+      name: "Rust core, parity harness and WebAssembly boundary",
+      publishedAt: "2027-01-02T03:45:33Z",
+      url: "https://github.com/Parrot-tries/velokit/releases/tag/v1.7.0"
     }
   };
 

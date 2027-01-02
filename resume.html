@@ -718,7 +718,7 @@
         <article class="resume-entry">
           <div class="resume-entry-head">
             <h3>VeloKit</h3>
-            <p class="resume-entry-meta">Drum practice studio · TypeScript, Rust, WebAssembly, Electron · 2026</p>
+            <p class="resume-entry-meta">Drum practice studio · Rust, TypeScript, WebAssembly, Electron · 2026</p>
           </div>
           <p>
             Open-source drum-learning rhythm game and practice studio for the browser and Windows desktop:
@@ -726,16 +726,16 @@
             calibration wizard, waveform chart editor, on-device Dettato drum-kit ONNX auto-chart over the
             full song (50 fps raw timing, per-window resampling, up to 4 WASM threads on desktop,
             estimated tempo and downbeat grid origin written into imported charts, punch-in/rebuild of legacy flux charts from
-            cached audio), and a Rust domain core crate with a thin WebAssembly boundary, pinned to the TypeScript app by generated parity fixtures across chart validation, timing, judging, storage migrations, MIDI import and the auto-chart worker pipeline. A Start here page and Easy mode open the app to beginners, fresh
+            cached audio), and a Rust domain core crate that owns chart validation, timing, judging, storage migrations, MIDI import and the auto-chart worker pipeline, exposed through a thin WebAssembly boundary and pinned to the TypeScript oracle by generated parity fixtures. A Start here page and Easy mode open the app to beginners, fresh
             playback starts with a four-beat count-in, and the Windows app adds a YouTube link importer that
             caches audio locally, keeps a stable localhost origin across restarts and reopens model-built charts
             without downloading twice.
           </p>
-          <p class="outcome">121&nbsp;TypeScript&nbsp;tests&nbsp;· 7&nbsp;desktop&nbsp;tests&nbsp;· 57&nbsp;Rust&nbsp;tests&nbsp;· 20&nbsp;Playwright&nbsp;checks</p>
+          <p class="outcome">57&nbsp;Rust&nbsp;tests&nbsp;· 121&nbsp;TypeScript&nbsp;tests&nbsp;· 7&nbsp;desktop&nbsp;tests&nbsp;· 20&nbsp;Playwright&nbsp;checks</p>
           <div class="entry-links">
             <a href="https://github.com/Parrot-tries/velokit" target="_blank" rel="noopener">Source</a>
             <a href="https://github.com/Parrot-tries/velokit/releases/latest/download/VeloKit-Setup.exe" target="_blank" rel="noopener">Download for Windows</a>
-            <a href="https://github.com/Parrot-tries/velokit/releases/tag/v1.6.4" target="_blank" rel="noopener">Release notes</a>
+            <a href="https://github.com/Parrot-tries/velokit/releases/tag/v1.7.0" target="_blank" rel="noopener">Release notes</a>
           </div>
         </article>
       </section>
